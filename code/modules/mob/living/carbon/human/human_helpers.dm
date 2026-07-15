@@ -33,6 +33,11 @@
 		return pda.saved_identification
 	return if_no_id
 
+/// Used to update our name based on whether our face is obscured/disfigured
+/mob/living/carbon/human/proc/update_visible_name()
+	SIGNAL_HANDLER
+	name = get_visible_name()
+
 /// Combines get_id_name() and get_face_name() to determine a mob's name variable. Made into a separate proc as it'll be useful elsewhere
 /mob/living/carbon/human/get_visible_name(add_id_name = TRUE, force_real_name = FALSE)
 	var/list/identity = list(null, null, null)
@@ -44,11 +49,11 @@
 		return signal_face // no need to null-check, because force_set will always set a signal_face
 
 	var/face_name = isnull(signal_face) ? get_face_name("") : signal_face
-	var/id_name = isnull(signal_id) ? get_id_name("") : signal_id
+	var/id_name = isnull(signal_id) ? get_id_name("",  honorifics = add_id_name) : signal_id
 
 	// We need to account for real name
 	if(force_real_name)
-		var/disguse_name = get_visible_name(add_id_name = TRUE, force_real_name = FALSE)
+		var/disguse_name = get_visible_name(add_id_name = add_id_name, force_real_name = FALSE)
 		return "[real_name][disguse_name == real_name ? "" : " (as [disguse_name])"]"
 
 	// We're just some unknown guy
@@ -66,43 +71,38 @@
 	// Just go down the list of stuff we recorded
 	return face_name || id_name || "Unknown"
 
-//Returns "Unknown" if facially disfigured and real_name if not. Useful for setting name when Fluacided or when updating a human's name variable
+/**
+ * Gets what the face of this mob looks like
+ *
+ * * if_no_face - What to return if we have no face or our face is obscured/disfigured
+ */
 /mob/living/carbon/human/proc/get_face_name(if_no_face="Unknown")
 	if(HAS_TRAIT(src, TRAIT_UNKNOWN_APPEARANCE))
 		return if_no_face //We're Unknown, no face information for you
-	if( wear_mask && (wear_mask.flags_inv&HIDEFACE) )	//Wearing a mask which hides our face, use id-name if possible
+	if( wear_mask && (wear_mask.flags_inv&HIDEFACE) ) //Wearing a mask which hides our face, use id-name if possible
 		return if_no_face
 	if( head && (head.flags_inv&HIDEFACE) )
-		return if_no_face		//Likewise for hats
+		return if_no_face //Likewise for hats
 	var/obj/item/bodypart/O = get_bodypart(BODY_ZONE_HEAD)
-	if( !O || (HAS_TRAIT(src, TRAIT_DISFIGURED)) || (O.brutestate+O.burnstate)>2 || cloneloss>50 || !real_name )	//disfigured. use id-name if possible
+	if(isnull(head) || !real_name || (HAS_TRAIT(src, TRAIT_DISFIGURED)) || !real_name)	//disfigured. use id-name if possible
 		return if_no_face
 	return real_name
 
-//gets name from ID or PDA itself, ID inside PDA doesn't matter
-//Useful when player is being seen by other mobs
-/mob/living/carbon/human/proc/get_id_name(if_no_id = "Unknown")
-	var/obj/item/storage/wallet/wallet = wear_id
-	var/obj/item/modular_computer/tablet/tablet = wear_id
-	var/obj/item/card/id/id = wear_id
+/**
+ * Gets whatever name is in our ID or PDA
+ *
+ * * if_no_id - What to return if we have no ID or PDA
+ * * honorifics - Whether to include honorifics in the returned name (if the found ID has any set)
+ */
+/mob/living/carbon/human/proc/get_id_name(if_no_id = "Unknown", honorifics = FALSE)
 	var/list/identity = list(null, null, null)
 	SEND_SIGNAL(src, COMSIG_HUMAN_GET_FORCED_NAME, identity)
 	if(HAS_TRAIT(src, TRAIT_UNKNOWN_APPEARANCE))
-		. = if_no_id //You get NOTHING, no id name, good day sir
-		if(identity[VISIBLE_NAME_FORCED])
-			. = identity[VISIBLE_NAME_FACE] // to return forced names when unknown, instead of ID
-			return
-	if(istype(wallet))
-		id = wallet.front_id
-	if(istype(id))
-		. = id.registered_name
-	else if(istype(tablet))
-		var/obj/item/computer_hardware/card_slot/card_slot = tablet.all_components[MC_CARD]
-		if(card_slot?.stored_card)
-			. = card_slot.stored_card.registered_name
-	if(!.)
-		. = if_no_id	//to prevent null-names making the mob unclickable
-	return
+		return identity[VISIBLE_NAME_FORCED] ? identity[VISIBLE_NAME_FACE] : if_no_id
+
+	// either results in an ID card, a generic card, or null
+	var/obj/item/card/id = wear_id?.GetID() || astype(wear_id, /obj/item/card)
+	return id?.get_displayed_name(honorifics = honorifics) || if_no_id
 
 //Gets ID card from a human. If hand_first is false the one in the id slot is prioritized, otherwise inventory slots go first.
 /mob/living/carbon/human/get_idcard(hand_first = TRUE)

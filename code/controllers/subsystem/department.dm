@@ -470,10 +470,14 @@ SUBSYSTEM_DEF(department)
 	dept_radio_channel = FREQ_CENTCOM
 
 	access_group_name = "??? (Admin)"
-	department_access = SYNDICATE_ACCESS + AWAY_ACCESS + CULT_ACCESS
+	// department_access Combined in New() rather than inline
 	access_filter = TRUE // CentCom Only
 
 	// currently not used, but just in case
 	manifest_category_name = DEPARTMENT_NAME_OTHER
 	manifest_category_order = 1000
 	display_order = 99
+
+/datum/department_group/other/New()
+	. = ..()
+	department_access = SYNDICATE_ACCESS + AWAY_ACCESS + CULT_ACCESS

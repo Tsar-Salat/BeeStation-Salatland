@@ -266,7 +266,7 @@
 /datum/outfit/centcom/commander
 	name = JOB_CENTCOM_COMMANDER
 
-	id = /obj/item/card/id/centcom
+	id = /obj/item/card/id/centcom/commander
 	uniform = /obj/item/clothing/under/rank/centcom/commander
 	suit = /obj/item/clothing/suit/armor/centcom_formal
 	back = /obj/item/storage/backpack/satchel/leather
@@ -295,9 +295,6 @@
 		H.open_internals(H.get_item_for_held_index(2))
 
 	var/obj/item/card/id/W = H.wear_id
-	W.icon_state = "centcom"
-	W.access = SSid_access.get_region_access_list(list(REGION_ALL_STATION, REGION_CENTCOM))
-	W.assignment = JOB_CENTCOM_COMMANDER
 	W.registered_name = H.real_name
 	W.update_label()
 

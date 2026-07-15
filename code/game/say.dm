@@ -137,7 +137,7 @@ GLOBAL_LIST_INIT(freqtospan, list(
 		raw_message = message)
 	// Note for troubleshooting: if a spell doesn't show runechat, it's because the spell is object, and src is spell. you should call this proc from the mob.
 
-/atom/movable/proc/compose_message(atom/movable/speaker, datum/language/message_language, raw_message, radio_freq, list/spans, list/message_mods = list(), face_name = FALSE)
+/atom/movable/proc/compose_message(atom/movable/speaker, datum/language/message_language, raw_message, radio_freq, list/spans, list/message_mods = list(), visible_name = FALSE)
 	//Basic span
 	var/spanpart1 = "<span class='[radio_freq ? "srt_radio [get_radio_span(radio_freq)]" : "game say"]'>"
 	//Start name span.
@@ -145,12 +145,10 @@ GLOBAL_LIST_INIT(freqtospan, list(
 	//Radio freq/name display
 	var/freqpart = radio_freq ? "\[[get_radio_name(radio_freq)]\] " : ""
 	//Speaker name
-	var/namepart = "[speaker.get_voice()][speaker.get_alt_name()]"
+	var/namepart = speaker.get_message_voice(visible_name)
 
 	if(ishuman(speaker))
 		var/mob/living/carbon/human/H = speaker
-		if(face_name)
-			namepart = "[H.get_face_name()]" //So "fake" speaking like in hallucinations does not give the speaker away if disguised
 		if(!radio_freq)
 			if(H.wear_id?.GetID())
 				var/obj/item/card/id/idcard = H.wear_id.GetID()
@@ -303,8 +301,21 @@ GLOBAL_LIST_INIT(freqtospan, list(
 		return "2"
 	return "0"
 
-/atom/movable/proc/get_voice()
-	return "[src]"	//Returns the atom's name, prepended with 'The' if it's not a proper noun
+/**
+ * Get what this atom sounds like when speaking
+ *
+ * * add_id_name - If TRUE, ID information such as honorifics are added into the voice
+ */
+/atom/proc/get_voice(add_id_name = FALSE)
+	return "[src]" //Returns the atom's name, prepended with 'The' if it's not a proper noun
+
+/**
+ * Get what this atom appears like in chat when speaking
+ *
+ * * visible_name - If TRUE, returns the visible name rather than the voice
+ */
+/atom/proc/get_message_voice(visible_name)
+	return visible_name ? get_visible_name(add_id_name = TRUE) : get_voice(add_id_name = TRUE)
 
 /atom/movable/proc/get_alt_name()
 
@@ -331,7 +342,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/atom/movable/virtualspeaker)
 	radio = _radio
 	source = M
 	if(istype(M))
-		name = radio.anonymize ? "Unknown" : M.get_voice()
+		name = radio?.anonymize ? "Unknown" : M.get_voice(add_id_name = TRUE)
 		verb_say = M.get_default_say_verb()
 		verb_ask = M.get_default_say_verb()
 		verb_exclaim = M.get_default_say_verb()

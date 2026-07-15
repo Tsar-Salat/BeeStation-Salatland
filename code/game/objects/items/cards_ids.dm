@@ -1,9 +1,12 @@
+/// Fallback time if none of the config entries are set for USE_LOW_LIVING_HOUR_INTERN
+#define INTERN_THRESHOLD_FALLBACK_HOURS 15
+
 /* Cards
  * Contains:
- *	DATA CARD
- *	ID CARD
- *	FINGERPRINT CARD HOLDER
- *	FINGERPRINT CARD
+ * DATA CARD
+ * ID CARD
+ * FINGERPRINT CARD HOLDER
+ * FINGERPRINT CARD
  */
 
 /**
@@ -28,6 +31,8 @@
 
 	/// Cached icon that has been built for this card. Intended to be displayed in chat. Cardboards IDs and actual IDs use it.
 	var/icon/cached_flat_icon
+	///What is our honorific name/title combo to be displayed?
+	var/honorific_title
 
 /obj/item/card/suicide_act(mob/living/carbon/user)
 	user.visible_message(span_suicide("[user] begins to swipe [user.p_their()] neck with \the [src]! It looks like [user.p_theyre()] trying to commit suicide!"))
@@ -82,6 +87,9 @@
 		return
 	log_combat(user, A, "attempted to emag with [charges] charges", important = FALSE)
 	A.use_emag(user, src)
+
+/obj/item/card/emag/get_displayed_name(honorifics = FALSE)
+	return name // That's Grey Tider (as "cryptographic sequencer")
 
 /obj/item/card/emag/proc/use_charge()
 	charges--
@@ -145,6 +153,9 @@
 	. = ..()
 	playsound(src, 'sound/items/bikehorn.ogg', 50, 1)
 
+/obj/item/card/emagfake/get_displayed_name(honorifics = FALSE)
+	return name // That's Grey Tider (as "cryptographic sequencer")
+
 /obj/item/card/id
 	name = "identification card"
 	desc = "A card used to provide ID and determine access across the station."
@@ -187,6 +198,11 @@
 	/// controls various things, disable to make it have no bank account, ineditable in id machines, etc
 	var/electric = TRUE  // removes account info from examine
 
+	/// What honorifics, if any, will we set our wearer's name to when worn?
+	var/list/honorifics
+	/// What positions can our honorific take? To prevent names like "Peter Dr."
+	var/honorific_positions = NONE
+
 	/// Will this ID card use the first or last name as the name displayed with the honorific?
 	var/honorific_position = HONORIFIC_POSITION_NONE
 	/// What is our selected honorific?
@@ -216,6 +232,32 @@
 
 	return ..()
 
+/obj/item/card/id/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change)
+	. = ..()
+	if(isitem(loc))
+		equip_to_item_loc(loc)
+
+/obj/item/card/id/equipped(mob/user, slot, initial = FALSE)
+	. = ..()
+	if (slot & ITEM_SLOT_ID)
+		if(ishuman(user))
+			var/mob/living/carbon/human/as_human = user
+			as_human.update_visible_name()
+
+/obj/item/card/id/dropped(mob/user, silent = FALSE)
+	if(isitem(loc))
+		equip_to_item_loc(loc)
+	if(ishuman(user))
+		var/mob/living/carbon/human/as_human = user
+		as_human.update_visible_name()
+	return ..()
+
+/// Getter for the registered name, with optional honorifics
+/obj/item/card/id/get_displayed_name(honorifics = FALSE)
+	if(honorifics && honorific_position != HONORIFIC_POSITION_NONE && honorific_title)
+		return honorific_title
+	return registered_name
+
 /obj/item/card/id/proc/set_hud_icon_on_spawn(jobname)
 	if(jobname)
 		var/temp = get_hud_by_jobname(jobname)
@@ -227,13 +269,19 @@
 /obj/item/card/id/proc/get_sechud_icon_state()
 	return hud_state || JOB_HUD_UNKNOWN
 
-/obj/item/card/id/on_loc_equipped(datum/source, mob/equipper, slot)
-	. = ..()
+/obj/item/card/id/proc/equip_to_item_loc(atom/new_loc)
+	RegisterSignal(new_loc, COMSIG_ITEM_EQUIPPED, PROC_REF(on_loc_equipped), override = TRUE)
+	RegisterSignal(new_loc, COMSIG_ITEM_DROPPED, PROC_REF(on_loc_dropped), override = TRUE)
+	if (ismob(new_loc.loc))
+		var/mob/wearer = new_loc.loc
+		// Equip chain shenanigans
+		on_loc_equipped(new_loc, wearer, wearer.get_slot_by_item(new_loc))
+
+/obj/item/card/id/proc/on_loc_equipped(datum/source, mob/equipper, slot)
 	if(istype(loc, /obj/item/storage/wallet) || istype(loc, /obj/item/modular_computer))
 		update_intern_status(source, equipper, slot)
 
-/obj/item/card/id/on_loc_dropped(datum/source, mob/dropper)
-	. = ..()
+/obj/item/card/id/proc/on_loc_dropped(datum/source, mob/dropper)
 	if(istype(loc, /obj/item/storage/wallet) || istype(loc, /obj/item/modular_computer))
 		remove_intern_status(source, dropper)
 
@@ -513,7 +561,15 @@
 
 /// Updates the name based on the card's vars and state.
 /obj/item/card/id/proc/update_label()
-	var/name_string = registered_name ? "[registered_name]'s ID Card" : initial(name)
+	var/name_string
+	if(registered_name)
+		if(honorific_position & ~HONORIFIC_POSITION_NONE)
+			name_string = "[update_honorific()]'s ID Card"
+		else
+			name_string = "[registered_name]'s ID Card"
+	else
+		name_string = initial(name)
+
 	var/assignment_string
 
 	if(is_intern)
@@ -524,7 +580,70 @@
 	else
 		assignment_string = " ([assignment])"
 
-	name = "[name_string][assignment_string]"
+	name = "[name_string] ([assignment_string])"
+
+	if(ishuman(loc))
+		var/mob/living/carbon/human/human = loc
+		human.update_visible_name()
+
+/// Re-generates the honorific title. Returns the compiled honorific_title value
+/obj/item/card/id/proc/update_honorific()
+	switch(honorific_position)
+		if(HONORIFIC_POSITION_FIRST)
+			honorific_title = "[chosen_honorific] [first_name(registered_name)]"
+		if(HONORIFIC_POSITION_LAST)
+			honorific_title = "[chosen_honorific] [last_name(registered_name)]"
+		if(HONORIFIC_POSITION_FIRST_FULL)
+			honorific_title = "[chosen_honorific] [registered_name]"
+		if(HONORIFIC_POSITION_LAST_FULL)
+			honorific_title = "[registered_name][chosen_honorific]"
+	return honorific_title
+
+/obj/item/card/id/CtrlClick(mob/user)
+	. = ..()
+	if(!in_contents_of(user) || user.incapacitated) //Check if the ID is in the ID slot, so it can be changed from there too.
+		return
+
+	if(!length(honorifics))
+		balloon_alert(user, "card has no honorific to use!")
+		return
+
+	var/list/choices = list()
+	var/list/readable_names = HONORIFIC_POSITION_BITFIELDS()
+	for(var/i in readable_names) //Filter out the options you don't have on your ID.
+		if(honorific_positions & readable_names[i]) //If the positions list has the same bit value as the readable list.
+			choices += i
+
+	var/chosen_position = tgui_input_list(user, "What position do you want your honorific in?", "Flair!", choices)
+	if(user.incapacitated || !in_contents_of(user))
+		return
+	var/honorific_position_to_use = readable_names[chosen_position]
+
+	honorific_position = initial(honorific_position) //In case you want to force an honorific on an ID, set a default that won't always be NONE.
+	honorific_title = null //We reset this regardless so that we don't stack titles on accident.
+
+	if(honorific_position_to_use & HONORIFIC_POSITION_NONE)
+		balloon_alert(user, "honorific disabled")
+	else
+		var/new_honorific = tgui_input_list(user, "What honorific do you want to use?", "Flair!!!", honorifics)
+		if(!new_honorific || user.incapacitated || !in_contents_of(user))
+			return
+		chosen_honorific = new_honorific
+		switch(honorific_position_to_use)
+			if(HONORIFIC_POSITION_FIRST)
+				honorific_position = HONORIFIC_POSITION_FIRST
+				balloon_alert(user, "honorific set: display first name")
+			if(HONORIFIC_POSITION_LAST)
+				honorific_position = HONORIFIC_POSITION_LAST
+				balloon_alert(user, "honorific set: display last name")
+			if(HONORIFIC_POSITION_FIRST_FULL)
+				honorific_position = HONORIFIC_POSITION_FIRST_FULL
+				balloon_alert(user, "honorific set: start of full name")
+			if(HONORIFIC_POSITION_LAST_FULL)
+				honorific_position = HONORIFIC_POSITION_LAST_FULL
+				balloon_alert(user, "honorific set: end of full name")
+
+	update_label()
 
 /obj/item/card/id/silver
 	name = "silver identification card"
@@ -728,6 +847,8 @@ do { \
 	assignment = JOB_NAME_CAPTAIN
 	investigate_flags = ADMIN_INVESTIGATE_TARGET
 	hud_state = JOB_HUD_ACTINGCAPTAIN
+	honorifics = list("Captain", "Cpt.")
+	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/captains_spare/Initialize(mapload)
 	var/datum/job/captain/J = new/datum/job/captain
@@ -741,9 +862,31 @@ do { \
 	registered_name = JOB_CENTCOM_CENTRAL_COMMAND
 	assignment = "General"
 	hud_state = JOB_HUD_CENTCOM
+	honorifics = list("Intern")
+	honorific_positions = HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/centcom/Initialize(mapload)
 	access = SSid_access.get_region_access_list(list(REGION_CENTCOM))
+	. = ..()
+
+/obj/item/card/id/centcom/commander
+	registered_name = JOB_CENTCOM_COMMANDER
+	assignment = JOB_CENTCOM_COMMANDER
+	honorifics = list("Commander", "CMDR.")
+	honorific_positions = HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_NONE
+
+/obj/item/card/id/centcom/commander/Initialize(mapload)
+	access = SSid_access.get_region_access_list(list(REGION_ALL_STATION, REGION_CENTCOM))
+	. = ..()
+
+/obj/item/card/id/centcom/deathsquad
+	registered_name = JOB_CENTCOM_COMMANDER
+	assignment = JOB_ERT_DEATHSQUAD
+	honorifics = list("Commando")
+	honorific_positions = HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_NONE
+
+/obj/item/card/id/centcom/deathsquad/Initialize(mapload)
+	access = SSid_access.get_region_access_list(list(REGION_ALL_STATION)) + get_centcom_access(JOB_ERT_DEATHSQUAD)
 	. = ..()
 
 /obj/item/card/id/ert
@@ -762,6 +905,8 @@ do { \
 	registered_name = JOB_ERT_OFFICER
 	assignment = JOB_ERT_OFFICER
 	icon_state = "ert"
+	honorifics = list("Officer")
+	honorific_positions = HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/ert/Security/Initialize(mapload)
 	access = SSid_access.get_region_access_list(list(REGION_ALL_STATION))+get_ert_access("sec")-ACCESS_CHANGE_IDS
@@ -771,6 +916,8 @@ do { \
 	registered_name = JOB_ERT_ENGINEER
 	assignment = JOB_ERT_ENGINEER
 	icon_state = "ert"
+	honorifics = list("Engineer")
+	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/ert/Engineer/Initialize(mapload)
 	access = SSid_access.get_region_access_list(list(REGION_ALL_STATION))+get_ert_access("eng")-ACCESS_CHANGE_IDS
@@ -780,6 +927,8 @@ do { \
 	registered_name = JOB_ERT_MEDICAL_DOCTOR
 	assignment = JOB_ERT_MEDICAL_DOCTOR
 	icon_state = "ert"
+	honorifics = list("Doctor", "Dr.")
+	honorific_positions = HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/ert/Medical/Initialize(mapload)
 	access = SSid_access.get_region_access_list(list(REGION_ALL_STATION)) +get_ert_access("med")-ACCESS_CHANGE_IDS
@@ -789,6 +938,8 @@ do { \
 	registered_name = JOB_ERT_JANITOR
 	assignment = JOB_ERT_JANITOR
 	icon_state = "ert"
+	honorifics = list("Custodian")
+	honorific_positions = HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/ert/Janitor/Initialize(mapload)
 	access = SSid_access.get_region_access_list(list(REGION_ALL_STATION))
@@ -798,6 +949,8 @@ do { \
 	registered_name = JOB_ERT_CLOWN
 	assignment = JOB_ERT_CLOWN
 	icon_state = "ert"
+	honorifics = list("the Clown")
+	honorific_positions = HONORIFIC_POSITION_LAST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/ert/clown/Initialize(mapload)
 	access = SSid_access.get_region_access_list(list(REGION_ALL_STATION))
@@ -1122,6 +1275,8 @@ do { \
 	icon_state = "serv"
 	assignment = JOB_NAME_COOK
 	hud_state = JOB_HUD_COOK
+	honorifics = list("Cook", "Chef")
+	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/job/bartender
 	name = "Job card (Serv) - Bartender"
@@ -1152,30 +1307,40 @@ do { \
 	icon_state = "chap"
 	assignment = JOB_NAME_CHAPLAIN
 	hud_state = JOB_HUD_CHAPLAIN
+	honorifics = list("Chaplain", "Reverend")
+	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/job/janitor
 	name = "Job card (Serv) - Janitor"
 	icon_state = "janitor"
 	assignment = JOB_NAME_JANITOR
 	hud_state = JOB_HUD_JANITOR
+	honorifics = list("Custodian")
+	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/job/clown
 	name = "Job card (Serv) - Clown"
 	icon_state = "clown"
 	assignment = JOB_NAME_CLOWN
 	hud_state = JOB_HUD_CLOWN
+	honorifics = list(" the Clown")
+	honorific_positions = HONORIFIC_POSITION_LAST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/job/mime
 	name = "Job card (Serv) - Mime"
 	icon_state = "mime"
 	assignment = JOB_NAME_MIME
 	hud_state = JOB_HUD_MIME
+	honorifics = list(" the Mime")
+	honorific_positions = HONORIFIC_POSITION_LAST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/job/lawyer
 	name = "Job card (Serv) - Lawyer"
 	icon_state = "lawyer"
 	assignment = JOB_NAME_LAWYER
 	hud_state = JOB_HUD_LAWYER
+	honorifics = list(", Esq.")
+	honorific_positions = HONORIFIC_POSITION_LAST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/job/rawservice
 	name = "Job card (Serv) - Custom"
@@ -1189,6 +1354,8 @@ do { \
 	assignment = JOB_NAME_QUARTERMASTER
 	hud_state = JOB_HUD_QUARTERMASTER
 	intern_alt_name = "Quartermaster-in-Training"
+	honorifics = list("Manager")
+	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/job/shaft_miner
 	name = "Job card (Cargo) - Shaft Miner"
@@ -1201,6 +1368,8 @@ do { \
 	icon_state = "cargo"
 	assignment = JOB_NAME_CARGOTECHNICIAN
 	hud_state = JOB_HUD_CARGOTECHNICIAN
+	honorifics = list("Courier")
+	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/job/rawcargo
 	name = "Job card (Cargo) - Custom"
@@ -1214,18 +1383,24 @@ do { \
 	assignment = JOB_NAME_CHIEFENGINEER
 	hud_state = JOB_HUD_CHIEFENGINEER
 	intern_alt_name = "Chief Engineer-in-Training"
+	honorifics = list("Chief")
+	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/job/station_engineer
 	name = "Job card (Eng) - Station Engi"
 	icon_state = "engi"
 	assignment = JOB_NAME_STATIONENGINEER
 	hud_state = JOB_HUD_STATIONENGINEER
+	honorifics = list("Engineer")
+	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/job/atmospheric_technician
 	name = "Job card (Eng) - Atmos"
 	icon_state = "atmos"
 	assignment = JOB_NAME_ATMOSPHERICTECHNICIAN
 	hud_state = JOB_HUD_ATMOSPHERICTECHNICIAN
+	honorifics = list("Technician")
+	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/job/rawengineering
 	name = "Job card (Eng) - Custom"
@@ -1239,18 +1414,24 @@ do { \
 	assignment = JOB_NAME_CHIEFMEDICALOFFICER
 	hud_state = JOB_HUD_CHIEFMEDICALOFFICER
 	intern_alt_name = "Chief Medical Officer-in-Training"
+	honorifics = list(", PhD.", ", MD.")
+	honorific_positions = HONORIFIC_POSITION_LAST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/job/medical_doctor
 	name = "Job card (Med) - Medical Doctor"
 	icon_state = "med"
 	assignment = JOB_NAME_MEDICALDOCTOR
 	hud_state = JOB_HUD_MEDICALDOCTOR
+	honorifics = list("Doctor", "Dr.")
+	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/job/paramedic
 	name = "Job card (Med) - Paramedic"
 	icon_state = "paramed"
 	assignment = JOB_NAME_PARAMEDIC
 	hud_state = JOB_HUD_PARAMEDIC
+	honorifics = list("EMT")
+	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/job/virologist
 	name = "Job card (Med) - Virologist"
@@ -1275,6 +1456,8 @@ do { \
 	icon_state = "med"
 	assignment = JOB_NAME_PSYCHIATRIST
 	hud_state = JOB_HUD_PSYCHIATRIST
+	honorifics = list(", PhD.")
+	honorific_positions = HONORIFIC_POSITION_LAST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/job/rawmedical
 	name = "Job card (Med) - Custom"
@@ -1289,12 +1472,16 @@ do { \
 	assignment = JOB_NAME_RESEARCHDIRECTOR
 	hud_state = JOB_HUD_RESEARCHDIRECTOR
 	intern_alt_name = "Research Director-in-Training"
+	honorifics = list("Director", "Dir.")
+	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/job/scientist
 	name = "Job card (RND) - Scientist"
 	icon_state = "sci"
 	assignment = JOB_NAME_SCIENTIST
 	hud_state = JOB_HUD_SCIENTIST
+	honorifics = list("Researcher")
+	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/job/roboticist
 	name = "Job card (RND) - Roboticist"
@@ -1320,30 +1507,40 @@ do { \
 	assignment = JOB_NAME_HEADOFSECURITY
 	hud_state = JOB_HUD_HEADOFSECURITY
 	intern_alt_name = "Head of Security-in-Training"
+	honorifics = list("Chief Officer", "Chief", "Officer")
+	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/job/warden
 	name = "Job card (Sec) - Warden"
 	icon_state = "warden"
 	assignment = JOB_NAME_WARDEN
 	hud_state = JOB_HUD_WARDEN
+	honorifics = list("Officer", "Watchman", "Lieutenant", "Lt.")
+	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/job/security_officer
 	name = "Job card (Sec) - Security Officer"
 	icon_state = "sec"
 	assignment = JOB_NAME_SECURITYOFFICER
 	hud_state = JOB_HUD_SECURITYOFFICER
+	honorifics = list("Officer")
+	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/job/detective
 	name = "Job card (Sec) - Detective"
 	icon_state = "detective"
 	assignment = JOB_NAME_DETECTIVE
 	hud_state = JOB_HUD_DETECTIVE
+	honorifics = list("Detective", "Investigator")
+	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/job/brig_physician
 	name = "Job card (Sec) - Brig Phys"
 	icon_state = "brigphys"
 	assignment = JOB_NAME_BRIGPHYSICIAN
 	hud_state = JOB_HUD_BRIGPHYSICIAN
+	honorifics = list("Doctor", "Dr.")
+	honorific_positions = HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_NONE
 
 /obj/item/card/id/job/deputy
 	name = "Job card (Sec) - Deputy"
@@ -1411,3 +1608,4 @@ do { \
 	qdel(src)
 
 #undef ID_ICON_BORDERS
+#undef INTERN_THRESHOLD_FALLBACK_HOURS

@@ -147,3 +147,5 @@
 // Animated emote bitflag
 #define EMOTE_ANIMATED (1<<4)
 
+/// Sent from /atom/movable/proc/compose_message() to find an honorific. Compatible with NAME_PART_INDEX: (list/stored_name, mob/living/carbon/carbon_human)
+#define COMSIG_ID_GET_HONORIFIC "id_get_honorific"
