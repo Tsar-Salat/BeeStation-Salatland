@@ -168,19 +168,29 @@
 	/// Linked holopay.
 	var/obj/machinery/paystand/my_store
 
-	/// The job name registered on the card (for example: Assistant).
+	/// Job/assignment associated with this trim. Can be transferred to ID cards holding this trim.
 	var/assignment
+	/// The name of the job for interns. If unset it will default to "[assignment] (Intern)".
+	var/intern_alt_name = null
 
 	/// Access levels held by this card.
 	var/list/access = list()
 	/// Mapping aid for access
 	var/access_txt
 
+	/// Boolean value. If TRUE, the [Intern] tag gets prepended to this ID card when the label is updated.
+	var/is_intern = FALSE
+
 	/// The HUD given to our wearer
 	var/hud_state = JOB_HUD_UNKNOWN
 
 	/// controls various things, disable to make it have no bank account, ineditable in id machines, etc
 	var/electric = TRUE  // removes account info from examine
+
+	/// Will this ID card use the first or last name as the name displayed with the honorific?
+	var/honorific_position = HONORIFIC_POSITION_NONE
+	/// What is our selected honorific?
+	var/chosen_honorific
 
 /datum/armor/card_id
 	fire = 100
@@ -193,11 +203,17 @@
 
 	RegisterSignal(src, COMSIG_ATOM_UPDATED_ICON, PROC_REF(update_in_wallet))
 
+	RegisterSignal(src, COMSIG_ITEM_EQUIPPED, PROC_REF(update_intern_status))
+	RegisterSignal(src, COMSIG_ITEM_DROPPED, PROC_REF(remove_intern_status))
+
 /obj/item/card/id/Destroy()
 	if (registered_account)
 		registered_account.bank_cards -= src
 	if (my_store && my_store.my_card == src)
 		my_store.my_card = null
+
+	UnregisterSignal(src, list(COMSIG_ITEM_EQUIPPED, COMSIG_ITEM_DROPPED))
+
 	return ..()
 
 /obj/item/card/id/proc/set_hud_icon_on_spawn(jobname)
@@ -206,6 +222,55 @@
 		if(temp != JOB_HUD_UNKNOWN)
 			hud_state = temp
 	// This is needed for some irregular jobs
+
+/// Returns the sechud icon state.
+/obj/item/card/id/proc/get_sechud_icon_state()
+	return hud_state || JOB_HUD_UNKNOWN
+
+/obj/item/card/id/on_loc_equipped(datum/source, mob/equipper, slot)
+	. = ..()
+	if(istype(loc, /obj/item/storage/wallet) || istype(loc, /obj/item/modular_computer))
+		update_intern_status(source, equipper, slot)
+
+/obj/item/card/id/on_loc_dropped(datum/source, mob/dropper)
+	. = ..()
+	if(istype(loc, /obj/item/storage/wallet) || istype(loc, /obj/item/modular_computer))
+		remove_intern_status(source, dropper)
+
+/obj/item/card/id/proc/update_intern_status(datum/source, mob/user, slot)
+	SIGNAL_HANDLER
+
+	if(!user?.client)
+		return
+	if(!CONFIG_GET(flag/use_exp_tracking))
+		return
+	if(!CONFIG_GET(flag/use_low_living_hour_intern))
+		return
+	if(!SSdbcore.Connect())
+		return
+
+	var/intern_threshold = (CONFIG_GET(number/use_low_living_hour_intern_hours) * 60) || (CONFIG_GET(number/use_exp_restrictions_heads_hours) * 60) || INTERN_THRESHOLD_FALLBACK_HOURS * 60
+	var/playtime = user.client.get_exp_living(pure_numeric = TRUE)
+
+	if((intern_threshold >= playtime) && (user.mind?.assigned_role.job_flags & JOB_CAN_BE_INTERN))
+		is_intern = TRUE
+		update_label()
+		return
+
+	if(!is_intern)
+		return
+
+	is_intern = FALSE
+	update_label()
+
+/obj/item/card/id/proc/remove_intern_status(datum/source, mob/user)
+	SIGNAL_HANDLER
+
+	if(!is_intern)
+		return
+
+	is_intern = FALSE
+	update_label()
 
 /obj/item/card/id/attack_self(mob/user)
 	if(Adjacent(user))
@@ -449,7 +514,15 @@
 /// Updates the name based on the card's vars and state.
 /obj/item/card/id/proc/update_label()
 	var/name_string = registered_name ? "[registered_name]'s ID Card" : initial(name)
-	var/assignment_string = " ([assignment])"
+	var/assignment_string
+
+	if(is_intern)
+		if(assignment)
+			assignment_string = intern_alt_name || "Intern [assignment]"
+		else
+			assignment_string = " (Intern)"
+	else
+		assignment_string = " ([assignment])"
 
 	name = "[name_string][assignment_string]"
 
@@ -640,7 +713,7 @@ do { \
 	hud_state = JOB_HUD_CENTCOM
 
 /obj/item/card/id/syndicate/debug/Initialize(mapload)
-	access = get_every_access()
+	access = SSid_access.get_region_access_list(list(REGION_ALL_GLOBAL))
 	registered_account = SSeconomy.get_budget_account(ACCOUNT_VIP_ID)
 	. = ..()
 
@@ -670,7 +743,7 @@ do { \
 	hud_state = JOB_HUD_CENTCOM
 
 /obj/item/card/id/centcom/Initialize(mapload)
-	access = get_all_centcom_access()
+	access = SSid_access.get_region_access_list(list(REGION_CENTCOM))
 	. = ..()
 
 /obj/item/card/id/ert
@@ -682,7 +755,7 @@ do { \
 	hud_state = JOB_HUD_CENTCOM
 
 /obj/item/card/id/ert/Initialize(mapload)
-	access = get_all_accesses()+get_ert_access("commander")-ACCESS_CHANGE_IDS
+	access = SSid_access.get_region_access_list(list(REGION_ALL_STATION))+get_ert_access("commander")-ACCESS_CHANGE_IDS
 	. = ..()
 
 /obj/item/card/id/ert/Security
@@ -691,7 +764,7 @@ do { \
 	icon_state = "ert"
 
 /obj/item/card/id/ert/Security/Initialize(mapload)
-	access = get_all_accesses()+get_ert_access("sec")-ACCESS_CHANGE_IDS
+	access = SSid_access.get_region_access_list(list(REGION_ALL_STATION))+get_ert_access("sec")-ACCESS_CHANGE_IDS
 	. = ..()
 
 /obj/item/card/id/ert/Engineer
@@ -700,7 +773,7 @@ do { \
 	icon_state = "ert"
 
 /obj/item/card/id/ert/Engineer/Initialize(mapload)
-	access = get_all_accesses()+get_ert_access("eng")-ACCESS_CHANGE_IDS
+	access = SSid_access.get_region_access_list(list(REGION_ALL_STATION))+get_ert_access("eng")-ACCESS_CHANGE_IDS
 	. = ..()
 
 /obj/item/card/id/ert/Medical
@@ -709,7 +782,7 @@ do { \
 	icon_state = "ert"
 
 /obj/item/card/id/ert/Medical/Initialize(mapload)
-	access = get_all_accesses()+get_ert_access("med")-ACCESS_CHANGE_IDS
+	access = SSid_access.get_region_access_list(list(REGION_ALL_STATION)) +get_ert_access("med")-ACCESS_CHANGE_IDS
 	. = ..()
 
 /obj/item/card/id/ert/Janitor
@@ -718,7 +791,7 @@ do { \
 	icon_state = "ert"
 
 /obj/item/card/id/ert/Janitor/Initialize(mapload)
-	access = get_all_accesses()
+	access = SSid_access.get_region_access_list(list(REGION_ALL_STATION))
 	. = ..()
 
 /obj/item/card/id/ert/clown
@@ -727,7 +800,7 @@ do { \
 	icon_state = "ert"
 
 /obj/item/card/id/ert/clown/Initialize(mapload)
-	access = get_all_accesses()
+	access = SSid_access.get_region_access_list(list(REGION_ALL_STATION))
 	. = ..()
 
 /obj/item/card/id/ert/kudzu
@@ -736,7 +809,7 @@ do { \
 	icon_state = "ert"
 
 /obj/item/card/id/ert/kudzu/Initialize(mapload)
-	access = get_all_accesses()
+	access = SSid_access.get_region_access_list(list(REGION_ALL_STATION))
 	. = ..()
 
 /obj/item/card/id/ert/lawyer
@@ -1016,6 +1089,7 @@ do { \
 	icon_state = "captain"
 	assignment = JOB_NAME_CAPTAIN
 	hud_state = JOB_HUD_CAPTAIN
+	intern_alt_name = "Captain-in-Training"
 
 /obj/item/card/id/job/rawcommand
 	name = "Job card (Com) - Custom"
@@ -1028,12 +1102,14 @@ do { \
 	icon_state = "id"
 	assignment = JOB_NAME_ASSISTANT
 	hud_state = JOB_HUD_ASSISTANT
+	intern_alt_name = "Intern"
 
 /obj/item/card/id/job/head_of_personnel
 	name = "Job card (Serv) - HoP"
 	icon_state = "hop"
 	assignment = JOB_NAME_HEADOFPERSONNEL
 	hud_state = JOB_HUD_HEADOFPERSONNEL
+	intern_alt_name = "Head of Personnel-in-Training"
 
 /obj/item/card/id/job/botanist
 	name = "Job card (Serv) - Botanist"
@@ -1112,6 +1188,7 @@ do { \
 	icon_state = "qm"
 	assignment = JOB_NAME_QUARTERMASTER
 	hud_state = JOB_HUD_QUARTERMASTER
+	intern_alt_name = "Quartermaster-in-Training"
 
 /obj/item/card/id/job/shaft_miner
 	name = "Job card (Cargo) - Shaft Miner"
@@ -1136,6 +1213,7 @@ do { \
 	icon_state = "ce"
 	assignment = JOB_NAME_CHIEFENGINEER
 	hud_state = JOB_HUD_CHIEFENGINEER
+	intern_alt_name = "Chief Engineer-in-Training"
 
 /obj/item/card/id/job/station_engineer
 	name = "Job card (Eng) - Station Engi"
@@ -1159,7 +1237,8 @@ do { \
 	name = "Job card (Med) - CMO"
 	icon_state = "cmo"
 	assignment = JOB_NAME_CHIEFMEDICALOFFICER
-	hud_state = JOB_HUD_CHEIFMEDICALOFFICIER
+	hud_state = JOB_HUD_CHIEFMEDICALOFFICER
+	intern_alt_name = "Chief Medical Officer-in-Training"
 
 /obj/item/card/id/job/medical_doctor
 	name = "Job card (Med) - Medical Doctor"
@@ -1209,6 +1288,7 @@ do { \
 	icon_state = "rd"
 	assignment = JOB_NAME_RESEARCHDIRECTOR
 	hud_state = JOB_HUD_RESEARCHDIRECTOR
+	intern_alt_name = "Research Director-in-Training"
 
 /obj/item/card/id/job/scientist
 	name = "Job card (RND) - Scientist"
@@ -1239,6 +1319,7 @@ do { \
 	icon_state = "hos"
 	assignment = JOB_NAME_HEADOFSECURITY
 	hud_state = JOB_HUD_HEADOFSECURITY
+	intern_alt_name = "Head of Security-in-Training"
 
 /obj/item/card/id/job/warden
 	name = "Job card (Sec) - Warden"
