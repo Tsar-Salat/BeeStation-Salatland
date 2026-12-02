@@ -72,7 +72,7 @@
 				POST_OVERLAY_CHANGE(src)
 			else
 				cut_overlay(managed_overlays)
-				managed_overlays = null
+			managed_overlays = null
 		if(length(new_overlays))
 			if (length(new_overlays) == 1)
 				managed_overlays = new_overlays[1]

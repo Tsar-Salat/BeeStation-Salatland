@@ -81,6 +81,7 @@ SUBSYSTEM_DEF(overlays)
 /atom/proc/cut_overlays()
 	STAT_START_STOPWATCH
 	overlays = null
+	managed_overlays = null
 	POST_OVERLAY_CHANGE(src)
 	STAT_STOP_STOPWATCH
 	STAT_LOG_ENTRY(SSoverlays.stats, type)
