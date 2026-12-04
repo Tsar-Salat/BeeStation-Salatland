@@ -8,6 +8,7 @@
 	loot = list(
 		/obj/item/stack/medical/bruise_pack,
 		/obj/item/stack/medical/ointment,
+		/obj/item/stack/medical/mesh,
 		/obj/item/stack/medical/gauze,
 	)
 

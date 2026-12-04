@@ -1,4 +1,4 @@
-#define REAGENT_AMOUNT_PER_ITEM 20 //The amount of reagents medical items contain, for both application and grinding purposes.
+#define CREATURE_HEAL_AMOUNT 20
 
 /obj/item/stack/medical
 	name = "medical pack"
@@ -21,26 +21,20 @@
 	cost = 250
 	source = /datum/robot_energy_storage/medical
 	merge_type = /obj/item/stack/medical
-	///What reagent does it apply?
-	var/list/reagent
-	///Is this for bruises?
+	///Can it heal simple animals?
 	var/heal_creatures = FALSE
-	///Is this for bruises?
-	var/heal_brute = FALSE
-	///Is this for burns?
-	var/heal_burn = FALSE
+	///How much brute does it heal on the selected limb?
+	var/heal_brute = 0
+	///How much burn does it heal on the selected limb?
+	var/heal_burn = 0
 	///For how long does it stop bleeding?
 	var/stop_bleeding = 0
 	///How long does it take to apply on yourself?
 	var/self_delay = 2 SECONDS
+	///How long does it take to apply on someone else?
+	var/other_delay = 0
 
 CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
-
-/obj/item/stack/medical/Initialize(mapload, new_amount, merge, mob/user)
-	. = ..()
-	if(reagent)
-		create_reagents(REAGENT_AMOUNT_PER_ITEM)
-		reagents.add_reagent_list(reagent)
 
 /obj/item/stack/medical/attack(mob/living/M, mob/user)
 	if(!M || !user) //If no mob, user and if we can't inject the mob just return
@@ -68,7 +62,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 		if(!heal_creatures) //simplemobs can only take brute damage, and can only benefit from items intended to heal it
 			to_chat(user, span_notice("[src] won't help [M] at all."))
 			return
-		M.heal_bodypart_damage(REAGENT_AMOUNT_PER_ITEM)
+		M.heal_bodypart_damage(CREATURE_HEAL_AMOUNT)
 		user.visible_message(span_green("[user] applies [src] on [M]."), span_green("You apply [src] on [M]."))
 		use(1)
 		return
@@ -141,6 +135,10 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 		user.visible_message(span_notice("[user] starts to apply [src] on [user.p_them()]self..."), span_notice("You begin applying [src] on yourself..."))
 		if(!do_after(user, self_delay, M))
 			return
+	else if(other_delay)
+		user.visible_message(span_notice("[user] starts to apply [src] on [M]..."), span_notice("You begin applying [src] on [M]..."))
+		if(!do_after(user, other_delay, M))
+			return
 
 	if(stop_bleeding)
 		C.suppress_bloodloss(stop_bleeding)
@@ -152,15 +150,9 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 		C.balloon_alert(user, "You apply [src] to [M == user ? "yourself" : M].")
 
 	user.visible_message(span_green("[user] applies [src] to [M]."), span_green("You apply [src] to [M]."))
-	if(reagent)
-		reagents.expose(M, PATCH, affecting = affecting)
-		M.reagents.add_reagent_list(reagent) //Stack size is reduced by one instead of actually removing reagents from the stack.
+	if((heal_brute || heal_burn) && affecting.heal_damage(heal_brute, heal_burn))
 		C.update_damage_overlays()
 	use(1)
-
-/obj/item/stack/medical/on_grind()
-	reagents.clear_reagents() //By default grinding returns all contained reagents + grind_results, and for stackable items we only want grind_results
-	. = ..()
 
 /obj/item/stack/medical/bruise_pack
 	name = "bruise pack"
@@ -169,10 +161,13 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 	icon_state = "brutepack"
 	lefthand_file = 'icons/mob/inhands/equipment/medical_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/equipment/medical_righthand.dmi'
-	heal_brute = TRUE
+	amount = 6
+	max_amount = 6
+	heal_brute = 15
 	heal_creatures = TRUE
-	reagent = list(/datum/reagent/medicine/styptic_powder = REAGENT_AMOUNT_PER_ITEM)
-	grind_results = list(/datum/reagent/medicine/styptic_powder = REAGENT_AMOUNT_PER_ITEM)
+	self_delay = 4 SECONDS
+	other_delay = 2 SECONDS
+	grind_results = list(/datum/reagent/medicine/styptic_powder = 15)
 	merge_type = /obj/item/stack/medical/bruise_pack
 
 /obj/item/stack/medical/bruise_pack/one
@@ -188,9 +183,12 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 	icon_state = "ointment"
 	lefthand_file = 'icons/mob/inhands/equipment/medical_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/equipment/medical_righthand.dmi'
-	heal_burn = TRUE
-	reagent = list(/datum/reagent/medicine/silver_sulfadiazine = REAGENT_AMOUNT_PER_ITEM)
-	grind_results = list(/datum/reagent/medicine/silver_sulfadiazine = REAGENT_AMOUNT_PER_ITEM)
+	amount = 8
+	max_amount = 8
+	heal_burn = 5
+	self_delay = 4 SECONDS
+	other_delay = 2 SECONDS
+	grind_results = list(/datum/reagent/medicine/silver_sulfadiazine = 5)
 	merge_type = /obj/item/stack/medical/ointment
 
 /obj/item/stack/medical/ointment/one
@@ -199,6 +197,67 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 /obj/item/stack/medical/ointment/suicide_act(mob/living/user)
 	user.visible_message(span_suicide("[user] is squeezing \the [src] into [user.p_their()] mouth! Don't [user.p_they()] know that stuff is toxic?"))
 	return TOXLOSS
+
+/obj/item/stack/medical/mesh
+	name = "regenerative mesh"
+	desc = "A bacteriostatic mesh used to dress burns."
+	gender = PLURAL
+	singular_name = "mesh piece"
+	icon_state = "regen_mesh"
+	amount = 15
+	max_amount = 15
+	heal_burn = 10
+	self_delay = 3 SECONDS
+	other_delay = 1 SECONDS
+	grind_results = list(/datum/reagent/medicine/spaceacillin = 2)
+	merge_type = /obj/item/stack/medical/mesh
+	///Is the sterile packaging open?
+	var/is_open = TRUE
+
+/obj/item/stack/medical/mesh/Initialize(mapload, new_amount, merge, mob/user)
+	. = ..()
+	if(amount == max_amount)
+		is_open = FALSE
+		update_appearance()
+
+/obj/item/stack/medical/mesh/update_icon_state()
+	. = ..()
+	if(!is_open)
+		icon_state = "[initial(icon_state)]_closed"
+
+/obj/item/stack/medical/mesh/attack(mob/living/M, mob/user)
+	if(!is_open)
+		balloon_alert(user, "open it first!")
+		return
+	return ..()
+
+/obj/item/stack/medical/mesh/attack_hand(mob/user, list/modifiers)
+	if(!is_open && user.get_inactive_held_item() == src)
+		balloon_alert(user, "open it first!")
+		return
+	return ..()
+
+/obj/item/stack/medical/mesh/attack_hand_secondary(mob/user, list/modifiers)
+	if(!is_open)
+		balloon_alert(user, "open it first!")
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+	return ..()
+
+/obj/item/stack/medical/mesh/attack_self(mob/user)
+	if(!is_open)
+		is_open = TRUE
+		balloon_alert(user, "opened")
+		update_appearance()
+		playsound(src, 'sound/items/poster_ripped.ogg', 20, TRUE)
+		return
+	return ..()
+
+/obj/item/stack/medical/mesh/advanced
+	name = "advanced regenerative mesh"
+	desc = "An advanced mesh made with aloe extracts and sterilizing chemicals, used to treat burns."
+	icon_state = "aloe_mesh"
+	heal_burn = 15
+	merge_type = /obj/item/stack/medical/mesh/advanced
 
 /obj/item/stack/medical/gauze
 	name = "medical gauze"
@@ -252,4 +311,4 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 /obj/item/stack/medical/gauze/adv/one
 	amount = 1
 
-#undef REAGENT_AMOUNT_PER_ITEM
+#undef CREATURE_HEAL_AMOUNT
