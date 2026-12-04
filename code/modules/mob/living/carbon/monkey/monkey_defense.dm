@@ -179,7 +179,7 @@
 		var/max_limb_loss = round(4/severity) //so you don't lose four limbs at severity 3.
 		for(var/obj/item/bodypart/BP as anything in get_bodyparts())
 			if(prob(50/severity) && BP.body_zone != BODY_ZONE_CHEST)
-				BP.brute_dam = BP.max_damage
+				BP.receive_damage(BP.max_damage, forced = TRUE, updating_health = FALSE)
 				BP.dismember()
 				max_limb_loss--
 				if(!max_limb_loss)

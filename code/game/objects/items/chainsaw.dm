@@ -26,7 +26,6 @@
 	/// How much damage the chainsaw deals when thrown, while active
 	var/active_throwforce = 14
 	/// How much bleed damage the chainsaw deals while active
-	var/active_bleedforce = BLEED_DEEP_WOUND
 	/// How sharp this is when active
 	var/active_sharpness = SHARP_DISMEMBER
 	/// The sound this chainsaw makes when attacking something while active
@@ -56,7 +55,6 @@
 	AddComponent(/datum/component/transforming, \
 		force_on = active_force, \
 		throwforce_on = active_throwforce, \
-		bleedforce_on = active_bleedforce, \
 		sharpness_on = active_sharpness, \
 		hitsound_on = active_hitsound, \
 		w_class_on = w_class, \

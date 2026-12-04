@@ -10,7 +10,6 @@
 	bio = 100
 	fire = 95
 	acid = 95
-	bleed = 10
 
 /obj/item/clothing/under/plasmaman/engineering/atmospherics
 	name = "atmospherics plasma envirosuit"

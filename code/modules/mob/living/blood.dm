@@ -7,11 +7,10 @@ https://www.desmos.com/calculator/vxrevmdvfx
 
 To calculate the blood loss rate, use the following formula:
 n = starting amount of blood in your mob
-b = bleed rate of your mob
-h = Rate at which bleeding decreases over time (0.02 constant, 0.08 for non-human mobs)
+b = bleed rate of your mob, the sum of its bleeding wounds
 
 This function calculates the amount of blood left in your system at time x
-q\left(x\right)=\left\{b<2.4:ne^{-\frac{1}{560}\left(bx-\frac{1}{2}x^{2}h\right)},ne^{-\frac{bx}{560}}\right\}
+q\left(x\right)=ne^{-\frac{bx}{560}}
 
 Hide this function
 d\left(x\right)=\max\left(0,120-\frac{\left(120\cdot\max\left(0,\min\left(1,\frac{x-122}{560-122}\right)\right)\right)^{0.3}}{\left(120\right)^{-0.7}}\right)
@@ -21,132 +20,86 @@ y=d\left(q\left(x\right)\right)
 d(x) is only used for IPC coolant loss
 
 **Notes for porting/search:**
-bleedsuppress has been replaced for is_bandaged(). Note that is_bleeding() returns if you are not bleeding, even if you have active bandages.
+bleedsuppress has been replaced for is_bandaged(). Bandaged wounds do not bleed, so is_bleeding() is false once every wound is bandaged.
 
 ****************************************************/
 
-/datum/status_effect/bleeding
-	id = "bleeding"
-	status_type = STATUS_EFFECT_MERGE
-	alert_type = /atom/movable/screen/alert/status_effect/bleeding
-	tick_interval = 0.2 SECONDS
-
-	var/bandaged_bleeding = 0
-	var/bleed_rate = 0
-	var/time_applied = 0
-	var/bleed_heal_multiplier = 1
-	/// Bled blood not yet put on the floor, waiting for drips/trails
-	var/floor_blood = 0
-	COOLDOWN_DECLARE(spray_cooldown)
-
-/datum/status_effect/bleeding/merge(bleed_level)
-	src.bleed_rate = src.bleed_rate + max(min(bleed_level * bleed_level, sqrt(bleed_level)) / max(src.bleed_rate, 1), bleed_level - src.bleed_rate)
-	update_shown_duration()
-
-/datum/status_effect/bleeding/on_creation(mob/living/new_owner, bleed_rate)
-	src.bleed_rate = bleed_rate
-	return ..()
-
-/datum/status_effect/bleeding/tick(seconds_between_ticks)
-	if (HAS_TRAIT(owner, TRAIT_NO_BLOOD))
-		qdel(src)
+/mob/living/carbon/proc/handle_bleeding(delta_time)
+	var/bleed_rate = get_bleed_rate()
+	update_bleeding_alert(bleed_rate)
+	if(bleed_rate <= 0)
 		return
+	for(var/obj/item/bodypart/limb as anything in bodyparts)
+		if(!IS_ORGANIC_LIMB(limb))
+			continue
+		for(var/datum/wound/wound as anything in limb.wounds)
+			if(wound.bleeding())
+				wound.bleed_timer -= delta_time
 
-	time_applied += seconds_between_ticks SECONDS
-
-	var/should_process = time_applied >= 1 SECONDS
-	if (!should_process)
-		if (isturf(owner.loc) && use_floor_blood(BLEED_DRIP_COST))
-			owner.add_splatter_floor(owner.loc, TRUE)
+	if(HAS_TRAIT(src, TRAIT_BLEED_HELD))
+		bleed_rate = max(0, bleed_rate - BLEED_RATE_MINOR)
+	if(bleed_rate <= 0)
 		return
-	time_applied = 0
-	// Non-humans stop bleeding a lot quicker, even if it is not a minor cut
-	if (!ishuman(owner))
-		bleed_rate -= BLEED_HEAL_RATE_MINOR * 4 * bleed_heal_multiplier
-	// Reduce the actual rate of bleeding
-	if (ishuman(owner))
-		if (bleed_rate > 0 && bleed_rate < BLEED_RATE_MINOR)
-			bleed_rate -= BLEED_HEAL_RATE_MINOR * bleed_heal_multiplier
-		else
-			bandaged_bleeding -= BLEED_HEAL_RATE_MINOR * bleed_heal_multiplier
-	// We have finished bleeding
-	if (bleed_rate <= 0 && bandaged_bleeding <= 0)
-		qdel(src)
-		return
-	// The actual rate of bleeding, can be reduced by holding wounds
-	var/final_bleed_rate = bleed_rate
-	if (HAS_TRAIT(owner, TRAIT_BLEED_HELD))
-		final_bleed_rate = max(0, final_bleed_rate - BLEED_RATE_MINOR)
-	// We aren't actually bleeding
-	if (final_bleed_rate <= 0)
-		update_shown_duration()
-		return
-	// Actually do the bleeding
-	var/bled = owner.bleed(min(MAX_BLEED_RATE, final_bleed_rate), splatter = FALSE)
-	var/mob/living/carbon/carbon_owner = owner
-	var/pumping = owner.stat != DEAD && owner.get_blood_volume() >= BLOOD_VOLUME_BAD && !(istype(carbon_owner) && carbon_owner.undergoing_cardiac_arrest())
-	if(pumping && bled && final_bleed_rate >= BLEED_CRITICAL && COOLDOWN_FINISHED(src, spray_cooldown) && owner.spray_blood(pick(GLOB.alldirs), 2))
+	var/bled = bleed(min(MAX_BLEED_RATE, bleed_rate) * delta_time, splatter = FALSE)
+	var/pumping = stat != DEAD && get_blood_volume() >= BLOOD_VOLUME_BAD && !undergoing_cardiac_arrest()
+	if(pumping && bled && bleed_rate >= BLEED_CRITICAL && COOLDOWN_FINISHED(src, bleed_spray_cooldown) && spray_blood(pick(GLOB.alldirs), 2))
 		// Spray takes two thirds of this beat's blood
 		bled /= 3
-		COOLDOWN_START(src, spray_cooldown, 8 SECONDS)
-		owner.visible_message(span_danger("Blood sprays out of [owner]'s wounds!"), span_userdanger("Blood sprays out of your wounds!"))
+		COOLDOWN_START(src, bleed_spray_cooldown, 8 SECONDS)
+		visible_message(span_danger("Blood sprays out of [src]'s wounds!"), span_userdanger("Blood sprays out of your wounds!"))
 	floor_blood = min(floor_blood + bled, BLEED_FLOOR_BLOOD_MAX)
-	// Update the alert to show current bleed rate
-	update_shown_duration()
+	if(isturf(loc) && use_floor_blood(BLEED_DRIP_COST))
+		add_splatter_floor(loc, TRUE)
 
 /// enough blood bled for decal?
-/datum/status_effect/bleeding/proc/use_floor_blood(amount)
+/mob/living/proc/use_floor_blood(amount)
 	if(floor_blood < amount)
 		return FALSE
 	floor_blood -= amount
 	return TRUE
 
-/datum/status_effect/bleeding/update_shown_duration()
-	if(QDELETED(owner))
-		stack_trace("Tried to update bleeding icon [src] on deleted mob")
+/mob/living/carbon/proc/update_bleeding_alert(bleed_rate = get_bleed_rate())
+	if(bleed_rate <= 0)
+		if(alerts[ALERT_BLEEDING])
+			clear_alert(ALERT_BLEEDING)
+			stop_holding_wounds()
 		return
-	// The actual rate of bleeding, can be reduced by holding wounds
-	// Calculate the message to show to the user
-	if (HAS_TRAIT(owner, TRAIT_BLEED_HELD))
-		linked_alert.name = "Bleeding (Held)"
-		if (bleed_rate > BLEED_RATE_MINOR)
-			linked_alert.desc = "You have serious wounds which are unlikely to heal themselves. You are applying pressure to them, slowing the rate of blood loss."
-		else
-			linked_alert.desc = "You are bleeding and are applying pressure to the wounds, preventing blood from pouring out."
-		linked_alert.icon_state = "bleed_held"
-	else if (bleed_rate == 0 && bandaged_bleeding > 0)
-		linked_alert.name = "Bleeding (Bandaged)"
-		linked_alert.desc = "You have bandages covering your wounds. They will heal slowly if they are not cauterized."
-		linked_alert.icon_state = "bleed_bandage"
-	else
-		if (bleed_rate < BLEED_RATE_MINOR)
-			linked_alert.name = "Bleeding (Light)"
-			linked_alert.desc = "You have some minor cuts that look like they will heal themselves if you don't run out of blood first.[ishuman(owner) ? " Click to apply pressure to the wounds." : ""]"
-			linked_alert.icon_state = "bleed"
-		else
-			linked_alert.name = "Bleeding (Heavy)"
-			linked_alert.desc = "Your wounds are bleeding heavily and are unlikely to heal themselves. Seek medical attention immediately![ishuman(owner) ? " Click to apply pressure to the wounds." : ""]"
-			linked_alert.icon_state = "bleed_heavy"
+	var/atom/movable/screen/alert/bleeding/alert = throw_alert(ALERT_BLEEDING, has_mechanical_bleeding() ? /atom/movable/screen/alert/bleeding/robotic : /atom/movable/screen/alert/bleeding)
+	alert.update_text()
 
-	if (HAS_TRAIT(owner, TRAIT_NO_BLEEDING) || HAS_TRAIT(owner, TRAIT_STASIS))
-		linked_alert.maptext = MAPTEXT("<s>[owner.get_bleed_rate_string()]</s>")
-	else
-		linked_alert.maptext = MAPTEXT(owner.get_bleed_rate_string())
-
-/datum/status_effect/bleeding/on_remove()
-	var/mob/living/carbon/human/human = owner
-	if (!istype(human))
-		return
-	// Not bleeding anymore, no need to hold wounds
-	human.stop_holding_wounds()
-
-/atom/movable/screen/alert/status_effect/bleeding
+/atom/movable/screen/alert/bleeding
 	name = "Bleeding"
 	desc = "You are bleeding, find something to bandage the wound or you will die."
 	icon_state = "bleed"
 	clickable_glow = TRUE
 
-/atom/movable/screen/alert/status_effect/bleeding/Click(location, control, params)
+/atom/movable/screen/alert/bleeding/proc/update_text()
+	var/mob/living/carbon/carbon_owner = owner
+	if(HAS_TRAIT(owner, TRAIT_BLEED_HELD))
+		name = "Bleeding (Held)"
+		if(carbon_owner.has_lasting_bleeding())
+			desc = "You have serious wounds which are unlikely to heal themselves. You are applying pressure to them, slowing the rate of blood loss."
+		else
+			desc = "You are bleeding and are applying pressure to the wounds, preventing blood from pouring out."
+		icon_state = "bleed_held"
+	else if(carbon_owner.has_lasting_bleeding())
+		name = "Bleeding (Heavy)"
+		desc = "Your wounds are bleeding heavily and are unlikely to heal themselves. Seek medical attention immediately![ishuman(owner) ? " Click to apply pressure to the wounds." : ""]"
+		icon_state = "bleed_heavy"
+	else
+		name = "Bleeding (Light)"
+		desc = "You have some minor cuts that look like they will heal themselves if you don't run out of blood first.[ishuman(owner) ? " Click to apply pressure to the wounds." : ""]"
+		icon_state = "bleed"
+	update_maptext()
+
+/atom/movable/screen/alert/bleeding/proc/update_maptext()
+	var/mob/living/carbon/carbon_owner = owner
+	if(HAS_TRAIT(owner, TRAIT_NO_BLEEDING) || HAS_TRAIT(owner, TRAIT_STASIS))
+		maptext = MAPTEXT("<s>[carbon_owner.get_bleed_rate_string()]</s>")
+	else
+		maptext = MAPTEXT(carbon_owner.get_bleed_rate_string())
+
+/atom/movable/screen/alert/bleeding/Click(location, control, params)
 	. = ..()
 	if(!.)
 		return
@@ -159,43 +112,25 @@ bleedsuppress has been replaced for is_bandaged(). Note that is_bleeding() retur
 		human_owner.hold_wounds()
 
 /mob/living/carbon/proc/is_bandaged()
-	if (HAS_TRAIT(src, TRAIT_NO_BLOOD))
-		return FALSE
-	var/datum/status_effect/bleeding/bleed = has_status_effect(/datum/status_effect/bleeding)
-	if (!bleed)
-		return FALSE
-	return bleed.bandaged_bleeding > 0
+	for(var/obj/item/bodypart/limb as anything in bodyparts)
+		if(limb.is_bandaged())
+			return TRUE
+	return FALSE
 
 /mob/living/carbon/proc/is_bleeding()
-	if(!CAN_HAVE_BLOOD(src))
-		return FALSE
-	var/datum/status_effect/bleeding/bleed = has_status_effect(/datum/status_effect/bleeding)
-	if (!bleed)
-		return FALSE
-	return bleed.bleed_rate > 0
+	return get_bleed_rate() > 0
 
-/mob/living/carbon/proc/add_bleeding(bleed_level, sound_effect = TRUE)
-	if (HAS_TRAIT(src, TRAIT_NO_BLOOD))
-		return
-	if(sound_effect)
-		playsound(src, 'sound/surgery/blood_wound.ogg', 80, vary = TRUE)
-	apply_status_effect(dna?.species?.bleed_effect || /datum/status_effect/bleeding, bleed_level)
-	if (bleed_level >= BLEED_DEEP_WOUND)
-		set_eye_blur_if_lower(2 SECONDS)
-		var/datum/reagent/blood = get_blood_reagent() //Not every race has "BLOOD" rushing from the wound
-		if(blood)
-			to_chat(src, span_userdanger("[initial(blood.name)] starts rushing out of the open wound!"))
-
-/mob/living/carbon/human/add_bleeding(bleed_level)
-	if(HAS_TRAIT(src, TRAIT_NOBLOOD))
-		return
-	..()
-
-/mob/living/carbon/proc/get_bleed_intensity()
-	var/datum/status_effect/bleeding/bleed = has_status_effect(/datum/status_effect/bleeding)
-	if (!bleed)
-		return 0
-	return 3 ** bleed.bleed_rate
+/// Whether any bleeding needs treating rather than stopping by itself
+/mob/living/carbon/proc/has_lasting_bleeding()
+	for(var/obj/item/bodypart/limb as anything in bodyparts)
+		if(!(limb.biological_state & BIO_BLOODED))
+			continue
+		if(limb.surgery_state & SURGERY_VESSELS_UNCLAMPED)
+			return TRUE
+		for(var/datum/wound/wound as anything in limb.wounds)
+			if(wound.bleeding() && (wound.wound_damage() > wound.bleed_threshold || !IS_ORGANIC_LIMB(limb)))
+				return TRUE
+	return FALSE
 
 /// A helper to see how much blood we're losing per tick
 /mob/living/proc/get_bleed_rate()
@@ -204,11 +139,9 @@ bleedsuppress has been replaced for is_bandaged(). Note that is_bleeding() retur
 /mob/living/carbon/get_bleed_rate()
 	if(HAS_TRAIT(src, TRAIT_GODMODE) || !can_bleed())
 		return 0
-
-	var/datum/status_effect/bleeding/bleed = has_status_effect(/datum/status_effect/bleeding)
-	if(!bleed)
-		return 0
-	return bleed.bleed_rate
+	. = 0
+	for(var/obj/item/bodypart/limb as anything in bodyparts)
+		. += limb.get_bleed_rate()
 
 /// Can we heal bleeding using a welding tool?
 /mob/living/carbon/proc/has_mechanical_bleeding()
@@ -219,10 +152,7 @@ bleedsuppress has been replaced for is_bandaged(). Note that is_bleeding() retur
 	return "0.0/s"
 
 /mob/living/carbon/get_bleed_rate_string()
-	var/datum/status_effect/bleeding/bleed = has_status_effect(/datum/status_effect/bleeding)
-	if (!bleed)
-		return "0.0/s"
-	var/final_bleed_rate = bleed.bleed_rate
+	var/final_bleed_rate = get_bleed_rate()
 	if (HAS_TRAIT(src, TRAIT_BLEED_HELD))
 		final_bleed_rate = max(0, final_bleed_rate - BLEED_RATE_MINOR)
 
@@ -232,14 +162,13 @@ bleedsuppress has been replaced for is_bandaged(). Note that is_bleeding() retur
 		return "[final_bleed_rate].0/s"
 	return "[final_bleed_rate]/s"
 
+/// Clamps bleeding wounds until amount of bleed rate is stopped
 /mob/living/carbon/proc/cauterise_wounds(amount = INFINITY)
-	var/datum/status_effect/bleeding/bleed = has_status_effect(/datum/status_effect/bleeding)
-	if (!bleed)
-		return FALSE
-	bleed.bleed_rate -= amount
-	if (bleed.bleed_rate <= 0)
-		remove_status_effect(/datum/status_effect/bleeding)
-	return TRUE
+	amount += bleed_stop_progress
+	for(var/obj/item/bodypart/limb as anything in bodyparts)
+		amount -= limb.clamp_wounds(amount)
+	bleed_stop_progress = min(amount, get_bleed_rate())
+	update_bleeding_alert()
 
 /mob/living/carbon/proc/hold_wounds()
 	if (stat >= UNCONSCIOUS)
@@ -259,10 +188,7 @@ bleedsuppress has been replaced for is_bandaged(). Note that is_bleeding() retur
 	var/obj/item/offhand/bleeding_suppress/supressed_thing = new()
 	put_in_active_hand(supressed_thing)
 	balloon_alert(src, "You apply pressure to your wounds...")
-	var/datum/status_effect/bleeding/bleed = has_status_effect(/datum/status_effect/bleeding)
-	if (!bleed)
-		return
-	bleed.update_shown_duration()
+	update_bleeding_alert()
 
 /mob/living/carbon/proc/stop_holding_wounds()
 	var/located = FALSE
@@ -271,21 +197,15 @@ bleedsuppress has been replaced for is_bandaged(). Note that is_bleeding() retur
 		located = TRUE
 	if (located)
 		balloon_alert(src, "You stop applying pressure to your wounds...")
-	var/datum/status_effect/bleeding/bleed = has_status_effect(/datum/status_effect/bleeding)
-	if (!bleed)
-		return
-	bleed.update_shown_duration()
+		update_bleeding_alert()
 
+/// Bandages bleeding wounds until amount of bleed rate is stopped
 /mob/living/carbon/proc/suppress_bloodloss(amount)
-	var/datum/status_effect/bleeding/bleed = has_status_effect(/datum/status_effect/bleeding)
-	if (!bleed)
-		return
-	var/reduced_amount = min(bleed.bleed_rate, amount)
-	bleed.bleed_rate -= reduced_amount
-	bleed.bandaged_bleeding += reduced_amount
-	bleed.update_shown_duration()
-	if (bleed.bleed_rate <= 0)
-		stop_holding_wounds()
+	amount += bleed_stop_progress
+	for(var/obj/item/bodypart/limb as anything in bodyparts)
+		amount -= limb.bandage_wounds(amount)
+	bleed_stop_progress = min(amount, get_bleed_rate())
+	update_bleeding_alert()
 
 /mob/living/carbon/monkey/handle_blood()
 	if(bodytemperature < TCRYO || HAS_TRAIT(src, TRAIT_HUSK)) //cryosleep or husked people do not pump the blood.
@@ -403,7 +323,6 @@ bleedsuppress has been replaced for is_bandaged(). Note that is_bleeding() retur
 		return
 
 	if(!CAN_HAVE_BLOOD(src) || HAS_TRAIT(src, TRAIT_NO_BLOOD))
-		cauterise_wounds()
 		return
 
 	if(bodytemperature < TCRYO || HAS_TRAIT(src, TRAIT_HUSK)) //cryosleep or husked people do not pump the blood.
@@ -914,8 +833,7 @@ bleedsuppress has been replaced for is_bandaged(). Note that is_bleeding() retur
 		blood_to_add += drag_loss
 		adjust_blood_volume(-drag_loss)
 	else
-		var/datum/status_effect/bleeding/bleed = has_status_effect(/datum/status_effect/bleeding)
-		if(!bleed?.use_floor_blood(BLEED_TRAIL_COST))
+		if(!use_floor_blood(BLEED_TRAIL_COST))
 			return
 		blood_to_add += base_bleed_rate
 

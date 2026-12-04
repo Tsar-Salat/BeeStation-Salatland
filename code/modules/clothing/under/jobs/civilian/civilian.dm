@@ -147,7 +147,6 @@
 
 /datum/armor/civilian_janitor
 	bio = 10
-	bleed = 10
 
 /obj/item/clothing/under/rank/civilian/janitor/skirt
 	name = "janitor's jumpskirt"

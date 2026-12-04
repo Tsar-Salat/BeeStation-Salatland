@@ -45,7 +45,6 @@
 	fire = 20
 	acid = 40
 	stamina = 30
-	bleed = 30
 
 /obj/item/clothing/mask/gas/sechailer/swat/emagged
 	desc = "A close-fitting tactical mask with an especially aggressive Compli-o-nator 3000. This one seems to have the safety toggled off..."

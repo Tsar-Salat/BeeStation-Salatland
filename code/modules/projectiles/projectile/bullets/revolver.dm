@@ -37,7 +37,7 @@
 	disorient_length = 1 SECONDS
 	disorient_damage = 30
 	disorient_status_length = 4 SECONDS
-	bleed_force = BLEED_SCRATCH
+	sharpness = NONE
 	ricochets_max = 5
 	ricochet_incidence_leeway = 70
 	ricochet_chance = 130
@@ -97,7 +97,7 @@
 	damage = 0
 	nodamage = TRUE
 	martial_arts_no_deflect = TRUE
-	bleed_force = 0
+	sharpness = NONE
 
 /obj/projectile/bullet/c38/mime/on_hit(atom/target, blocked = FALSE)
 	if(isliving(target))

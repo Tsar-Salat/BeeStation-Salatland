@@ -30,7 +30,6 @@
 	fire = 80
 	acid = 70
 	stamina = 10
-	bleed = 50
 
 /obj/item/clothing/head/helmet/space/Initialize(mapload)
 	. = ..()
@@ -87,7 +86,6 @@
 	fire = 80
 	acid = 70
 	stamina = 10
-	bleed = 50
 
 /obj/item/clothing/suit/space/Initialize(mapload)
 	. = ..()

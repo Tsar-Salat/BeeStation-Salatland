@@ -24,7 +24,6 @@
 	bio = 100
 	fire = 30
 	acid = 100
-	bleed = 5
 
 /obj/item/clothing/suit/bio_suit
 	name = "bio suit"
@@ -54,7 +53,6 @@
 	bio = 100
 	fire = 30
 	acid = 100
-	bleed = 5
 
 /obj/item/clothing/suit/bio_suit/Initialize(mapload)
 	. = ..()
@@ -91,7 +89,6 @@
 	fire = 30
 	acid = 100
 	stamina = 20
-	bleed = 10
 
 /obj/item/clothing/suit/bio_suit/security
 	armor_type = /datum/armor/bio_suit_security
@@ -110,7 +107,6 @@
 	fire = 30
 	acid = 100
 	stamina = 20
-	bleed = 10
 
 /obj/item/clothing/head/bio_hood/janitor
 	icon_state = "bio_janitor"

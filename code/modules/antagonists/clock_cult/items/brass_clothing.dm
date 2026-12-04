@@ -23,7 +23,6 @@
 	fire = 100
 	acid = 100
 	stamina = 60
-	bleed = 60
 
 /obj/item/clothing/suit/clockwork/anyone
 	allow_any = TRUE
@@ -67,7 +66,6 @@
 	fire = 100
 	acid = 100
 	stamina = 30
-	bleed = 40
 
 /obj/item/clothing/suit/clockwork/cloak
 	name = "shrouding cloak"
@@ -90,7 +88,6 @@
 	fire = 100
 	acid = 100
 	stamina = 20
-	bleed = 20
 
 /obj/item/clothing/suit/clockwork/cloak/equipped(mob/user, slot)
 	. = ..()
@@ -197,7 +194,6 @@
 	fire = 100
 	acid = 100
 	stamina = 60
-	bleed = 60
 
 /obj/item/clothing/shoes/clockcult
 	name = "brass treads"
@@ -224,4 +220,3 @@
 	bio = 90
 	fire = 80
 	acid = 50
-	bleed = 20

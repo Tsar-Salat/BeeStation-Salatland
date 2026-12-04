@@ -7,7 +7,6 @@
 	icon_state = "rune_carver"
 	obj_flags = CONDUCTS_ELECTRICITY
 	sharpness = SHARP
-	bleed_force = BLEED_CUT
 	w_class = WEIGHT_CLASS_SMALL
 	force = 10
 	throwforce = 20

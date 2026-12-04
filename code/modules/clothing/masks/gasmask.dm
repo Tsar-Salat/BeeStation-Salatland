@@ -48,7 +48,6 @@
 	fire = 100
 	acid = 55
 	stamina = 15
-	bleed = 5
 
 /obj/item/clothing/mask/gas/welding/attack_self(mob/user)
 	weldingvisortoggle(user)

@@ -56,7 +56,6 @@
 	fire = 100
 	acid = 50
 	stamina = 10
-	bleed = 25
 
 /obj/item/clothing/suit/utility/fire/firefighter
 	icon_state = "firesuit"
@@ -112,7 +111,6 @@
 	fire = 80
 	acid = 50
 	stamina = 10
-	bleed = 25
 
 /obj/item/clothing/suit/utility/bomb_suit
 	name = "bomb suit"
@@ -150,7 +148,6 @@
 	fire = 80
 	acid = 50
 	stamina = 10
-	bleed = 25
 
 /obj/item/clothing/head/utility/bomb_hood/security
 	icon_state = "bombsuit_sec"
@@ -200,7 +197,6 @@
 	fire = 30
 	acid = 30
 	stamina = 10
-	bleed = 15
 
 /obj/item/clothing/suit/utility/radiation
 	name = "radiation suit"

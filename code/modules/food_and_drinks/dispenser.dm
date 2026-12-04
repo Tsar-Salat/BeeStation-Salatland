@@ -19,7 +19,6 @@
 	throw_speed = 3
 	throw_range = 4
 	//File down the edges? No. What do you think this is? You're in a sweatshop!
-	bleed_force = BLEED_TINY
 	sharpness = BLUNT
 
 	var/obj/candy_type = /obj/item/food/gumball
@@ -131,7 +130,6 @@
 	candy_type = /obj/item/food/gumball/syndicate
 	force = 18
 	throwforce = 23
-	bleed_force = BLEED_SCRATCH
 
 /obj/item/candydispenser/engineering
 	name = "engineering gumball dispenser"

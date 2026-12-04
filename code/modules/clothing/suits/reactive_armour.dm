@@ -55,7 +55,6 @@
 /datum/armor/armor_reactive
 	fire = 100
 	acid = 100
-	bleed = 10
 
 /obj/item/clothing/suit/armor/reactive/attack_self(mob/user)
 	active = !(active)
@@ -421,6 +420,6 @@
 /obj/item/clothing/suit/armor/reactive/bleed/emp_activation(mob/living/carbon/human/owner, atom/movable/hitby, attack_text = "the attack", damage = 0, attack_type = MELEE_ATTACK)
 	owner.visible_message(span_danger("[src] blocks [attack_text], but pulls a massive charge of biohazard material into [owner] from the surrounding environment!"))
 	owner.AddComponent(/datum/component/pellet_cloud, projectile_type=/obj/projectile/bullet/shrapnel/bleed, magnitude=5)
-	owner.add_bleeding(BLEED_CRITICAL)
+	owner.apply_damage(CUT_DAMAGE_FOR_BLEED_RATE(BLEED_CRITICAL), BRUTE, sharpness = SHARP)
 	playsound(src, 'sound/weapons/shrapnel.ogg', 70, TRUE)
 	return TRUE

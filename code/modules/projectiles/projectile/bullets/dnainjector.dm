@@ -1,7 +1,7 @@
 /obj/projectile/bullet/dnainjector
 	name = "\improper DNA injector"
 	icon_state = "syringeproj"
-	bleed_force = BLEED_SURFACE
+	sharpness = SHARP
 	var/obj/item/dnainjector/injector
 	damage = 5
 	hitsound_wall = /datum/sound_effect/shatter

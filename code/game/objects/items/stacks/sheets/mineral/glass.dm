@@ -256,7 +256,6 @@
 	armor_type = /datum/armor/item_shard
 	max_integrity = 40
 	sharpness = SHARP
-	bleed_force = BLEED_SURFACE
 	embedding = list("embed_chance" = 65)
 	var/icon_prefix
 	var/obj/item/stack/sheet/weld_material = /obj/item/stack/sheet/glass

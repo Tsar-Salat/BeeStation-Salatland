@@ -19,7 +19,6 @@
 	fire = 80
 	acid = 85
 	stamina = 50
-	bleed = 40
 
 /obj/item/clothing/suit/space/syndicate
 	name = "red space suit"
@@ -45,7 +44,6 @@
 	fire = 80
 	acid = 85
 	stamina = 50
-	bleed = 40
 
 /obj/item/clothing/head/helmet/space/syndicate/green
 	name = "green space helmet"

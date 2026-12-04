@@ -36,7 +36,6 @@
 	bio = 50
 	fire = 50
 	acid = 50
-	bleed = 5
 
 /obj/item/clothing/suit/toggle/labcoat/cmo
 	name = "chief medical officer's labcoat"
@@ -78,7 +77,6 @@
 	fire = 50
 	acid = 50
 	stamina = 30
-	bleed = 10
 
 /obj/item/clothing/suit/toggle/labcoat/mad
 	name = "\proper The Mad's labcoat"

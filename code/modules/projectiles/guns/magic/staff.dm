@@ -110,7 +110,6 @@
 	armour_penetration = 75
 	block_flags = BLOCKING_ACTIVE | BLOCKING_NASTY
 	sharpness = SHARP_DISMEMBER
-	bleed_force = BLEED_DEEP_WOUND
 	max_charges = 4
 	custom_price = 40000
 	max_demand = 2

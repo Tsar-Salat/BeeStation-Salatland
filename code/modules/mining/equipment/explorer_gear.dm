@@ -40,7 +40,6 @@
 	fire = 50
 	acid = 50
 	stamina = 20
-	bleed = 30
 
 /obj/item/clothing/head/hooded/explorer
 	name = "explorer hood"
@@ -68,7 +67,6 @@
 	fire = 50
 	acid = 50
 	stamina = 20
-	bleed = 30
 
 /obj/item/clothing/suit/hooded/explorer/Initialize(mapload)
 	. = ..()
@@ -101,7 +99,6 @@
 	fire = 20
 	acid = 40
 	stamina = 10
-	bleed = 10
 
 /obj/item/clothing/mask/gas/explorer/attack_self(mob/user)
 	adjustmask(user)
@@ -149,7 +146,6 @@
 	fire = 100
 	acid = 100
 	stamina = 40
-	bleed = 50
 
 /obj/item/clothing/suit/hooded/hostile_environment/Initialize(mapload)
 	. = ..()

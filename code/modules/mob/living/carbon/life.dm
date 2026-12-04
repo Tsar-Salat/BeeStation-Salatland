@@ -19,6 +19,7 @@
 
 		if(.) //not dead
 			handle_blood(delta_time, times_fired)
+		handle_bleeding(delta_time)
 
 		if(stat != DEAD) // still not dead (blood could have changed that)
 			for(var/key in mind?.addiction_points)

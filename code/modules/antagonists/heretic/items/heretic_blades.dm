@@ -10,7 +10,6 @@
 	inhand_y_dimension = 64
 	obj_flags = CONDUCTS_ELECTRICITY
 	sharpness = SHARP_DISMEMBER_EASY
-	bleed_force = BLEED_CUT
 	w_class = WEIGHT_CLASS_LARGE
 	force = 24
 	throwforce = 10

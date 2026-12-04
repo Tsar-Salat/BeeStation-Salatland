@@ -36,7 +36,6 @@
 	fire = 100
 	acid = 50
 	stamina = 20
-	bleed = 60
 
 /obj/item/clothing/head/utility/hardhat/Initialize(mapload)
 	. = ..()

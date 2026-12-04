@@ -47,7 +47,6 @@
 	fire = 50
 	acid = 50
 	stamina = 30
-	bleed = 30
 
 /obj/item/clothing/head/hats/caphat/parade
 	name = "captain's parade cap"
@@ -93,7 +92,6 @@
 	fire = 50
 	acid = 50
 	stamina = 30
-	bleed = 15
 
 /obj/item/clothing/head/chaplain/nun_hood
 	name = "nun hood"
@@ -133,7 +131,6 @@
 	fire = 30
 	acid = 50
 	stamina = 25
-	bleed = 20
 
 /obj/item/clothing/head/fedora/det_hat/Initialize(mapload)
 	create_storage(storage_type = /datum/storage/pockets/small/fedora/detective)
@@ -245,7 +242,6 @@
 	fire = 50
 	acid = 60
 	stamina = 30
-	bleed = 30
 
 /obj/item/clothing/head/hats/hos/syndicate
 	name = "syndicate cap"
@@ -293,7 +289,6 @@
 	fire = 30
 	acid = 60
 	stamina = 30
-	bleed = 25
 
 /obj/item/clothing/head/hats/warden/drill
 	name = "warden's campaign hat"
@@ -388,7 +383,6 @@
 	fire = 30
 	acid = 60
 	stamina = 30
-	bleed = 25
 
 /obj/item/clothing/head/beret/sec
 	name = "security beret"
@@ -412,7 +406,6 @@
 	fire = 50
 	acid = 50
 	stamina = 30
-	bleed = 25
 
 /obj/item/clothing/head/beret/corpsec
 	name = "corporate security beret"
@@ -433,7 +426,6 @@
 	fire = 20
 	acid = 50
 	stamina = 30
-	bleed = 25
 
 /obj/item/clothing/head/beret/spacepol
 	name = "spacepol officer beret"
@@ -454,7 +446,6 @@
 	fire = 20
 	acid = 50
 	stamina = 30
-	bleed = 25
 
 /obj/item/clothing/head/beret/sec/navywarden
 	name = "warden's beret"
@@ -473,7 +464,6 @@
 	fire = 30
 	acid = 50
 	stamina = 30
-	bleed = 25
 
 /obj/item/clothing/head/beret/sec/navyofficer
 	desc = "A special beret with the security insignia emblazoned on it. For officers with class."
@@ -658,7 +648,6 @@
 	fire = 5
 	acid = 30
 	stamina = 30
-	bleed = 20
 
 //CentCom
 
@@ -672,7 +661,6 @@
 	fire = 10
 	acid = 60
 	stamina = 40
-	bleed = 20
 
 
 //Miscellaneous
@@ -703,7 +691,6 @@
 	fire = 30
 	acid = 5
 	stamina = 20
-	bleed = 45
 
 /obj/item/clothing/head/beret/highlander
 	desc = "That was white fabric. <i>Was.</i>"

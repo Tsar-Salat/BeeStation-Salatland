@@ -42,7 +42,6 @@
 
 /datum/armor/clothing_under
 	bio = 10
-	bleed = 10
 
 /obj/item/clothing/under/Initialize(mapload)
 	. = ..()

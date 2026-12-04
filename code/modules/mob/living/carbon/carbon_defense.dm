@@ -87,14 +87,10 @@
 	send_item_attack_message(I, user, affecting.plaintext_zone)
 	if(I.force && I.stamina_damage && I.damtype != STAMINA)
 		stamina.adjust(-1 * (I.stamina_damage * (prob(I.stamina_critical_chance) ? I.stamina_critical_modifier : 1)))
-	if (I.bleed_force)
-		var/armour_block = run_armor_check(affecting, BLEED, armour_penetration = I.armour_penetration, silent = (I.force > 0))
-		var/hit_amount = (100 - armour_block) / 100
-		add_bleeding(I.bleed_force * hit_amount)
 	if(I.force)
 		var/limb_damage = affecting.get_damage() //We need to save this for later to simplify dismemberment
 		var/armour_block = run_armor_check(affecting, MELEE, armour_penetration = I.armour_penetration)
-		apply_damage(I.force, I.damtype, affecting, armour_block)
+		apply_damage(I.force, I.damtype, affecting, armour_block, sharpness = I.get_sharpness(), attacking_item = I)
 		if(I.damtype == BRUTE && (IS_ORGANIC_LIMB(affecting)))
 			if(I.get_sharpness() || I.force >= 10)
 				I.add_mob_blood(src)
@@ -589,10 +585,6 @@
 	var/obj/item/bodypart/affecting = get_bodypart(check_zone(def_zone))
 	if(!affecting) //missing limb? we select the first bodypart (you can never have zero, because of chest)
 		affecting = get_bodypart()
-	if (P.bleed_force)
-		var/armour_block = run_armor_check(affecting, BLEED, armour_penetration = P.armour_penetration, silent = TRUE)
-		var/hit_amount = (100 - armour_block) / 100
-		add_bleeding(P.bleed_force * hit_amount)
 	if (P.damage_type == BURN && is_bleeding() && IS_ORGANIC_LIMB(affecting))
 		cauterise_wounds(AMOUNT_TO_BLEED_INTENSITY(P.damage / 3))
 		playsound(src, 'sound/surgery/cautery2.ogg', 70)
@@ -612,12 +604,7 @@
 	if(!affecting)
 		affecting = get_bodypart(BODY_ZONE_CHEST)
 	var/armor = run_armor_check(affecting, MELEE, armour_penetration = user.armour_penetration)
-	apply_damage(user.melee_damage, user.melee_damage_type, affecting, armor)
-	// Apply bleeding
-	if (user.melee_damage_type == BRUTE)
-		var/armour_block = run_armor_check(dam_zone, BLEED, armour_penetration = user.armour_penetration, silent = TRUE)
-		var/hit_amount = (100 - armour_block) / 100
-		add_bleeding(user.melee_damage * 0.1 * hit_amount)
+	apply_damage(user.melee_damage, user.melee_damage_type, affecting, armor, sharpness = user.sharpness)
 
 /mob/living/carbon/attack_animal(mob/living/simple_animal/M)
 	. = ..()
@@ -632,11 +619,6 @@
 		affecting = get_bodypart(BODY_ZONE_CHEST)
 	var/armor = run_armor_check(affecting, MELEE, armour_penetration = M.armour_penetration)
 	apply_damage(M.melee_damage, M.melee_damage_type, affecting, armor)
-	// Apply bleeding
-	if (M.melee_damage_type == BRUTE)
-		var/armour_block = run_armor_check(dam_zone, BLEED, armour_penetration = M.armour_penetration, silent = TRUE)
-		var/hit_amount = (100 - armour_block) / 100
-		add_bleeding(M.melee_damage * 0.1 * hit_amount)
 
 /mob/living/carbon/proc/grab(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/martial_art/attacker_style)
 	if(target.check_block())

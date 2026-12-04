@@ -439,7 +439,7 @@
 	damage_type = BRUTE
 	hitsound = 'sound/effects/splat.ogg'
 	knockdown = 30
-	bleed_force = BLEED_SURFACE
+	sharpness = SHARP
 	var/chain
 
 /obj/projectile/hook/fire(setAngle)
@@ -717,7 +717,6 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/shared_storage/blue)
 	bomb = 35
 	bio = 35
 	stamina = 20
-	bleed = 20
 
 /obj/item/clothing/gloves/concussive_gauntlets/equipped(mob/user, slot)
 	. = ..()
@@ -784,7 +783,6 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/shared_storage/blue)
 	hitsound = 'sound/weapons/bladeslice.ogg'
 	w_class = WEIGHT_CLASS_BULKY
 	sharpness = SHARP_DISMEMBER
-	bleed_force = BLEED_CUT
 	custom_price = 40000
 	max_demand = 2
 	/// List of factions we deal bonus damage to
@@ -913,7 +911,6 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/shared_storage/blue)
 	righthand_file = 'icons/mob/inhands/weapons/swords_righthand.dmi'
 	obj_flags = CONDUCTS_ELECTRICITY
 	sharpness = SHARP_DISMEMBER
-	bleed_force = BLEED_CUT
 	w_class = WEIGHT_CLASS_BULKY
 	force = 1
 	throwforce = 1

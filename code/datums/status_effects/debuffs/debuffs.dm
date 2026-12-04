@@ -897,7 +897,7 @@
 	if(!ishuman(owner))
 		return
 	var/mob/living/carbon/human/H = owner
-	H.add_bleeding(BLEED_CUT)
+	H.apply_damage(CUT_DAMAGE_FOR_BLEED_RATE(BLEED_CUT), BRUTE, sharpness = SHARP)
 	return ..()
 
 /datum/status_effect/heretic_mark/ash

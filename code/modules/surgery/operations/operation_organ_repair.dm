@@ -212,7 +212,7 @@
 
 /datum/surgery_operation/organ/repair/coronary_bypass/on_failure(obj/item/organ/organ, mob/living/surgeon, obj/item/tool, list/operation_args)
 	. = ..()
-	organ.owner?.add_bleeding(BLEED_CRITICAL)
+	organ.owner?.apply_damage(CUT_DAMAGE_FOR_BLEED_RATE(BLEED_CRITICAL), BRUTE, BODY_ZONE_CHEST, sharpness = SHARP)
 	display_results(
 		surgeon,
 		organ.owner,

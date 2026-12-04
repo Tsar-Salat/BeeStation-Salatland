@@ -107,7 +107,6 @@
 	energy = 10
 	acid = 45
 	stamina = 40
-	bleed = 30
 
 /obj/item/clothing/suit/jacket/det_suit/Initialize(mapload)
 	. = ..()
@@ -164,7 +163,6 @@
 	fire = 50
 	acid = 50
 	stamina = 30
-	bleed = 20
 
 /obj/item/clothing/suit/hazardvest
 	name = "hazard vest"
@@ -315,7 +313,6 @@
 	energy = 10
 	acid = 45
 	stamina = 30
-	bleed = 10
 
 //Roboticist
 /obj/item/clothing/suit/hooded/techpriest

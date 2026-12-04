@@ -13,7 +13,6 @@
 	damtype = STAMINA
 	throw_speed = 2
 	throwforce = 0
-	bleed_force = 0
 	embedding = null
 	sword_color_icon = null
 

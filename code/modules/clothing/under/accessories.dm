@@ -400,7 +400,6 @@
 	bio = 20
 	acid = 25
 	stamina = 10
-	bleed = 10
 
 /obj/item/clothing/accessory/skullcodpiece
 	name = "skull codpiece"
@@ -419,7 +418,6 @@
 	bio = 20
 	acid = 25
 	stamina = 10
-	bleed = 10
 
 /obj/item/clothing/accessory/holster
 	name = "shoulder holster"

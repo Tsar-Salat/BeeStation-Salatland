@@ -17,7 +17,6 @@
 	bomb = 10
 	bio = 10
 	acid = 35
-	bleed = 10
 
 /obj/item/clothing/under/rank/rnd/research_director/skirt
 	name = "research director's jumpskirt"
@@ -43,7 +42,6 @@
 /datum/armor/research_director_alt
 	bomb = 10
 	bio = 10
-	bleed = 10
 
 /obj/item/clothing/under/rank/rnd/research_director/alt/skirt
 	name = "research director's tan suitskirt"
@@ -69,7 +67,6 @@
 /datum/armor/research_director_turtleneck
 	bomb = 10
 	bio = 10
-	bleed = 10
 
 /obj/item/clothing/under/rank/rnd/research_director/turtleneck/skirt
 	name = "research director's turtleneck skirt"
@@ -99,7 +96,6 @@
 /datum/armor/rnd_scientist
 	bomb = 10
 	bio = 50
-	bleed = 10
 
 /obj/item/clothing/under/rank/rnd/scientist/skirt
 	name = "scientist's jumpskirt"

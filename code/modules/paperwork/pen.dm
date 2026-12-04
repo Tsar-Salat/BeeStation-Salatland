@@ -109,7 +109,6 @@
 	colour = "crimson"
 	custom_materials = list(/datum/material/gold = 750)
 	sharpness = SHARP
-	bleed_force = BLEED_SURFACE
 	resistance_flags = FIRE_PROOF
 	unique_reskin_icon = list("Oak" = "pen-fountain-o",
 						"Gold" = "pen-fountain-g",
@@ -255,7 +254,6 @@
 		force_on = 18, \
 		throwforce_on = 35, \
 		throw_speed_on = 4, \
-		bleedforce_on = BLEED_CUT, \
 		sharpness_on = SHARP_DISMEMBER, \
 		w_class_on = WEIGHT_CLASS_NORMAL, \
 		inhand_icon_change = FALSE, \

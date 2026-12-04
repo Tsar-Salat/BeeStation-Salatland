@@ -18,8 +18,6 @@
 	var/throwforce_on
 	/// Throw speed of the weapon when active
 	var/throw_speed_on
-	/// Throw speed of the weapon when active
-	var/bleedforce_on
 	/// Weight class of the weapon when active
 	var/w_class_on
 	/// The sharpness of the weapon when active
@@ -49,7 +47,6 @@
 	force_on = 0,
 	throwforce_on = 0,
 	throw_speed_on = 2,
-	bleedforce_on = 0,
 	sharpness_on = NONE,
 	hitsound_on = 'sound/weapons/blade1.ogg',
 	w_class_on = WEIGHT_CLASS_BULKY,
@@ -68,7 +65,6 @@
 	src.force_on = force_on
 	src.throwforce_on = throwforce_on
 	src.throw_speed_on = throw_speed_on
-	src.bleedforce_on = bleedforce_on
 	src.sharpness_on = sharpness_on
 	src.hitsound_on = hitsound_on
 	src.w_class_on = w_class_on
@@ -181,8 +177,6 @@
 		source.throwforce = throwforce_on + (source.sharpness ? sharpened_bonus : 0)
 	if(throw_speed_on)
 		source.throw_speed = throw_speed_on
-	if(bleedforce_on)
-		source.bleed_force = bleedforce_on
 
 	if(LAZYLEN(attack_verb_continuous_on))
 		source.attack_verb_continuous = attack_verb_continuous_on
@@ -212,8 +206,6 @@
 		source.throwforce = initial(source.throwforce) + (source.sharpness ? sharpened_bonus : 0)
 	if(throw_speed_on)
 		source.throw_speed = initial(source.throw_speed)
-	if(bleedforce_on)
-		source.bleed_force = initial(source.bleed_force)
 
 	if(LAZYLEN(attack_verb_continuous_on))
 		source.attack_verb_continuous = attack_verb_continuous_off

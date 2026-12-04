@@ -15,7 +15,6 @@
 	fire = 95
 	acid = 95
 	stamina = 10
-	bleed = 10
 
 /obj/item/clothing/under/plasmaman/security/warden
 	name = "warden plasma envirosuit"
@@ -43,4 +42,3 @@
 	fire = 95
 	acid = 95
 	stamina = 10
-	bleed = 10

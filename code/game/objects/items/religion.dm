@@ -275,7 +275,6 @@
 	fire = 60
 	acid = 60
 	stamina = 30
-	bleed = 60
 
 /obj/item/clothing/shoes/plate/red
 	icon_state = "crusader-red"

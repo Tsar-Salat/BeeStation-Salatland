@@ -50,7 +50,7 @@
 		carbon_owner.adjustFireLoss(-1.5)
 	// Stop Bleeding
 	if(istype(carbon_owner) && carbon_owner.is_bleeding())
-		carbon_owner.cauterise_wounds(-0.5)
+		carbon_owner.cauterise_wounds(0.5)
 
 /datum/action/vampire/recuperate/continue_active()
 	if(owner.stat == DEAD)

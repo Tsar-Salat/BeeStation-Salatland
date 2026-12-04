@@ -550,7 +550,7 @@
 	. = ..()
 	var/bleed_rate = M.get_bleed_rate()
 	if (bleed_rate < BLEED_SURFACE)
-		M.add_bleeding(BLEED_SURFACE - bleed_rate, FALSE) //Bleeding can never go lower than this while reagent is in system
+		M.bleed((BLEED_SURFACE - bleed_rate) * delta_time) //Bleeding can never go lower than this while reagent is in system
 
 /datum/reagent/toxin/spidervenom
 	name = "Spider Venom"
@@ -855,7 +855,7 @@
 	. = ..()
 	var/bleed_rate = affected_mob.get_bleed_rate()
 	if (bleed_rate < BLEED_CUT)
-		affected_mob.add_bleeding(BLEED_CUT - bleed_rate, FALSE)//Brute damage increases with the amount they're bleeding
+		affected_mob.bleed((BLEED_CUT - bleed_rate) * delta_time)
 
 /datum/reagent/toxin/rotatium //Rotatium. Fucks up your rotation and is hilarious
 	name = "Rotatium"

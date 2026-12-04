@@ -21,7 +21,6 @@
 	var/pockets = TRUE
 
 /datum/armor/clothing_suit
-	bleed = 5
 
 /obj/item/clothing/suit/Initialize(mapload)
 	. = ..()

@@ -39,7 +39,6 @@ Contains:
 	fire = 100
 	acid = 100
 	stamina = 100
-	bleed = 100
 
 /obj/item/clothing/head/helmet/space/hardsuit/deathsquad/attack_self(mob/user)
 	return
@@ -70,7 +69,6 @@ Contains:
 	fire = 100
 	acid = 100
 	stamina = 100
-	bleed = 100
 
 /obj/item/clothing/head/helmet/space/beret
 	name = "CentCom officer's beret"
@@ -99,7 +97,6 @@ Contains:
 	fire = 100
 	acid = 100
 	stamina = 100
-	bleed = 100
 
 /obj/item/clothing/suit/space/officer
 	name = "CentCom officer's coat"
@@ -132,7 +129,6 @@ Contains:
 	fire = 100
 	acid = 100
 	stamina = 100
-	bleed = 100
 
 /obj/item/clothing/head/helmet/space/nasavoid
 	name = "NASA Void Helmet"
@@ -186,7 +182,6 @@ Contains:
 	fire = 60
 	acid = 75
 	stamina = 20
-	bleed = 20
 
 /obj/item/clothing/head/helmet/space/pirate/bandana
 	name = "pirate bandana"
@@ -229,7 +224,6 @@ Contains:
 	fire = 60
 	acid = 75
 	stamina = 20
-	bleed = 20
 
 /obj/item/clothing/suit/space/eva
 	name = "EVA suit"
@@ -243,7 +237,6 @@ Contains:
 	bio = 100
 	fire = 50
 	acid = 65
-	bleed = 30
 
 /obj/item/clothing/head/helmet/space/eva
 	name = "EVA helmet"
@@ -258,7 +251,6 @@ Contains:
 	bio = 100
 	fire = 50
 	acid = 65
-	bleed = 30
 
 /obj/item/clothing/head/helmet/space/freedom
 	name = "eagle helmet"
@@ -283,7 +275,6 @@ Contains:
 	fire = 80
 	acid = 80
 	stamina = 10
-	bleed = 30
 
 /obj/item/clothing/suit/space/freedom
 	name = "eagle suit"
@@ -308,7 +299,6 @@ Contains:
 	fire = 80
 	acid = 80
 	stamina = 10
-	bleed = 30
 
 /obj/item/clothing/head/helmet/space/fragile
 	name = "emergency space helmet"
@@ -323,7 +313,6 @@ Contains:
 /datum/armor/space_fragile
 	melee = 5
 	bio = 10
-	bleed = 5
 
 /obj/item/clothing/suit/space/fragile
 	name = "emergency space suit"
@@ -340,7 +329,6 @@ Contains:
 /datum/armor/space_fragile
 	melee = 5
 	bio = 10
-	bleed = 5
 
 /obj/item/clothing/suit/space/fragile/hit_reaction(mob/living/carbon/human/owner, atom/movable/hitby, attack_text = "the attack", damage = 0, attack_type = MELEE_ATTACK)
 	if(!torn && prob(50))
@@ -374,7 +362,6 @@ Contains:
 	fire = 100
 	acid = 100
 	stamina = 70
-	bleed = 70
 
 /obj/item/clothing/head/helmet/space/hardsuit/skinsuit
 	name = "skinsuit helmet"
@@ -396,7 +383,6 @@ Contains:
 
 /datum/armor/hardsuit_skinsuit
 	bio = 100
-	bleed = 10
 
 /obj/item/clothing/head/helmet/space/hardsuit/skinsuit/Initialize(mapload)
 	. = ..()
@@ -427,7 +413,6 @@ Contains:
 
 /datum/armor/hardsuit_skinsuit
 	bio = 50
-	bleed = 10
 
 /obj/item/clothing/suit/space/hardsuit/skinsuit/attackby(obj/item/I, mob/user, list/modifiers)
 	return
@@ -455,4 +440,3 @@ Contains:
 	bullet = 5
 	laser = 5
 	stamina = 20
-	bleed = 40

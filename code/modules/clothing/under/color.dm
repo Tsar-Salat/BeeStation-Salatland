@@ -234,7 +234,6 @@
 	bomb = 5
 	energy = 20
 	stamina = 20
-	bleed = 30
 
 /obj/item/clothing/under/color/jumpskirt/durathread
 	name = "durathread jumpskirt"
@@ -252,7 +251,6 @@
 	bomb = 5
 	energy = 20
 	stamina = 20
-	bleed = 30
 
 /obj/item/clothing/under/color/rainbow
 	name = "rainbow jumpsuit"

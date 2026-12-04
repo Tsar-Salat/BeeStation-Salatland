@@ -59,7 +59,6 @@
 	fire = 100
 	acid = 100
 	stamina = 100
-	bleed = 100
 
 /obj/item/clothing/under/misc/burial
 	name = "burial garments"

@@ -106,3 +106,7 @@
 
 	/// Lazylist of all hair masks applied to this mob's hairstyles
 	var/list/hair_masks
+
+	/// Clamping/bandaging below one whole wound's bleed rate, added to the next attempt
+	var/bleed_stop_progress = 0
+	COOLDOWN_DECLARE(bleed_spray_cooldown)

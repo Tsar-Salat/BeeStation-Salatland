@@ -254,7 +254,6 @@
 	item_flags = ABSTRACT | DROPDEL | ISWEAPON
 	w_class = WEIGHT_CLASS_HUGE
 	sharpness = SHARP_DISMEMBER_EASY
-	bleed_force = BLEED_DEEP_WOUND
 	hitsound = 'sound/weapons/bladeslice.ogg'
 
 /obj/item/light_eater/Initialize(mapload)

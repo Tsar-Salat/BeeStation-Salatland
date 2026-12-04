@@ -170,7 +170,7 @@
 		carbon_owner.regenerate_limb(missing_limb, FALSE)
 		adjust_vitae(-limb_regen_cost)
 		var/obj/item/bodypart/missing_bodypart = carbon_owner.get_bodypart(missing_limb)
-		missing_bodypart.brute_dam = 60
+		missing_bodypart.receive_damage(60, forced = TRUE)
 		to_chat(carbon_owner, span_notice("Your flesh knits as it regrows your [missing_bodypart]!"))
 		playsound(carbon_owner, 'sound/magic/demon_consume.ogg', 50, TRUE)
 		return TRUE

@@ -23,7 +23,6 @@
 	fire = 50
 	acid = 50
 	stamina = 30
-	bleed = 50
 
 /obj/item/clothing/suit/armor/Initialize(mapload)
 	. = ..()
@@ -94,7 +93,6 @@
 	fire = 70
 	acid = 90
 	stamina = 40
-	bleed = 40
 
 /obj/item/clothing/suit/armor/hos/trenchcoat
 	name = "armored trenchcoat"
@@ -156,7 +154,6 @@
 	fire = 100
 	acid = 90
 	stamina = 40
-	bleed = 60
 
 /obj/item/clothing/suit/armor/vest/capcarapace/syndicate
 	name = "syndicate captain's vest"
@@ -197,7 +194,6 @@
 	fire = 90
 	acid = 80
 	stamina = 40
-	bleed = 30
 
 /obj/item/clothing/suit/armor/riot
 	name = "riot suit"
@@ -224,7 +220,6 @@
 	fire = 80
 	acid = 80
 	stamina = 50
-	bleed = 70
 
 /obj/item/clothing/suit/armor/riot/Initialize(mapload)
 	. = ..()
@@ -261,7 +256,6 @@
 	fire = 50
 	acid = 50
 	stamina = 20
-	bleed = 50
 
 /obj/item/clothing/suit/armor/bulletproof
 	name = "bulletproof armor"
@@ -282,7 +276,6 @@
 	fire = 50
 	acid = 50
 	stamina = 40
-	bleed = 60
 
 /obj/item/clothing/suit/armor/laserproof
 	name = "reflector vest"
@@ -302,7 +295,6 @@
 	fire = 100
 	acid = 100
 	stamina = 40
-	bleed = 10
 
 /obj/item/clothing/suit/armor/laserproof/Initialize(mapload)
 	. = ..()
@@ -357,7 +349,6 @@
 	fire = 90
 	acid = 90
 	stamina = 60
-	bleed = 70
 
 /obj/item/clothing/suit/armor/tdome
 	body_parts_covered = CHEST|GROIN|LEGS|FEET|ARMS|HANDS
@@ -462,7 +453,6 @@
 	fire = 40
 	acid = 50
 	stamina = 30
-	bleed = 60
 
 /obj/item/clothing/suit/armor/vest/russian
 	name = "russian vest"
@@ -482,7 +472,6 @@
 	fire = 20
 	acid = 50
 	stamina = 25
-	bleed = 20
 
 /obj/item/clothing/suit/armor/vest/russian_coat
 	name = "russian battle coat"
@@ -506,7 +495,6 @@
 	fire = -10
 	acid = 50
 	stamina = 30
-	bleed = 20
 
 /obj/item/clothing/suit/armor/centcom_formal
 	name = "\improper CentCom formal coat"
@@ -526,7 +514,6 @@
 	fire = 10
 	acid = 60
 	stamina = 40
-	bleed = 20
 
 /obj/item/clothing/suit/armor/centcom_formal/Initialize(mapload)
 	. = ..()

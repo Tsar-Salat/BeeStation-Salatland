@@ -317,8 +317,7 @@
 
 		H.visible_message(span_danger("[user] slits [H]'s throat!"), \
 					span_userdanger("[user] slits your throat..."))
-		H.apply_damage(item_force, BRUTE, BODY_ZONE_HEAD)
-		H.add_bleeding(BLEED_CRITICAL)
+		H.apply_damage(max(item_force, CUT_DAMAGE_FOR_BLEED_RATE(BLEED_CRITICAL)), BRUTE, BODY_ZONE_HEAD, sharpness = SHARP)
 		H.apply_status_effect(/datum/status_effect/neck_slice)
 
 /datum/component/butchering/proc/Butcher(mob/living/butcher, mob/living/meat)

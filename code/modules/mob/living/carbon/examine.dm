@@ -164,15 +164,14 @@
 			. += span_deadsay("<b>[t_He] resemble[p_s()] a crushed, empty juice pouch.</b>")
 
 	if (is_bleeding())
-		switch (get_bleed_rate())
-			if (BLEED_DEEP_WOUND to INFINITY)
-				. += span_warning("[src] is [damage_desc[BLEED]] extremely quickly.")
-			if (BLEED_RATE_MINOR to BLEED_DEEP_WOUND)
-				. += span_warning("[src] is [damage_desc[BLEED]] at a significant rate.")
-			else
-				. += span_warning("[src] has some minor [damage_desc[BLEED]] which looks like it will stop soon.")
+		if (get_bleed_rate() >= BLEED_DEEP_WOUND)
+			. += span_warning("[src] is [damage_desc["bleed"]] extremely quickly.")
+		else if (has_lasting_bleeding())
+			. += span_warning("[src] is [damage_desc["bleed"]] at a significant rate.")
+		else
+			. += span_warning("[src] has some minor [damage_desc["bleed"]] which looks like it will stop soon.")
 	else if (is_bandaged())
-		. += span_warning("[src] is [damage_desc[BLEED]], but it is covered.")
+		. += span_warning("[src] is [damage_desc["bleed"]], but it is covered.")
 
 	if(reagents.has_reagent(/datum/reagent/teslium, needs_metabolizing = TRUE))
 		. += span_smallnoticeital("[t_He] [t_is] emitting a gentle blue glow!") // this should be signalized
@@ -288,7 +287,7 @@
 
 /// Returns a list of "damtype" => damage description based off of which bodypart description is most common
 /mob/living/carbon/proc/get_harm_descriptors()
-	return dna?.species.get_harm_descriptors() || list(BLEED = "bleeding", BRUTE = "bruising", BURN = "burns")
+	return dna?.species.get_harm_descriptors() || list("bleed" = "bleeding", BRUTE = "bruising", BURN = "burns")
 
 /// Collects examine information about the mob's clothing and equipment
 /mob/living/carbon/proc/get_clothing_examine_info(mob/living/user)

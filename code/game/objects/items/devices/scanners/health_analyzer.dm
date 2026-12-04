@@ -400,19 +400,13 @@
 		var/tdelta = round(world.time - target.timeofdeath)
 		render_list += "<span class='alert ml-1'><b>Subject died [DisplayTimeText(tdelta)] ago.</b></span>\n"
 
-	/*
 	// Wounds
 	if(iscarbon(target))
 		var/mob/living/carbon/carbontarget = target
-		var/list/wounded_parts = carbontarget.get_wounded_bodyparts()
-		for(var/i in wounded_parts)
-			var/obj/item/bodypart/wounded_part = i
-			render_list += "<span class='alert ml-1'><b>Physical trauma[LAZYLEN(wounded_part.wounds) > 1 ? "s" : ""] detected in [wounded_part.name]</b>"
-			for(var/k in wounded_part.wounds)
-				var/datum/wound/W = k
-				render_list += "<div class='ml-2'>[W.name] ([W.severity_text()])\nRecommended treatment: [W.treat_text]</div>" // less lines than in woundscan() so we don't overload people trying to get basic med info
-			render_list += "</span>"
-	*/
+		for(var/obj/item/bodypart/limb as anything in carbontarget.get_bodyparts())
+			var/wounds_desc = limb.get_wounds_desc()
+			if(wounds_desc)
+				render_list += "<span class='alert ml-1'>[capitalize(limb.plaintext_zone)]: [wounds_desc]</span>\n"
 
 	//Diseases
 	for(var/datum/disease/disease as anything in target.diseases)

@@ -47,4 +47,4 @@
 	. = ..()
 	if(successful && ishuman(target))
 		var/mob/living/carbon/human/human_target = target
-		human_target.add_bleeding((rand(500, 1000) / 1000) * bleed_level)
+		human_target.apply_damage(CUT_DAMAGE_FOR_BLEED_RATE((rand(500, 1000) / 1000) * bleed_level), BRUTE, sharpness = SHARP)

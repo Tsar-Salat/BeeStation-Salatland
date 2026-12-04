@@ -770,7 +770,7 @@ im not even gonna bother with these for the following symptoms. typed em out, co
 		if(H.pulling && ishuman(H.pulling)) //grabbing is handled with the disease instead of the component, so the component doesn't have to be processed
 			var/mob/living/carbon/human/C = H.pulling
 			if(!C.is_bleeding() && vampire && C.can_inject() && H.grab_state && C.get_blood_reagent() == H.get_blood_reagent() && !(HAS_TRAIT(C, TRAIT_NOBLOOD) || HAS_TRAIT(C, TRAIT_NO_BLOOD)))//aggressive grab as a "vampire" starts the target bleeding
-				C.add_bleeding(BLEED_SURFACE)
+				C.apply_damage(CUT_DAMAGE_FOR_BLEED_RATE(BLEED_SURFACE), BRUTE, sharpness = SHARP)
 				C.visible_message(span_warning("Wounds open on [C.name]'s skin as [H.name] grips them tightly!"), span_userdanger("You begin bleeding at [H.name]'s touch!"))
 			if(C.get_blood_volume() && C.can_inject() && (C.is_bleeding() && vampire) && C.get_blood_reagent() == H.get_blood_reagent() && !(HAS_TRAIT(C, TRAIT_NOBLOOD) || HAS_TRAIT(C, TRAIT_NO_BLOOD)))
 				var/amt = (H.grab_state + C.stat + 2) * power

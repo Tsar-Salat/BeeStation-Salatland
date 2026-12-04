@@ -159,7 +159,6 @@
 			if(prob(50))
 				step(to_drop, pick(GLOB.alldirs))
 		ADD_TRAIT(human_user, TRAIT_DISFIGURED, TRAIT_GENERIC)
-		human_user.add_bleeding(BLEED_CRITICAL)
 		human_user.gib_animation()
 		sleep(3)
 		human_user.adjustBruteLoss(1000) //to make the body super-bloody

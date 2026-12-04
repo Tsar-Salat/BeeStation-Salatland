@@ -304,7 +304,6 @@
 	fire = 30
 	acid = 30
 	stamina = 10
-	bleed = 15
 
 /obj/item/clothing/under/costume/swagoutfit
 	name = "swag outfit"

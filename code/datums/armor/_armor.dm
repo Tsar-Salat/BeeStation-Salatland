@@ -28,7 +28,6 @@ GLOBAL_LIST_INIT(armor_by_type, generate_armor_type_cache())
 	abstract_type = /datum/armor
 	VAR_PROTECTED/acid = 0
 	VAR_PROTECTED/bio = 0
-	VAR_PROTECTED/bleed = 0
 	VAR_PROTECTED/bomb = 0
 	VAR_PROTECTED/bullet = 0
 	VAR_PROTECTED/consume = 0
@@ -205,8 +204,6 @@ GLOBAL_LIST_INIT(armor_by_type, generate_armor_type_cache())
 			return "ACID"
 		if(BIO)
 			return "BIOHAZARD"
-		if(BLEED)
-			return "BLEEDING"
 		if(BOMB)
 			return "EXPLOSIVE"
 		if(BULLET)

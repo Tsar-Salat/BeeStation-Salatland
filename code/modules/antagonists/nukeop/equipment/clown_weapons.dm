@@ -40,7 +40,6 @@
 	fire = 70
 	acid = 50
 	stamina = 25
-	bleed = 40
 
 //The super annoying version
 /obj/item/clothing/shoes/clown_shoes/banana_shoes/combat
@@ -62,7 +61,6 @@
 	fire = 90
 	acid = 50
 	stamina = 25
-	bleed = 40
 
 /obj/item/clothing/shoes/clown_shoes/banana_shoes/combat/Initialize(mapload)
 	create_storage(storage_type = /datum/storage/pockets/shoes)
@@ -95,7 +93,6 @@
 	attack_verb_continuous = list("hits", "taps", "pokes")
 	attack_verb_simple = list("hit", "tap", "poke")
 	force = 0
-	bleed_force = 0
 	throwforce = 0
 	hitsound = null
 	embedding = null
@@ -108,7 +105,6 @@
 /obj/item/melee/energy/sword/bananium/make_transformable()
 	AddComponent(/datum/component/transforming, \
 		throw_speed_on = 4, \
-		bleedforce_on = 0, \
 		attack_verb_continuous_on = list("slips"), \
 		attack_verb_simple_on = list("slip"), \
 		clumsy_check = FALSE)

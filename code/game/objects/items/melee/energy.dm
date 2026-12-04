@@ -22,7 +22,6 @@
 	/// Throwforce while active.
 	var/active_throwforce = 20
 	/// Force while active.
-	var/active_bleedforce = 0
 	/// Sharpness while active.
 	var/active_sharpness = SHARP_DISMEMBER_EASY
 	/// Hitsound played attacking while active.
@@ -56,7 +55,6 @@
 		force_on = active_force, \
 		throwforce_on = active_throwforce, \
 		throw_speed_on = 4, \
-		bleedforce_on = active_bleedforce, \
 		sharpness_on = active_sharpness, \
 		hitsound_on = active_hitsound, \
 		w_class_on = active_w_class, \
@@ -192,7 +190,6 @@
 	embedding = list("embed_chance" = 200, "armour_block" = 60, "max_pain_mult" = 15)
 
 	active_throwforce = 35 // Does a lot of damage on throw, but will embed
-	active_bleedforce = BLEED_DEEP_WOUND
 
 /obj/item/melee/energy/sword/hit_reaction(mob/living/carbon/human/owner, atom/movable/hitby, attack_text = "the attack", damage = 0, attack_type = MELEE_ATTACK)
 	if(!HAS_TRAIT(src, TRAIT_TRANSFORM_ACTIVE))
@@ -215,7 +212,6 @@
 	toolspeed = 0.7 // Faster than a normal saw.
 
 	active_force = 30
-	active_bleedforce = BLEED_DEEP_WOUND
 	sword_color_icon = null // Stops icon from breaking when turned on.
 
 /obj/item/melee/energy/sword/cyborg
@@ -250,7 +246,6 @@
 	toolspeed = 0.7 // Faster than a normal saw.
 
 	active_force = 30
-	active_bleedforce = BLEED_DEEP_WOUND
 	sword_color_icon = null // Stops icon from breaking when turned on.
 
 /obj/item/melee/energy/sword/cyborg/saw/hit_reaction(mob/living/carbon/human/owner, atom/movable/hitby, attack_text = "the attack", damage = 0, attack_type = MELEE_ATTACK)
@@ -356,7 +351,6 @@
 	throw_speed = 3
 	throw_range = 1
 	sharpness = SHARP
-	bleed_force = BLEED_DEEP_WOUND //it doesnt transform, bacon. Why would it be bleedforce_on?
 	heat = 3500
 	w_class = WEIGHT_CLASS_BULKY
 	/// Our linked spark system that emits from our sword.

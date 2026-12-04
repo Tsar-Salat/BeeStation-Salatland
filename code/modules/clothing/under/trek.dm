@@ -25,7 +25,6 @@
 /datum/armor/trek_engsec
 	melee = 10
 	bio = 10
-	bleed = 10
 
 /obj/item/clothing/under/trek/medsci
 	name = "medsci uniform"

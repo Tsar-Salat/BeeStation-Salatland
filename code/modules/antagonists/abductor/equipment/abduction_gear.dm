@@ -41,7 +41,6 @@
 	fire = 90
 	acid = 90
 	stamina = 30
-	bleed = 40
 
 /datum/armor/abductor_vest
 	melee = 15
@@ -53,7 +52,6 @@
 	fire = 70
 	acid = 70
 	stamina = 60
-	bleed = 80
 
 /obj/item/clothing/suit/armor/abductor/vest/proc/toggle_nodrop()
 	if(HAS_TRAIT_FROM(src, TRAIT_NODROP, ABDUCTOR_VEST_TRAIT))

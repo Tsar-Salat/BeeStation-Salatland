@@ -107,12 +107,12 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 	var/message = null
 
 	if(stop_bleeding)
-		if (C.is_bleeding())
+		if (affecting.get_bleed_rate())
 			valid = TRUE
-		else if (C.is_bandaged())
-			message = "[C]'s bleeding is already bandaged!"
+		else if (affecting.is_bandaged())
+			message = "[C]'s [parse_zone(zone_selected)] is already bandaged!"
 		else
-			message = "[C] isn't bleeding!"
+			message = "[C]'s [parse_zone(zone_selected)] isn't bleeding!"
 
 	if(!IS_ORGANIC_LIMB(affecting))
 		to_chat(user, span_warning("Medicine won't work on a robotic limb!"))
@@ -141,7 +141,8 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 			return
 
 	if(stop_bleeding)
-		C.suppress_bloodloss(stop_bleeding)
+		affecting.bandage_wounds(stop_bleeding)
+		C.update_bleeding_alert()
 		if (C.is_bleeding())
 			C.balloon_alert(user, "You reduce [M == user ? "your" : M.p_their()] bleeding to [C.get_bleed_rate_string()]")
 		else

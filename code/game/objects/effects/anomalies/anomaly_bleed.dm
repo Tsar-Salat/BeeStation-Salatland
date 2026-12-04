@@ -49,7 +49,7 @@
 /obj/effect/anomaly/blood/proc/suck_blood()
 	sucking = FALSE
 	for (var/mob/living/carbon/bleed_target in loc)
-		bleed_target.add_bleeding(BLEED_SURFACE)
+		bleed_target.bleed(BLEED_SURFACE)
 		bleed_target.emote("scream")
 		sucking = TRUE
 	if (sucking)
@@ -58,4 +58,4 @@
 
 /obj/projectile/bullet/shrapnel/bleed
 	damage = 4
-	bleed_force = BLEED_DEEP_WOUND
+	sharpness = SHARP

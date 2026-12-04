@@ -75,7 +75,6 @@
 
 	block_flags = BLOCKING_ACTIVE | BLOCKING_PROJECTILE
 	sharpness = SHARP_DISMEMBER
-	bleed_force = BLEED_DEEP_WOUND
 	max_integrity = 200
 	resistance_flags = FIRE_PROOF
 

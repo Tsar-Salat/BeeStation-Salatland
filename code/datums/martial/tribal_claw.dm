@@ -71,10 +71,7 @@ Deals 15 brute to head(reduced by armor) and causes a rapid bleeding effect simi
 		log_combat(A, D, "jugular cut (Tribal Claw)", name)
 		D.visible_message(span_warning("[A] cuts [D]'s jugular vein with their claws!"), \
 							span_userdanger("[A] cuts your jugular vein!"))
-		D.apply_damage(15, BRUTE, BODY_ZONE_HEAD, def_check)
-		if(iscarbon(D))
-			var/mob/living/carbon/carbon_defender = D
-			carbon_defender.add_bleeding(BLEED_CRITICAL)
+		D.apply_damage(CUT_DAMAGE_FOR_BLEED_RATE(BLEED_CRITICAL), BRUTE, BODY_ZONE_HEAD, def_check, sharpness = SHARP)
 		D.apply_status_effect(/datum/status_effect/neck_slice)
 		A.do_attack_animation(D, ATTACK_EFFECT_CLAW)
 		playsound(get_turf(D), 'sound/weapons/slash.ogg', 100, TRUE, -1)

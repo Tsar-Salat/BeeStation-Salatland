@@ -29,7 +29,6 @@
 			"bio" = armor_data.get_rating(BIO),
 			"fire" = armor_data.get_rating(FIRE),
 			"acid" = armor_data.get_rating(ACID),
-			"bleed" = armor_data.get_rating(BLEED),
 			"charge_drain" = theme.charge_drain || 5, // Default fallback
 			"complexity_max" = theme.complexity_max || 15, // Default fallback
 			"slowdown_deployed" = theme.slowdown_deployed || 0.5, // Default fallback

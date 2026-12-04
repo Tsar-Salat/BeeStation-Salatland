@@ -111,7 +111,6 @@
 	fire = 20
 	acid = 50
 	stamina = 30
-	bleed = 10
 
 /obj/item/clothing/head/soft/sec/brig_physician
 	name = "security medic cap"

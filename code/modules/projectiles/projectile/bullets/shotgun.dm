@@ -22,7 +22,7 @@
 	damage = 1 // 1 damage because comedy.
 	knockdown = 100
 	armour_penetration = -5
-	bleed_force = 0
+	sharpness = NONE
 
 /obj/projectile/bullet/shotgun_beanbag
 	name = "beanbag slug"
@@ -32,7 +32,7 @@
 	disorient_status_length = 4 SECONDS
 	jitter = 5
 	armour_penetration = -10
-	bleed_force = BLEED_TINY
+	sharpness = NONE
 
 /obj/projectile/bullet/incendiary/shotgun
 	name = "incendiary slug"
@@ -59,7 +59,7 @@
 	ricochets_max = 1
 	ricochet_chance = 50
 	ricochet_decay_chance = 0.9
-	bleed_force = BLEED_SCRATCH
+	sharpness = SHARP
 
 /obj/projectile/bullet/pellet/shotgun_buckshot/armour_piercing
 	name = "armour-piercing buckshot pellet"
@@ -87,7 +87,7 @@
 	ricochet_incidence_leeway = 60
 	ricochet_decay_chance = 0.75
 	armour_penetration = -15
-	bleed_force = BLEED_TINY
+	sharpness = NONE
 
 /obj/projectile/bullet/pellet/shotgun_rubbershot/Range()
 	if(damage <= 0 && tile_dropoff_s == 0)
@@ -139,7 +139,7 @@
 
 /obj/projectile/bullet/scattershot
 	damage = 18
-	bleed_force = BLEED_SURFACE
+	sharpness = SHARP
 
 //Breaching Ammo
 
@@ -148,7 +148,7 @@
 	desc = "A breaching round designed to destroy minor objects and windows with only a few shots, but is ineffective against other targets."
 	hitsound = 'sound/weapons/sonic_jackhammer.ogg'
 	damage = 10 //does shit damage to everything except doors and windows
-	bleed_force = BLEED_SURFACE
+	sharpness = SHARP
 
 /obj/projectile/bullet/shotgun_breaching/on_hit(atom/target)
 	if(isstructure(target) || ismachinery(target))

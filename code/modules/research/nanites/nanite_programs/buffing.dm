@@ -88,7 +88,7 @@
 	rogue_types = list(/datum/nanite_program/suffocating)
 
 /datum/nanite_program/coagulating/check_conditions()
-	if(!host_mob.has_status_effect(/datum/status_effect/bleeding))
+	if(host_mob.get_bleed_rate() <= 0)
 		return FALSE
 	return ..()
 

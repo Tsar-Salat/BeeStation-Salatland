@@ -82,7 +82,6 @@
 	fire = 60
 	acid = 60
 	stamina = 30
-	bleed = 20
 
 /obj/item/clothing/head/hooded/cloakhood/goliath
 	name = "goliath cloak hood"
@@ -103,7 +102,6 @@
 	fire = 60
 	acid = 60
 	stamina = 30
-	bleed = 30
 
 /obj/item/clothing/suit/hooded/cloak/drake
 	name = "drake armour"
@@ -135,7 +133,6 @@
 	fire = 100
 	acid = 100
 	stamina = 30
-	bleed = 50
 
 /obj/item/clothing/head/hooded/cloakhood/drake
 	name = "drake helm"
@@ -161,7 +158,6 @@
 	fire = 100
 	acid = 100
 	stamina = 30
-	bleed = 50
 
 /obj/item/clothing/suit/hooded/cloak/bone
 	name = "heavy bone armor"
@@ -191,7 +187,6 @@
 	fire = 50
 	acid = 50
 	stamina = 20
-	bleed = 70
 
 /obj/item/clothing/head/hooded/cloakhood/bone
 	name = "bone helmet"
@@ -214,7 +209,6 @@
 	fire = 50
 	acid = 50
 	stamina = 20
-	bleed = 50
 
 /obj/item/clothing/neck/cloak/chap/bishop
 	name = "bishop's cloak"

@@ -329,14 +329,6 @@
 			var/hit_zone = user.get_combat_bodyzone(hitmob)
 			var/armor_block = hitmob.run_armor_check(hit_zone, MELEE, armour_penetration = attacking_item.armour_penetration)
 			hitmob.apply_damage(attacking_item.force * penetration_chance / 100, attacking_item.damtype, hit_zone, armor_block, sharpness = attacking_item.get_sharpness(), attack_direction = get_dir(user, hitmob), attacking_item = attacking_item)
-			if(attacking_item.bleed_force && iscarbon(hitmob))
-				var/mob/living/carbon/pilot = hitmob
-				var/obj/item/bodypart/affected_limb = pilot.get_bodypart(check_zone(hit_zone))
-				if(affected_limb)
-					var/bleed_block = pilot.run_armor_check(affected_limb, BLEED, armour_penetration = attacking_item.armour_penetration, silent = TRUE)
-					var/bleed_amount = attacking_item.bleed_force * penetration_chance / 100 * (100 - bleed_block) / 100
-					if(bleed_amount > 0)
-						pilot.add_bleeding(bleed_amount)
 			hit_pilot = TRUE
 			to_chat(hitmob, span_userdanger("[user]'s [attacking_item.name] pierces [src]'s cockpit and hits you!"))
 			log_combat(user, hitmob, "hit through [src]'s cockpit with", attacking_item)

@@ -65,7 +65,6 @@
 	fire = 20
 	acid = 20
 	stamina = 50
-	bleed = 40
 
 /obj/item/clothing/suit/hooded/cultrobes/eldritch/examine(mob/user)
 	. = ..()
@@ -93,7 +92,6 @@
 	energy = 30
 	bomb = 15
 	stamina = 30
-	bleed = 40
 
 /obj/item/clothing/head/hooded/cult_hoodie/void/Initialize(mapload)
 	. = ..()
@@ -121,7 +119,6 @@
 	energy = 30
 	bomb = 15
 	stamina = 30
-	bleed = 40
 
 /obj/item/clothing/suit/hooded/cultrobes/void/Initialize(mapload)
 	. = ..()

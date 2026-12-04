@@ -15,7 +15,6 @@
 	fire = 30
 	acid = 30
 	stamina = 10
-	bleed = 10
 
 /obj/item/clothing/under/rank/captain/skirt
 	name = "captain's jumpskirt"

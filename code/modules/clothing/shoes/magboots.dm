@@ -97,7 +97,6 @@
 	fire = 90
 	acid = 50
 	stamina = 30
-	bleed = 40
 
 /obj/item/clothing/shoes/magboots/commando/attack_self(mob/user)
 	. = ..()

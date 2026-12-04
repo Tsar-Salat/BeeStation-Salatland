@@ -22,7 +22,6 @@
 	fire = 70
 	acid = 50
 	stamina = 30
-	bleed = 20
 
 /obj/item/clothing/shoes/combat/Initialize(mapload)
 	. = ..()
@@ -45,7 +44,6 @@
 	fire = 90
 	acid = 50
 	stamina = 30
-	bleed = 20
 
 /obj/item/clothing/shoes/jackboots
 	name = "jackboots"

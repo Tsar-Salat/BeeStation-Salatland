@@ -15,7 +15,7 @@
 		return FALSE
 
 	var/obj/item/bodypart/affecting = C.get_bodypart(BODY_ZONE_CHEST)
-	affecting.receive_damage(clamp(brute_dam/2 * affecting.body_damage_coeff, 15, 50), clamp(burn_dam/2 * affecting.body_damage_coeff, 0, 50)) //Damage the chest based on limb's existing damage
+	affecting.receive_damage(clamp(brute_dam/2 * affecting.body_damage_coeff, CUT_DAMAGE_FOR_BLEED_RATE(BLEED_CRITICAL), 50), clamp(burn_dam/2 * affecting.body_damage_coeff, 0, 50), sharpness = SHARP) //Damage the chest based on limb's existing damage
 	C.visible_message(span_danger("<B>[C]'s [src.name] has been violently dismembered!</B>"))
 
 	if(C.stat <= SOFT_CRIT)//No more screaming while unconsious
@@ -26,7 +26,6 @@
 	drop_limb()
 
 	C.update_equipment_speed_mods() // Update in case speed affecting item unequipped by dismemberment
-	C.add_bleeding(BLEED_CRITICAL)
 
 	if(QDELETED(src)) //Could have dropped into lava/explosion/chasm/whatever
 		return TRUE
@@ -67,7 +66,6 @@
 		return FALSE
 
 	. = list()
-	chest_owner.add_bleeding(BLEED_CRITICAL)
 	playsound(get_turf(chest_owner), 'sound/misc/splort.ogg', 80, TRUE)
 
 	for(var/obj/item/organ/organ in contents)

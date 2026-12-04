@@ -114,8 +114,7 @@
 		)
 
 
-	H.apply_damage(damage, BRUTE, picked_def_zone/*, wound_bonus = CANT_WOUND*/)
-	H.add_bleeding(BLEED_SCRATCH)
+	H.apply_damage(damage, BRUTE, picked_def_zone, sharpness = SHARP)
 
 	if(!(flags & CALTROP_NOSTUN)) // Won't set off the paralysis.
 		H.Paralyze(paralyze_duration)

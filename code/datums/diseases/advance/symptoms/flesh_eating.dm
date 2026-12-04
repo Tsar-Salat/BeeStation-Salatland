@@ -63,7 +63,7 @@ Bonus
 	if(!ishuman(M))
 		return
 	var/mob/living/carbon/human/H = M
-	H.add_bleeding(BLEED_SURFACE)
+	H.apply_damage(CUT_DAMAGE_FOR_BLEED_RATE(BLEED_SURFACE), BRUTE, sharpness = SHARP)
 	H.add_splatter_floor(H.loc)
 	if(bleed) // this is really, really messy
 		var/geysers = rand(2, 6)

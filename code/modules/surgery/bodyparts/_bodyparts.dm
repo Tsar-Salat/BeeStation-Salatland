@@ -97,8 +97,10 @@
 	// Damage variables
 	///A mutiplication of the burn and brute damage that the limb's stored damage contributes to its attached mob's overall wellbeing.
 	var/body_damage_coeff = 1
-	///The current amount of brute damage the limb has
+	///The current amount of brute damage the limb has, the total of its wounds
 	var/brute_dam = 0
+	///Lazylist of /datum/wound on this limb
+	var/list/wounds
 	///The current amount of burn damage the limb has
 	var/burn_dam = 0
 	///The maximum "physical" damage a bodypart can take. Set by children
@@ -210,13 +212,8 @@
 	if(owner && !QDELETED(owner))
 		forced_removal(special = FALSE, dismembered = TRUE, move_to_floor = FALSE)
 		update_owner(null)
-	/*
-	for(var/wound in wounds)
-		qdel(wound) // wounds is a lazylist, and each wound removes itself from it on deletion.
-	if(length(wounds))
-		stack_trace("[type] qdeleted with [length(wounds)] uncleared wounds")
-		wounds.Cut()
-	*/
+	for(var/datum/wound/wound as anything in wounds)
+		qdel(wound)
 
 	owner = null
 
@@ -343,12 +340,9 @@
 		if(feeling)
 			check_list += "\t[feeling]"
 
-	/*
-	for(var/datum/wound/wound as anything in wounds)
-		var/wound_desc = wound.get_self_check_description(adept_organ_feeler)
-		if(wound_desc)
-			check_list += "\t[wound_desc]"
-	*/
+	var/wounds_desc = get_wounds_desc()
+	if(wounds_desc)
+		check_list += span_warning("\tIt has [wounds_desc].")
 
 	var/surgery_check = get_surgery_self_check()
 	if(surgery_check)
@@ -359,21 +353,6 @@
 		var/stuck_wordage = harmless ? "stuck to" : "embedded in"
 		var/embed_class = harmless ? "notice italics" : "boldwarning"
 		check_list += "\t<a class='[embed_class]' href='byond://?src=[REF(examiner)];embedded_object=[REF(embedded_thing)];embedded_limb=[REF(src)]'>There is [icon2html(embedded_thing, examiner)] \a [embedded_thing] [stuck_wordage] your [plaintext_zone]!</a>"
-
-	/*
-	if(current_gauze)
-		check_list += span_notice("\tThere is some [current_gauze.name] wrapped around it.")
-	else if(can_bleed())
-		switch(get_modified_bleed_rate())
-			if(0.2 to 1)
-				check_list += span_warning("\tIt's lightly bleeding.")
-			if(1 to 2)
-				check_list += span_warning("\tIt's bleeding.")
-			if(3 to 4)
-				check_list += span_warning("\tIt's bleeding heavily!")
-			if(4 to INFINITY)
-				check_list += span_warning("\tIt's bleeding profusely!")
-	*/
 
 	return jointext(check_list, "<br>")
 
@@ -607,7 +586,18 @@
 		burn = round(burn * (can_inflict / total_damage),DAMAGE_PRECISION)
 
 	if(brute)
-		set_brute_dam(brute_dam + brute)
+		var/wound_type = WOUND_BRUISE
+		if(sharpness || prob(brute))
+			wound_type = (sharpness && istype(damage_source, /obj/projectile)) ? WOUND_PIERCE : WOUND_CUT
+		var/datum/wound/wound = create_wound(wound_type, brute)
+		update_wound_damage()
+		if(owner && wound?.bleeding() && (biological_state & BIO_BLOODED) && owner.can_bleed())
+			playsound(owner, 'sound/surgery/blood_wound.ogg', 80, vary = TRUE)
+			if(WOUND_BLEED_RATE(wound) >= BLEED_DEEP_WOUND)
+				owner.set_eye_blur_if_lower(2 SECONDS)
+				var/datum/reagent/blood = owner.get_blood_reagent()
+				if(blood)
+					to_chat(owner, span_userdanger("[initial(blood.name)] starts rushing out of the open wound!"))
 	if(burn)
 		set_burn_dam(burn_dam + burn)
 
@@ -628,7 +618,11 @@
 		return
 
 	if(brute)
-		set_brute_dam(round(max(brute_dam - brute, 0), DAMAGE_PRECISION))
+		for(var/datum/wound/wound as anything in wounds)
+			brute = wound.heal_damage(brute)
+			if(brute <= 0)
+				break
+		update_wound_damage()
 	if(burn)
 		set_burn_dam(round(max(burn_dam - burn, 0), DAMAGE_PRECISION))
 
@@ -1340,12 +1334,6 @@
 
 	if(isnull(owner))
 		return
-	// Bleeding is per mob here: cut vessels add a bleed, clamping or closing removes it
-	if(LIMB_HAS_VESSELS(src) && ((old_state ^ surgery_state) & SURGERY_VESSELS_UNCLAMPED))
-		if(surgery_state & SURGERY_VESSELS_UNCLAMPED)
-			owner.add_bleeding(BLEED_CUT)
-		else
-			owner.cauterise_wounds(BLEED_CUT)
 
 	SEND_SIGNAL(owner, COMSIG_LIVING_UPDATING_SURGERY_STATE, old_state, surgery_state, changed_states)
 

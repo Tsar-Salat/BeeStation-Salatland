@@ -146,7 +146,6 @@
 	bio = 50
 	fire = 50
 	acid = 65
-	bleed = 10
 
 /obj/item/clothing/under/rank/medical/chemist/skirt
 	name = "chemist's jumpskirt"

@@ -27,7 +27,6 @@
 	fire = 50
 	acid = 50
 	stamina = 30
-	bleed = 50
 
 /obj/item/clothing/head/helmet/Initialize(mapload)
 	. = ..()
@@ -93,7 +92,6 @@
 	fire = 50
 	acid = 50
 	stamina = 30
-	bleed = 50
 
 /obj/item/clothing/head/helmet/alt/Initialize(mapload)
 	. = ..()
@@ -172,7 +170,6 @@
 	fire = 80
 	acid = 80
 	stamina = 50
-	bleed = 70
 
 /obj/item/clothing/head/helmet/toggleable/riot/Initialize(mapload)
 	. = ..()
@@ -241,7 +238,6 @@
 	fire = 50
 	acid = 50
 	stamina = 50
-	bleed = 70
 
 /obj/item/clothing/head/helmet/police
 	name = "police officer's hat"
@@ -308,7 +304,6 @@
 	fire = 100
 	acid = 50
 	stamina = 40
-	bleed = 50
 
 /obj/item/clothing/head/helmet/roman/fake
 	desc = "An ancient helmet made of plastic and leather."
@@ -316,7 +311,6 @@
 
 
 /datum/armor/roman_fake
-	bleed = 10
 
 /obj/item/clothing/head/helmet/roman/legionnaire
 	name = "\improper Roman legionnaire helmet"
@@ -330,7 +324,6 @@
 
 
 /datum/armor/legionnaire_fake
-	bleed = 10
 
 /obj/item/clothing/head/helmet/gladiator
 	name = "gladiator helmet"
@@ -357,7 +350,6 @@
 	bomb = 20
 	acid = 50
 	stamina = 10
-	bleed = 10
 
 /obj/item/clothing/head/helmet/bluetaghelm
 	name = "blue laser tag helmet"
@@ -376,7 +368,6 @@
 	bomb = 20
 	acid = 50
 	stamina = 10
-	bleed = 10
 
 /obj/item/clothing/head/helmet/knight
 	name = "medieval helmet"
@@ -398,7 +389,6 @@
 	fire = 80
 	acid = 80
 	stamina = 50
-	bleed = 10
 
 /obj/item/clothing/head/helmet/knight/blue
 	icon_state = "knight_blue"
@@ -432,7 +422,6 @@
 	fire = 50
 	acid = 50
 	stamina = 20
-	bleed = 40
 
 /obj/item/clothing/head/helmet/durathread
 	name = "durathread helmet"
@@ -453,7 +442,6 @@
 	fire = 40
 	acid = 50
 	stamina = 30
-	bleed = 60
 
 /obj/item/clothing/head/helmet/rus_helmet
 	name = "russian helmet"
@@ -470,7 +458,6 @@
 	fire = 20
 	acid = 50
 	stamina = 20
-	bleed = 15
 
 /obj/item/clothing/head/helmet/rus_helmet/Initialize(mapload)
 	. = ..()
@@ -498,7 +485,6 @@
 	fire = -10
 	acid = 50
 	stamina = 20
-	bleed = 15
 
 /obj/item/clothing/head/helmet/outlaw
 	name = "outlaw's hat"
@@ -521,4 +507,3 @@
 	bio = 30
 	acid = 40
 	stamina = 25
-	bleed = 15

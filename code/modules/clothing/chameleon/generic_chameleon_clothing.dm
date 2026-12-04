@@ -31,7 +31,6 @@ do { \
 	fire = 50
 	acid = 50
 	stamina = 10
-	bleed = 10
 
 /obj/item/clothing/under/chameleon/broken
 
@@ -88,7 +87,6 @@ do { \
 	fire = 50
 	acid = 50
 	stamina = 10
-	bleed = 10
 
 /obj/item/clothing/suit/chameleon/Initialize(mapload)
 	. = ..()
@@ -116,7 +114,6 @@ do { \
 	fire = 50
 	acid = 50
 	stamina = 10
-	bleed = 10
 
 /obj/item/clothing/glasses/chameleon/broken
 
@@ -149,7 +146,6 @@ do { \
 	fire = 50
 	acid = 50
 	stamina = 10
-	bleed = 10
 
 /obj/item/clothing/gloves/chameleon/broken
 
@@ -179,7 +175,6 @@ do { \
 	fire = 50
 	acid = 50
 	stamina = 10
-	bleed = 10
 
 /obj/item/clothing/head/chameleon
 	name = "grey cap"
@@ -199,7 +194,6 @@ do { \
 	fire = 50
 	acid = 50
 	stamina = 10
-	bleed = 10
 
 /obj/item/clothing/head/chameleon/broken
 
@@ -268,7 +262,6 @@ do { \
 	fire = 50
 	acid = 50
 	stamina = 10
-	bleed = 10
 
 /obj/item/clothing/mask/chameleon/attack_self(mob/user)
 	var/on = (TRAIT_VOICE_MATCHES_ID in clothing_traits)
@@ -324,7 +317,6 @@ do { \
 	fire = 50
 	acid = 50
 	stamina = 10
-	bleed = 10
 
 /obj/item/clothing/shoes/chameleon/broken
 

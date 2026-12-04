@@ -41,7 +41,6 @@
 	fire = 30
 	acid = 30
 	stamina = 10
-	bleed = 10
 
 /obj/item/clothing/under/rank/security/officer/white
 	name = "white security jumpsuit"
@@ -104,7 +103,6 @@
 	fire = 30
 	acid = 30
 	stamina = 10
-	bleed = 10
 
 /obj/item/clothing/under/rank/security/warden/white
 	name = "white warden suit"
@@ -156,7 +154,6 @@
 	fire = 30
 	acid = 30
 	stamina = 10
-	bleed = 10
 
 /obj/item/clothing/under/rank/security/detective/skirt
 	name = "detective's suitskirt"
@@ -208,7 +205,6 @@
 	fire = 50
 	acid = 50
 	stamina = 10
-	bleed = 10
 
 /obj/item/clothing/under/rank/security/head_of_security/skirt
 	name = "head of security's jumpskirt"

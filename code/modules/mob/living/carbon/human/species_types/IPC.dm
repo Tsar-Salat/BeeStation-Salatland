@@ -64,7 +64,6 @@
 	)
 
 	exotic_bloodtype = BLOOD_TYPE_SYNTHETIC
-	bleed_effect = /datum/status_effect/bleeding/robotic
 
 	var/saved_screen //for saving the screen when they die
 	var/datum/action/innate/change_screen/change_screen
@@ -284,7 +283,7 @@
 
 /datum/species/ipc/get_harm_descriptors()
 	return list(
-		BLEED = "leaking",
+		"bleed" = "leaking",
 		BRUTE = "denting",
 		BURN = "burns"
 	)
@@ -349,36 +348,23 @@
 
 	return to_add
 
-/datum/status_effect/bleeding/robotic
-	alert_type = /atom/movable/screen/alert/status_effect/bleeding/robotic
-	bleed_heal_multiplier = 0
-
-/datum/status_effect/bleeding/robotic/tick()
-	// Since we don't have flesh, we will instantly repair any sealed wounds
-	bandaged_bleeding = 0
-	..()
-
-/datum/status_effect/bleeding/robotic/update_shown_duration()
-	// The actual rate of bleeding, can be reduced by holding wounds
-	// Calculate the message to show to the user
-	if (HAS_TRAIT(owner, TRAIT_BLEED_HELD))
-		linked_alert.name = "Leaking (Held)"
-		if (bleed_rate > BLEED_RATE_MINOR)
-			linked_alert.desc = "Critical leaks have been detected in your system and require welding. Leak rate slowed by applied pressure."
-		else
-			linked_alert.desc = "Minor leaks have been detected in your system and require welding. Leak rate slowed by applied pressure."
-	else
-		if (bleed_rate < BLEED_RATE_MINOR)
-			linked_alert.name = "Leaking (Light)"
-			linked_alert.desc = "Minor leaks have been detected in your system and require welding."
-		else
-			linked_alert.name = "Leaking (Heavy)"
-			linked_alert.desc = "Critical leaks have been detected in your system and require welding."
-	linked_alert.icon_state = "bleed_robo"
-
-	linked_alert.maptext = MAPTEXT(owner.get_bleed_rate_string())
-
-/atom/movable/screen/alert/status_effect/bleeding/robotic
+/atom/movable/screen/alert/bleeding/robotic
 	name = "Leaking"
 	desc = "You are leaking, weld the leaks back together or you will die."
 	icon_state = "bleed_robo"
+
+/atom/movable/screen/alert/bleeding/robotic/update_text()
+	var/mob/living/carbon/carbon_owner = owner
+	if(HAS_TRAIT(owner, TRAIT_BLEED_HELD))
+		name = "Leaking (Held)"
+		if(carbon_owner.get_bleed_rate() > BLEED_RATE_MINOR)
+			desc = "Critical leaks have been detected in your system and require welding. Leak rate slowed by applied pressure."
+		else
+			desc = "Minor leaks have been detected in your system and require welding. Leak rate slowed by applied pressure."
+	else if(carbon_owner.get_bleed_rate() > BLEED_RATE_MINOR)
+		name = "Leaking (Heavy)"
+		desc = "Critical leaks have been detected in your system and require welding."
+	else
+		name = "Leaking (Light)"
+		desc = "Minor leaks have been detected in your system and require welding."
+	update_maptext()

@@ -3,7 +3,7 @@
 /obj/projectile/bullet/honker
 	name = "banana"
 	damage = 0
-	bleed_force = 0
+	sharpness = NONE
 	paralyze = 60
 	movement_type = FLYING
 	projectile_piercing = ALL
@@ -12,7 +12,7 @@
 	icon = 'icons/obj/hydroponics/harvest.dmi'
 	icon_state = "banana"
 	range = 200
-	bleed_force = 0
+	sharpness = NONE
 
 /obj/projectile/bullet/honker/Initialize(mapload)
 	. = ..()

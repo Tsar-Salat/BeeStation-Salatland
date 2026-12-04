@@ -302,7 +302,7 @@
 		return
 
 	var/mob/living/carbon/human/human_target = target
-	human_target.add_bleeding(BLEED_DEEP_WOUND)
+	human_target.apply_damage(CUT_DAMAGE_FOR_BLEED_RATE(BLEED_DEEP_WOUND), BRUTE, user.get_combat_bodyzone(human_target), sharpness = SHARP)
 
 /datum/heretic_knowledge/summon/stalker
 	name = "Lonely Ritual"

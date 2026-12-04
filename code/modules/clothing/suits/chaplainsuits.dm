@@ -169,7 +169,6 @@
 	fire = 60
 	acid = 60
 	stamina = 50
-	bleed = 60
 
 /obj/item/clothing/head/helmet/plate/crusader/blue
 	icon_state = "crusader-blue"
@@ -202,7 +201,6 @@
 	fire = 60
 	acid = 60
 	stamina = 60
-	bleed = 60
 
 /obj/item/clothing/head/helmet/plate/crusader/prophet/red
 	icon_state = "prophet-red"

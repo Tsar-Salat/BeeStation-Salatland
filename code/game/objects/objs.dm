@@ -16,7 +16,6 @@ CREATION_TEST_IGNORE_SELF(/obj)
 	var/damtype = BRUTE
 	var/force = 0
 	/// How much bleeding damage do we cause, see __DEFINES/mobs.dm
-	var/bleed_force = 0
 
 	/// How much acid is on that obj
 	var/acid_level = 0

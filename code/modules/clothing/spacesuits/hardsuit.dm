@@ -42,7 +42,6 @@
 	fire = 50
 	acid = 75
 	stamina = 20
-	bleed = 70
 
 /obj/item/clothing/head/helmet/space/hardsuit/Initialize(mapload)
 	. = ..()
@@ -148,7 +147,6 @@
 	fire = 50
 	acid = 75
 	stamina = 20
-	bleed = 70
 
 /obj/item/clothing/suit/space/hardsuit/attack_self(mob/user)
 	user.changeNext_move(CLICK_CD_MELEE)
@@ -246,7 +244,6 @@
 	fire = 100
 	acid = 75
 	stamina = 20
-	bleed = 70
 
 /obj/item/clothing/suit/space/hardsuit/engine
 	name = "engineering hardsuit"
@@ -269,7 +266,6 @@
 	fire = 100
 	acid = 75
 	stamina = 20
-	bleed = 70
 
 /obj/item/clothing/head/helmet/space/hardsuit/engine/atmos
 	name = "atmospherics hardsuit helmet"
@@ -292,7 +288,6 @@
 	fire = 100
 	acid = 75
 	stamina = 20
-	bleed = 70
 
 /obj/item/clothing/suit/space/hardsuit/engine/atmos
 	name = "atmospherics hardsuit"
@@ -316,7 +311,6 @@
 	fire = 100
 	acid = 75
 	stamina = 20
-	bleed = 70
 
 /obj/item/clothing/head/helmet/space/hardsuit/mining
 	name = "mining hardsuit helmet"
@@ -343,7 +337,6 @@
 	fire = 50
 	acid = 75
 	stamina = 40
-	bleed = 70
 
 /obj/item/clothing/head/helmet/space/hardsuit/mining/Initialize(mapload)
 	. = ..()
@@ -374,7 +367,6 @@
 	fire = 50
 	acid = 75
 	stamina = 40
-	bleed = 70
 
 /obj/item/clothing/suit/space/hardsuit/mining/Initialize(mapload)
 	. = ..()
@@ -407,7 +399,6 @@
 	fire = 50
 	acid = 75
 	stamina = 20
-	bleed = 70
 
 /obj/item/clothing/head/helmet/space/hardsuit/exploration/Initialize(mapload)
 	. = ..()
@@ -454,7 +445,6 @@
 	fire = 60
 	acid = 75
 	stamina = 20
-	bleed = 70
 
 /obj/item/clothing/suit/space/hardsuit/medical
 	icon_state = "hardsuit-medical"
@@ -484,7 +474,6 @@
 	fire = 60
 	acid = 75
 	stamina = 20
-	bleed = 70
 
 /obj/item/clothing/head/helmet/space/hardsuit/medical/cmo
 	name = "chief medical officer's hardsuit helmet"
@@ -523,7 +512,6 @@
 	fire = 60
 	acid = 80
 	stamina = 30
-	bleed = 70
 
 /obj/item/clothing/head/helmet/space/hardsuit/rd/Initialize(mapload)
 	. = ..()
@@ -552,7 +540,6 @@
 	fire = 60
 	acid = 80
 	stamina = 30
-	bleed = 70
 
 /obj/item/clothing/suit/space/hardsuit/research_director/Initialize(mapload)
 	. = ..()
@@ -587,7 +574,6 @@
 	fire = 75
 	acid = 75
 	stamina = 50
-	bleed = 70
 
 /obj/item/clothing/suit/space/hardsuit/security/Initialize(mapload)
 	. = ..()
@@ -619,7 +605,6 @@
 	fire = 100
 	acid = 100
 	stamina = 60
-	bleed = 70
 
 /obj/item/clothing/head/helmet/space/hardsuit/swat/attack_self() //What the fuck
 
@@ -649,7 +634,6 @@
 	fire = 100
 	acid = 100
 	stamina = 60
-	bleed = 70
 
 /obj/item/clothing/suit/space/hardsuit/swat/Initialize(mapload)
 	. = ..()
@@ -692,7 +676,6 @@
 	fire = 100
 	acid = 75
 	stamina = 30
-	bleed = 70
 
 /obj/item/clothing/suit/space/hardsuit/ancient
 	name = "prototype RIG hardsuit"
@@ -719,7 +702,6 @@
 	fire = 100
 	acid = 75
 	stamina = 30
-	bleed = 70
 
 ///////////////Capture the Flag////////////////////
 

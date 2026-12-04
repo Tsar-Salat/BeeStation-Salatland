@@ -21,7 +21,6 @@
 	pickup_sound = /datum/sound_effect/knife_pickup
 	drop_sound = /datum/sound_effect/knife_drop
 	sharpness = SHARP
-	bleed_force = BLEED_CUT
 	armor_type = /datum/armor/item_knife
 	custom_price = 50 // Adding this here because some knives were not covered by the export datum
 	var/bayonet = FALSE //Can this be attached to a gun?

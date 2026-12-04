@@ -54,7 +54,6 @@
 	fire = 80
 	acid = 50
 	stamina = 20
-	bleed = 10
 
 /obj/item/clothing/gloves/bracer
 	name = "bone bracers"
@@ -80,7 +79,6 @@
 	bomb = 35
 	bio = 35
 	stamina = 20
-	bleed = 20
 
 /obj/item/clothing/gloves/rapid
 	name = "Gloves of the North Star"

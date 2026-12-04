@@ -486,7 +486,6 @@
 /obj/item/dualsaber/toy/on_wield(obj/item/source, mob/living/carbon/user)
 	. = ..()
 	sharpness = BLUNT
-	bleed_force = 0
 
 /obj/item/dualsaber/toy/hit_reaction(mob/living/carbon/human/owner, atom/movable/hitby, attack_text = "the attack", damage = 0, attack_type = MELEE_ATTACK)
 	return 0
@@ -520,7 +519,6 @@
 	block_flags = BLOCKING_ACTIVE | BLOCKING_NASTY
 	item_flags = ISWEAPON
 	sharpness = SHARP_DISMEMBER
-	bleed_force = BLEED_SURFACE
 
 /*
  * Snap pops
@@ -1214,7 +1212,6 @@
 	card_throw_speed = 6
 	embedding = list("pain_mult" = 1, "embed_chance" = 80, "max_damage_mult" = 8, "fall_chance" = 0, "embed_chance_turf_mod" = 15, "armour_block" = 60) //less painful than throwing stars
 	card_sharpness = SHARP
-	bleed_force = BLEED_SURFACE
 	card_throw_range = 7
 	card_attack_verb_continuous = list("attacks", "slices", "dices", "slashes", "cuts")
 	card_attack_verb_simple = list("attack", "slice", "dice", "slash", "cut")

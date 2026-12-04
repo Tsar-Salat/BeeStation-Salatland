@@ -26,11 +26,10 @@
 
 // Bleed rates
 // See blood.dm for calculations
-#define BLEED_RATE_MINOR 2.4 		/// Point at which bleeding is considered minor and will eventually self-heal
-#define BLEED_HEAL_RATE_MINOR 0.02 	/// How quickly minor bleeds will stop bleeding (0.05/sec)
+#define BLEED_RATE_MINOR 2.4 		/// Bleed rate stopped by holding wounds
 #define MAX_BLEED_RATE 3			/// Mobs can get more bleed than this, but won't actually bleed faster than this value
 
-// Blood bled per floor decal from the bleeding status effect
+// Blood bled per floor decal
 #define BLEED_DRIP_COST 1
 #define BLEED_TRAIL_COST 2
 #define BLEED_FLOOR_BLOOD_MAX 10	/// Cap on bled blood held back for decals
@@ -38,8 +37,8 @@
 // Bleed damage values
 #define BLEED_TINY 0.1
 #define BLEED_SCRATCH 0.8
-#define BLEED_SURFACE 1.5			// 560 > 506 blood in 75 seconds
-#define BLEED_CUT 2.3				// 560 > 442 blood in 115 seconds
+#define BLEED_SURFACE 1.5
+#define BLEED_CUT 2.3
 #define BLEED_DEEP_WOUND 2.4		// Out cold in 145 seconds, Death in 210 seconds
 #define BLEED_CRITICAL 3.6			// Out cold in 115 seconds, Death in 180 seconds
 

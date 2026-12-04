@@ -102,7 +102,7 @@
 		return BULLET_ACT_HIT
 	var/armor = run_armor_check(def_zone, P.armor_flag, "","",P.armour_penetration)
 	if(!P.nodamage)
-		apply_damage(P.damage, P.damage_type, def_zone, armor)
+		apply_damage(P.damage, P.damage_type, def_zone, armor, sharpness = P.sharpness, attacking_item = P)
 		if(P.disorient_length && takes_stamina_damage())
 			Disorient(P.disorient_length, P.disorient_damage, paralyze = P.disorient_status_length, stack_status = P.disorient_stack_status, protection = armor)
 		if(P.dismemberment)

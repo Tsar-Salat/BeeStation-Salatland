@@ -101,7 +101,6 @@
 	fire = 30
 	acid = 5
 	stamina = 20
-	bleed = 40
 
 /obj/item/clothing/head/beanie/waldo
 	name = "red striped bobble hat"

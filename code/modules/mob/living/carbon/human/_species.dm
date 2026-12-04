@@ -162,9 +162,6 @@ GLOBAL_LIST_EMPTY(features_by_species)
 	///List of possible heights
 	var/list/species_height = SPECIES_HEIGHTS(BODY_SIZE_SHORT, BODY_SIZE_NORMAL, BODY_SIZE_TALL)
 
-	/// What bleed status effect should we apply?
-	var/bleed_effect = /datum/status_effect/bleeding
-
 	///List of results you get from knife-butchering. null means you cant butcher it. Associated by resulting type - value of amount
 	var/list/knife_butcher_results
 
@@ -1049,37 +1046,33 @@ GLOBAL_LIST_EMPTY(features_by_species)
 	)
 	var/limb_damage = affecting.get_damage() //We need to save this for later to simplify dismemberment
 
-	if (weapon.bleed_force)
-		var/armour_block = user.run_armor_check(affecting, BLEED, armour_penetration = weapon.armour_penetration, silent = (weapon.force > 0))
-		var/hit_amount = (100 - armour_block) / 100
-		human.add_bleeding(weapon.bleed_force * hit_amount)
-		if(IS_ORGANIC_LIMB(affecting))
-			weapon.add_mob_blood(human)	//Make the weapon bloody, not the person.
-			if(get_dist(user, human) <= 1)	//people with TK won't get smeared with blood
-				if(ishuman(user))
-					var/bloodied_things = ITEM_SLOT_GLOVES
-					var/damage_done = weapon.force
-					if(damage_done >= 20 || (damage_done >= 15 && prob(25)))
-						bloodied_things |= ITEM_SLOT_ICLOTHING|ITEM_SLOT_OCLOTHING
-						if(prob(33) && damage_done >= 10)
-							bloodied_things |= ITEM_SLOT_FEET
-						if(prob(33) && damage_done >= 24) // fireaxe damage, because heeeeere's johnny
-							bloodied_things |= ITEM_SLOT_MASK
-						if(prob(33) && damage_done >= 30) // esword damage
-							bloodied_things |= ITEM_SLOT_HEAD
-					var/mob/living/carbon/human/human_attacker = user
-					human_attacker.add_blood_DNA_to_items(human.get_blood_dna_list(), bloodied_things)
-				else
-					user.add_mob_blood(human)
-			switch(hit_area)
-				if(BODY_ZONE_HEAD)
-					var/bloodied_things = ITEM_SLOT_MASK|ITEM_SLOT_HEAD
-					if(prob(33))
-						bloodied_things |= ITEM_SLOT_EYES
-					human.add_blood_DNA_to_items(human.get_blood_dna_list(), bloodied_things)
+	if(weapon.get_sharpness() && weapon.damtype == BRUTE && IS_ORGANIC_LIMB(affecting))
+		weapon.add_mob_blood(human)	//Make the weapon bloody, not the person.
+		if(get_dist(user, human) <= 1)	//people with TK won't get smeared with blood
+			if(ishuman(user))
+				var/bloodied_things = ITEM_SLOT_GLOVES
+				var/damage_done = weapon.force
+				if(damage_done >= 20 || (damage_done >= 15 && prob(25)))
+					bloodied_things |= ITEM_SLOT_ICLOTHING|ITEM_SLOT_OCLOTHING
+					if(prob(33) && damage_done >= 10)
+						bloodied_things |= ITEM_SLOT_FEET
+					if(prob(33) && damage_done >= 24) // fireaxe damage, because heeeeere's johnny
+						bloodied_things |= ITEM_SLOT_MASK
+					if(prob(33) && damage_done >= 30) // esword damage
+						bloodied_things |= ITEM_SLOT_HEAD
+				var/mob/living/carbon/human/human_attacker = user
+				human_attacker.add_blood_DNA_to_items(human.get_blood_dna_list(), bloodied_things)
+			else
+				user.add_mob_blood(human)
+		switch(hit_area)
+			if(BODY_ZONE_HEAD)
+				var/bloodied_things = ITEM_SLOT_MASK|ITEM_SLOT_HEAD
+				if(prob(33))
+					bloodied_things |= ITEM_SLOT_EYES
+				human.add_blood_DNA_to_items(human.get_blood_dna_list(), bloodied_things)
 
-				if(BODY_ZONE_CHEST)
-					human.add_blood_DNA_to_items(human.get_blood_dna_list(), ITEM_SLOT_ICLOTHING|ITEM_SLOT_OCLOTHING)
+			if(BODY_ZONE_CHEST)
+				human.add_blood_DNA_to_items(human.get_blood_dna_list(), ITEM_SLOT_ICLOTHING|ITEM_SLOT_OCLOTHING)
 
 	human.send_item_attack_message(weapon, user, hit_area, affecting)
 	var/damage_dealt = human.apply_damage(
@@ -1439,7 +1432,7 @@ GLOBAL_LIST_EMPTY(features_by_species)
 			if(HAS_TRAIT(H, TRAIT_RESISTLOWPRESSURE))
 				H.clear_alert("pressure")
 			else if(HAS_TRAIT(H, TRAIT_LOWPRESSURELEAKING))
-				H.add_bleeding(BLEED_CUT, FALSE)
+				H.bleed(BLEED_CUT * delta_time)
 				H.throw_alert("pressure", /atom/movable/screen/alert/lowpressure, 2)
 			else
 				var/pressure_damage = LOW_PRESSURE_DAMAGE * H.physiology.pressure_mod * H.physiology.brute_mod * delta_time
@@ -1491,7 +1484,7 @@ GLOBAL_LIST_EMPTY(features_by_species)
 /datum/species/proc/get_harm_descriptors()
 	SHOULD_CALL_PARENT(FALSE)
 	return list(
-		BLEED = "bleeding",
+		"bleed" = "bleeding",
 		BRUTE = "bruising",
 		BURN = "burns"
 	)

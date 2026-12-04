@@ -19,7 +19,6 @@
 	bio = 100
 	fire = 100
 	acid = 75
-	bleed = 10
 
 /obj/item/clothing/suit/space/eva/plasmaman/examine(mob/user)
 	. = ..()
@@ -79,7 +78,6 @@
 	bio = 100
 	fire = 100
 	acid = 75
-	bleed = 10
 
 /obj/item/clothing/head/helmet/space/plasmaman/Initialize(mapload)
 	. = ..()
@@ -226,7 +224,6 @@
 	fire = 100
 	acid = 75
 	stamina = 10
-	bleed = 10
 
 /obj/item/clothing/head/helmet/space/plasmaman/security/warden
 	name = "warden's envirosuit helmet"
@@ -285,7 +282,6 @@
 	bio = 100
 	fire = 100
 	acid = 75
-	bleed = 10
 
 /obj/item/clothing/head/helmet/space/plasmaman/engineering/atmospherics
 	name = "atmospherics envirosuit helmet"
@@ -458,7 +454,6 @@
 	fire = 100
 	acid = 75
 	stamina = 10
-	bleed = 10
 
 /obj/item/clothing/head/helmet/space/plasmaman/mark2/security/warden
 	name = "warden's Mk.II envirosuit helmet"
@@ -517,7 +512,6 @@
 	bio = 100
 	fire = 100
 	acid = 75
-	bleed = 10
 
 /obj/item/clothing/head/helmet/space/plasmaman/mark2/engineering/atmospherics
 	name = "atmospherics Mk.II envirosuit helmet"
@@ -723,7 +717,6 @@
 	bio = 100
 	fire = 100
 	acid = 75
-	bleed = 10
 
 /obj/item/clothing/head/helmet/space/plasmaman/protective/engineering/atmospherics
 	name = "atmospherics protective envirosuit helmet"

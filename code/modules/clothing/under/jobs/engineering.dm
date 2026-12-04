@@ -27,7 +27,6 @@
 	bio = 10
 	fire = 80
 	acid = 40
-	bleed = 10
 
 /obj/item/clothing/under/rank/engineering/chief_engineer/skirt
 	desc = "It's a high visibility jumpskirt given to those engineers insane enough to achieve the rank of \"Chief Engineer\"."
@@ -45,7 +44,6 @@
 /datum/armor/chief_engineer_skirt
 	fire = 80
 	acid = 40
-	bleed = 10
 
 /obj/item/clothing/under/rank/engineering/atmospheric_technician
 	desc = "It's a jumpsuit worn by atmospheric technicians."
@@ -76,7 +74,6 @@
 /datum/armor/engineering_engineer
 	fire = 60
 	acid = 20
-	bleed = 10
 
 /obj/item/clothing/under/rank/engineering/engineer/hazard
 	name = "engineer's hazard jumpsuit"

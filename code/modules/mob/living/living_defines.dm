@@ -165,6 +165,8 @@
 	var/blood_volume = 0
 	/// The default blood volume of the mob. Used primarily for healing bloodloss.
 	var/default_blood_volume = 0
+	/// Bled blood not yet dripped or trailed onto the floor
+	var/floor_blood = 0
 
 	var/list/status_effects //a list of all status effects the mob has
 

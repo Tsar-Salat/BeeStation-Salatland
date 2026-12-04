@@ -178,7 +178,6 @@
 	bio = 100
 	fire = 25
 	acid = 25
-	bleed = 5
 
 /datum/mod_theme/civilian
 	name = "civilian"
@@ -226,7 +225,6 @@
 	bio = 50
 	fire = 25
 	acid = 25
-	bleed = 10
 
 /datum/mod_theme/engineering
 	name = "engineering"
@@ -291,7 +289,6 @@
 	fire = 100
 	acid = 50
 	stamina = 15
-	bleed = 50
 
 /datum/mod_theme/atmospheric
 	name = "atmospheric"
@@ -358,7 +355,6 @@
 	fire = 100
 	acid = 75
 	stamina = 15
-	bleed = 50
 
 /datum/mod_theme/advanced
 	name = "advanced"
@@ -427,7 +423,6 @@
 	fire = 100
 	acid = 90
 	stamina = 20
-	bleed = 50
 
 /datum/mod_theme/mining
 	name = "mining"
@@ -538,7 +533,6 @@
 	fire = 100
 	acid = 75
 	stamina = 20
-	bleed = 60
 
 /datum/mod_theme/loader
 	name = "loader"
@@ -604,7 +598,6 @@
 	fire = 25
 	acid = 25
 	stamina = 10
-	bleed = 25
 
 /datum/mod_theme/medical
 	name = "medical"
@@ -707,7 +700,6 @@
 	fire = 60
 	acid = 75
 	stamina = 15
-	bleed = 55
 
 /datum/mod_theme/rescue
 	name = "rescue"
@@ -784,7 +776,6 @@
 	fire = 100
 	acid = 100
 	stamina = 20
-	bleed = 50
 
 /datum/mod_theme/research
 	name = "research"
@@ -854,7 +845,6 @@
 	fire = 100
 	acid = 100
 	stamina = 25
-	bleed = 50
 
 /datum/mod_theme/security
 	name = "security"
@@ -921,7 +911,6 @@
 	fire = 75
 	acid = 75
 	stamina = 25
-	bleed = 50
 
 /datum/mod_theme/safeguard
 	name = "safeguard"
@@ -988,7 +977,6 @@
 	fire = 100
 	acid = 95
 	stamina = 30
-	bleed = 55
 
 /datum/mod_theme/magnate
 	name = "magnate"
@@ -1059,7 +1047,6 @@
 	fire = 100
 	acid = 100
 	stamina = 30
-	bleed = 50
 
 /datum/mod_theme/cosmohonk
 	name = "cosmohonk"
@@ -1125,7 +1112,6 @@
 	fire = 60
 	acid = 30
 	stamina = 5
-	bleed = 5
 
 /datum/mod_theme/syndicate
 	name = "syndicate"
@@ -1234,7 +1220,6 @@
 	fire = 50
 	acid = 100
 	stamina = 60
-	bleed = 70
 
 /datum/mod_theme/elite
 	name = "elite"
@@ -1308,7 +1293,6 @@
 	fire = 100
 	acid = 100
 	stamina = 80
-	bleed = 70
 
 /datum/mod_theme/infiltrator
 	name = "infiltrator"
@@ -1383,7 +1367,6 @@
 	fire = 100
 	acid = 100
 	stamina = 40
-	bleed = 50
 
 /datum/mod_theme/enchanted
 	name = "enchanted"
@@ -1466,7 +1449,6 @@
 	fire = 100
 	acid = 100
 	stamina = 50
-	bleed = 60
 
 /datum/mod_theme/ninja
 	name = "ninja"
@@ -1536,7 +1518,6 @@
 	bio = 100
 	fire = 100
 	acid = 100
-	bleed = 60
 	stamina = 50
 
 /datum/mod_theme/prototype
@@ -1605,7 +1586,6 @@
 	fire = 100
 	acid = 75
 	stamina = 30
-	bleed = 55
 
 /datum/mod_theme/responsory
 	name = "responsory"
@@ -1707,7 +1687,6 @@
 	fire = 100
 	acid = 90
 	stamina = 40
-	bleed = 60
 
 /datum/mod_theme/apocryphal
 	name = "apocryphal"
@@ -1778,7 +1757,6 @@
 	fire = 100
 	acid = 100
 	stamina = 50
-	bleed = 60
 
 /datum/mod_theme/corporate
 	name = "corporate"
@@ -1847,7 +1825,6 @@
 	bio = 100
 	fire = 100
 	acid = 100
-	bleed = 15
 
 /datum/mod_theme/chrono
 	name = "chrono"
@@ -1912,7 +1889,6 @@
 	fire = 100
 	acid = 100
 	stamina = 55
-	bleed = 50
 
 /datum/mod_theme/debug
 	name = "debug"
@@ -2042,4 +2018,3 @@
 	fire = 100
 	acid = 100
 	stamina = 100
-	bleed = 100

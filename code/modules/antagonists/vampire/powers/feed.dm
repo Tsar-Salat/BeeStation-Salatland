@@ -345,9 +345,7 @@
 				var/mob/living/carbon/carbon_target = feed_target
 				carbon_target.bleed(15)
 			playsound(get_turf(feed_target), 'sound/effects/splat.ogg', 40, TRUE)
-			if(ishuman(feed_target))
-				var/mob/living/carbon/human/target_user = feed_target
-				target_user.add_bleeding(BLEED_CRITICAL)
+			feed_target.apply_damage(CUT_DAMAGE_FOR_BLEED_RATE(BLEED_CRITICAL), BRUTE, BODY_ZONE_HEAD, sharpness = SHARP)
 			feed_target.add_splatter_floor(get_turf(feed_target))
 
 			// Cover both parties in blood

@@ -16,7 +16,6 @@
 	fire = 50
 	acid = 40
 	stamina = 10
-	bleed = 25
 
 /obj/item/clothing/under/syndicate/bloodred
 	name = "blood-red sneaksuit"
@@ -35,7 +34,6 @@
 	energy = 10
 	fire = 50
 	acid = 40
-	bleed = 20
 
 /obj/item/clothing/under/syndicate/bloodred/sleepytime
 	name = "blood-red pajamas"
@@ -60,7 +58,6 @@
 	bio = 10
 	fire = 50
 	acid = 40
-	bleed = 10
 
 /obj/item/clothing/under/syndicate/sniper
 	name = "Tactical turtleneck suit"
@@ -89,7 +86,6 @@
 	melee = 10
 	bio = 10
 	stamina = 10
-	bleed = 15
 
 /obj/item/clothing/under/syndicate/combat
 	name = "combat uniform"
@@ -109,7 +105,6 @@
 	melee = 5
 	bio = 10
 	stamina = 10
-	bleed = 15
 
 /obj/item/clothing/under/syndicate/scrubs
 	name = "tactical scrubs"

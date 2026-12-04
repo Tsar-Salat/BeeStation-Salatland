@@ -25,7 +25,6 @@
 	fire = 100
 	acid = 100
 	stamina = 50
-	bleed = 60
 
 /obj/item/clothing/head/wizard/red
 	name = "red wizard hat"
@@ -124,7 +123,6 @@
 	fire = 100
 	acid = 100
 	stamina = 50
-	bleed = 60
 
 /obj/item/clothing/suit/wizrobe/Initialize(mapload)
 	. = ..()

@@ -48,7 +48,6 @@ Striking a noncultist, however, will tear their flesh."}
 	righthand_file = 'icons/mob/inhands/weapons/swords_righthand.dmi'
 	obj_flags = CONDUCTS_ELECTRICITY
 	sharpness = SHARP_DISMEMBER
-	bleed_force = BLEED_CUT
 	w_class = WEIGHT_CLASS_BULKY
 	canblock = TRUE
 
@@ -153,7 +152,6 @@ Striking a noncultist, however, will tear their flesh."}
 	fire = 10
 	acid = 10
 	stamina = 40
-	bleed = 20
 
 /obj/item/clothing/suit/hooded/cultrobes
 	name = "ancient cultist robes"
@@ -187,7 +185,6 @@ Striking a noncultist, however, will tear their flesh."}
 	fire = 10
 	acid = 10
 	stamina = 40
-	bleed = 20
 
 /obj/item/clothing/head/hooded/cult_hoodie/alt
 	name = "cultist hood"
@@ -237,7 +234,6 @@ Striking a noncultist, however, will tear their flesh."}
 	fire = 10
 	acid = 10
 	stamina = 50
-	bleed = 50
 
 /obj/item/clothing/suit/magusred
 	name = "magus robes"
@@ -262,7 +258,6 @@ Striking a noncultist, however, will tear their flesh."}
 	fire = 10
 	acid = 10
 	stamina = 50
-	bleed = 20
 
 /obj/item/sharpener/cult
 	name = "eldritch whetstone"
@@ -299,7 +294,6 @@ Striking a noncultist, however, will tear their flesh."}
 	fire = 50
 	acid = 60
 	stamina = 40
-	bleed = 20
 
 /obj/item/clothing/suit/hooded/cultrobes/cult_shield/anyone
 	allow_any = TRUE
@@ -341,7 +335,6 @@ Striking a noncultist, however, will tear their flesh."}
 	fire = 50
 	acid = 60
 	stamina = 40
-	bleed = 20
 
 /obj/item/clothing/suit/hooded/cultrobes/cult_shield/equipped(mob/living/user, slot)
 	..()
@@ -367,7 +360,6 @@ Striking a noncultist, however, will tear their flesh."}
 	bullet = 20
 	laser = 10
 	stamina = 40
-	bleed = 20
 
 /obj/item/clothing/head/hooded/cult_hoodie/berserkerhood
 	name = "flagellant's hood"
@@ -380,7 +372,6 @@ Striking a noncultist, however, will tear their flesh."}
 	bullet = 20
 	laser = 10
 	stamina = 40
-	bleed = 20
 
 /obj/item/clothing/suit/hooded/cultrobes/berserker/equipped(mob/living/user, slot)
 	. = ..()
@@ -630,7 +621,6 @@ Striking a noncultist, however, will tear their flesh."}
 	attack_verb_continuous = list("attacks", "impales", "stabs", "tears", "lacerates", "gores")
 	attack_verb_simple = list("attack", "impale", "stab", "tear", "lacerate", "gore")
 	sharpness = SHARP
-	bleed_force = BLEED_CUT
 	hitsound = 'sound/weapons/bladeslice.ogg'
 	var/datum/action/innate/cult/spear/spear_act
 
