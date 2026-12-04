@@ -19,7 +19,7 @@
 	operation_flags = OPERATION_NOTABLE | OPERATION_LOCKED
 	target_type = /obj/item/organ/brain
 	required_organ_flag = ORGAN_TYPE_FLAGS & ~ORGAN_ROBOTIC
-	all_surgery_states_required = SURGERY_SKIN_OPEN|SURGERY_ORGANS_CUT|SURGERY_BONE_SAWED
+	all_surgery_states_required = SURGERY_SKIN_OPEN|SURGERY_ORGANS_CUT|SURGERY_BONE_DRILLED
 
 /datum/surgery_operation/organ/brainwash/get_default_radial_image()
 	return image(/atom/movable/screen/alert/hypnosis::icon, /atom/movable/screen/alert/hypnosis::icon_state)
@@ -77,6 +77,7 @@
 /datum/surgery_operation/organ/brainwash/mechanic
 	name = "reprogram"
 	rnd_name = "Neural Reprogramming (Brainwash)"
+	all_surgery_states_required = SURGERY_SKIN_OPEN|SURGERY_ORGANS_CUT|SURGERY_BONE_SAWED
 	rnd_desc = "Install malware which directly implants a directive into the robotic patient's operating system, \
 		making it their absolute priority. It can be cleared using a mindshield implant."
 	implements = list(
@@ -134,6 +135,7 @@
 /datum/surgery_operation/organ/brainwash/sleeper/mechanic
 	name = "install sleeper agent programming"
 	rnd_name = "Sleeper Agent Programming (Brainwash)"
+	all_surgery_states_required = SURGERY_SKIN_OPEN|SURGERY_ORGANS_CUT|SURGERY_BONE_SAWED
 	implements = list(
 		TOOL_MULTITOOL = 1.15,
 		TOOL_HEMOSTAT = 2,

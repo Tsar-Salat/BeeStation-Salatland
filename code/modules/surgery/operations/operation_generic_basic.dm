@@ -128,14 +128,21 @@
 	desc = "Mend the incision in the patient's skin, closing it up. \
 		Clears most surgical states."
 	implements = list(
-		TOOL_CAUTERY = 1,
-		/obj/item/gun/energy/laser = 1.15,
-		TOOL_WELDER = 1.5,
-		/obj/item = 3.33,
+		/obj/item/stack/medical/suture = 1,
+		TOOL_CAUTERY = 1.5,
+		/obj/item/gun/energy/laser = 1.75,
+		TOOL_WELDER = 2.25,
+		/obj/item = 5,
 	)
 	time = 2.4 SECONDS
-	preop_sound = 'sound/surgery/cautery1.ogg'
-	success_sound = 'sound/surgery/cautery2.ogg'
+	preop_sound = list(
+		/obj/item/stack/medical/suture = 'sound/surgery/hemostat1.ogg',
+		/obj/item = 'sound/surgery/cautery1.ogg',
+	)
+	success_sound = list(
+		/obj/item/stack/medical/suture = 'sound/surgery/hemostat1.ogg',
+		/obj/item = 'sound/surgery/cautery2.ogg',
+	)
 	any_surgery_states_required = ALL_SURGERY_STATES_UNSET_ON_CLOSE // we're not picky
 	target_zone = null
 
@@ -146,12 +153,14 @@
 	return ..() + list("The patient must not have complex anatomy")
 
 /datum/surgery_operation/basic/close_skin/get_default_radial_image()
-	return image(/obj/item/cautery)
+	return image(/obj/item/stack/medical/suture)
 
 /datum/surgery_operation/basic/close_skin/state_check(mob/living/patient)
 	return !patient.has_limbs // Only for limbless mobs
 
 /datum/surgery_operation/basic/close_skin/tool_check(obj/item/tool)
+	if(istype(tool, /obj/item/stack/medical/suture))
+		return TRUE
 	if(istype(tool, /obj/item/gun/energy/laser))
 		var/obj/item/gun/energy/laser/lasergun = tool
 		return lasergun.cell?.charge > 0
@@ -166,7 +175,10 @@
 		span_notice("[surgeon] begins to mend the incision in [patient]."),
 		span_notice("[surgeon] begins to mend the incision in [patient]."),
 	)
-	display_pain(patient, "You are being burned!")
+	if(istype(tool, /obj/item/stack/medical/suture))
+		display_pain(patient, "You feel a sharp pinching as you are stitched shut.")
+	else
+		display_pain(patient, "You are being burned!")
 
 /datum/surgery_operation/basic/close_skin/on_success(mob/living/patient, mob/living/surgeon, obj/item/tool, list/operation_args)
 	. = ..()

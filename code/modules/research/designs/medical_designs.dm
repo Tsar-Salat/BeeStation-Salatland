@@ -211,6 +211,14 @@
 	category = list(RND_CATEGORY_TOOLS + RND_SUBCATEGORY_TOOLS_MEDICAL)
 	departmental_flags = DEPARTMENTAL_FLAG_MEDICAL | DEPARTMENTAL_FLAG_SCIENCE
 
+/datum/design/suture
+	name = "Sutures"
+	build_type = PROTOLATHE
+	materials = list(/datum/material/plastic = 1000)
+	build_path = /obj/item/stack/medical/suture
+	category = list(RND_CATEGORY_TOOLS + RND_SUBCATEGORY_TOOLS_MEDICAL)
+	departmental_flags = DEPARTMENTAL_FLAG_MEDICAL | DEPARTMENTAL_FLAG_SCIENCE
+
 /datum/design/laserscalpel
 	name = "Laser Scalpel"
 	desc = "A laser scalpel used for precise cutting."

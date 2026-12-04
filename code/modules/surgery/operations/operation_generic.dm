@@ -157,29 +157,45 @@
 	operation_flags = OPERATION_PRIORITY_NEXT_STEP | OPERATION_NO_PATIENT_REQUIRED
 	replaced_by = /datum/surgery_operation/limb/close_skin/abductor
 	implements = list(
-		TOOL_CAUTERY = 1,
-		/obj/item/gun/energy/laser = 1.15,
-		TOOL_WELDER = 1.5,
-		/obj/item = 3.33,
+		/obj/item/stack/medical/suture = 1,
+		TOOL_CAUTERY = 1.5,
+		/obj/item/gun/energy/laser = 1.75,
+		TOOL_WELDER = 2.25,
+		/obj/item = 5,
 	)
 	time = 2.4 SECONDS
-	preop_sound = 'sound/surgery/cautery1.ogg'
-	success_sound = 'sound/surgery/cautery2.ogg'
+	preop_sound = list(
+		/obj/item/stack/medical/suture = 'sound/surgery/hemostat1.ogg',
+		/obj/item = 'sound/surgery/cautery1.ogg',
+	)
+	success_sound = list(
+		/obj/item/stack/medical/suture = 'sound/surgery/hemostat1.ogg',
+		/obj/item = 'sound/surgery/cautery2.ogg',
+	)
 	any_surgery_states_required = ALL_SURGERY_SKIN_STATES
+	/// Clamped vessels and resections have to be sealed first
+	var/requires_sealing = TRUE
 
 /datum/surgery_operation/limb/close_skin/get_any_tool()
 	return "Any heat source"
 
 /datum/surgery_operation/limb/close_skin/get_default_radial_image()
-	return image(/obj/item/cautery)
+	return image(/obj/item/stack/medical/suture)
 
 /datum/surgery_operation/limb/close_skin/all_required_strings()
 	return ..() + list("the limb must have skin")
 
+/datum/surgery_operation/limb/close_skin/all_blocked_strings()
+	. = ..()
+	if(requires_sealing)
+		. += list("the blood vessels must not be clamped", "no organ may have an uncauterized resection")
+
 /datum/surgery_operation/limb/close_skin/state_check(obj/item/bodypart/limb)
-	return LIMB_HAS_SKIN(limb)
+	return LIMB_HAS_SKIN(limb) && (!requires_sealing || limb.can_close_surgery())
 
 /datum/surgery_operation/limb/close_skin/tool_check(obj/item/tool)
+	if(istype(tool, /obj/item/stack/medical/suture))
+		return TRUE
 	if(istype(tool, /obj/item/gun/energy/laser))
 		var/obj/item/gun/energy/laser/lasergun = tool
 		return lasergun.cell?.charge > 0
@@ -194,25 +210,34 @@
 		span_notice("[surgeon] begins to mend the incision in [FORMAT_LIMB_OWNER(limb)]."),
 		span_notice("[surgeon] begins to mend the incision in [FORMAT_LIMB_OWNER(limb)]."),
 	)
-	display_pain(limb.owner, "Your [limb.plaintext_zone] is being burned!")
+	if(istype(tool, /obj/item/stack/medical/suture))
+		display_pain(limb.owner, "You feel a sharp pinching as your [limb.plaintext_zone] is stitched shut.")
+	else
+		display_pain(limb.owner, "Your [limb.plaintext_zone] is being burned!")
 
 /datum/surgery_operation/limb/close_skin/on_success(obj/item/bodypart/limb, mob/living/surgeon, obj/item/tool, list/operation_args)
 	. = ..()
 	if(LIMB_HAS_SURGERY_STATE(limb, SURGERY_BONE_SAWED))
 		limb.heal_damage(40)
+	// heat seals open bleeders on the way, sutures close the skin over them
+	var/bleeders_left = istype(tool, /obj/item/stack/medical/suture) && LIMB_HAS_SURGERY_STATE(limb, SURGERY_VESSELS_UNCLAMPED) && !limb.get_incision()
 	limb.remove_surgical_state(ALL_SURGERY_STATES_UNSET_ON_CLOSE)
-	var/datum/wound/incision = limb.get_incision()
-	if(incision)
-		incision.close()
-		limb.update_wounds()
+	limb.close_incision()
+	if(bleeders_left)
+		limb.receive_damage(CUT_DAMAGE_FOR_BLEED_RATE(BLEED_SURFACE), sharpness = SHARP, damage_source = tool)
+		to_chat(surgeon, span_warning("The vessels under the stitches in [FORMAT_LIMB_OWNER(limb)] are still bleeding!"))
 
 /datum/surgery_operation/limb/close_skin/on_failure(obj/item/bodypart/limb, mob/living/surgeon, obj/item/tool, list/operation_args)
 	. = ..()
-	limb.receive_damage(burn = 3, damage_source = tool)
+	if(istype(tool, /obj/item/stack/medical/suture))
+		limb.receive_damage(3, sharpness = SHARP, damage_source = tool)
+	else
+		limb.receive_damage(burn = 3, damage_source = tool)
 
 /datum/surgery_operation/limb/close_skin/abductor
 	operation_flags = parent_type::operation_flags | OPERATION_IGNORE_CLOTHES | OPERATION_LOCKED  | OPERATION_NO_WIKI
 	required_bodytype = NONE
+	requires_sealing = FALSE
 
 /// Clamps bleeding blood vessels to prevent blood loss
 /datum/surgery_operation/limb/clamp_bleeders
@@ -310,6 +335,135 @@
 /datum/surgery_operation/limb/unclamp_bleeders/abductor
 	operation_flags = parent_type::operation_flags | OPERATION_IGNORE_CLOTHES | OPERATION_LOCKED  | OPERATION_NO_WIKI
 	required_bodytype = NONE
+
+/// Seals clamped vessels so the clamps can come off before closing
+/datum/surgery_operation/limb/seal_clamped_vessels
+	name = "seal clamped vessels"
+	allow_stumps = TRUE
+	desc = "Cauterize or tie off the clamped blood vessels in the patient's body, so the clamps can be removed. \
+		Clears \"vessels clamped\" surgical state."
+	required_bodytype = ~BODYTYPE_ROBOTIC
+	operation_flags = OPERATION_PRIORITY_NEXT_STEP | OPERATION_NO_PATIENT_REQUIRED
+	implements = list(
+		TOOL_CAUTERY = 1,
+		/obj/item/stack/medical/suture = 1,
+		/obj/item/gun/energy/laser = 1.15,
+		TOOL_WELDER = 1.5,
+		/obj/item = 3.33,
+	)
+	time = 2.4 SECONDS
+	preop_sound = list(
+		/obj/item/stack/medical/suture = 'sound/surgery/hemostat1.ogg',
+		/obj/item = 'sound/surgery/cautery1.ogg',
+	)
+	success_sound = list(
+		/obj/item/stack/medical/suture = 'sound/surgery/hemostat1.ogg',
+		/obj/item = 'sound/surgery/cautery2.ogg',
+	)
+	all_surgery_states_required = SURGERY_SKIN_OPEN|SURGERY_VESSELS_CLAMPED
+
+/datum/surgery_operation/limb/seal_clamped_vessels/get_any_tool()
+	return "Any heat source"
+
+/datum/surgery_operation/limb/seal_clamped_vessels/get_default_radial_image()
+	return image(/obj/item/cautery)
+
+/datum/surgery_operation/limb/seal_clamped_vessels/all_required_strings()
+	return ..() + list("the limb must have blood vessels")
+
+/datum/surgery_operation/limb/seal_clamped_vessels/state_check(obj/item/bodypart/limb)
+	return LIMB_HAS_VESSELS(limb)
+
+/datum/surgery_operation/limb/seal_clamped_vessels/tool_check(obj/item/tool)
+	if(istype(tool, /obj/item/stack/medical/suture))
+		return TRUE
+	if(istype(tool, /obj/item/gun/energy/laser))
+		var/obj/item/gun/energy/laser/lasergun = tool
+		return lasergun.cell?.charge > 0
+
+	return tool.get_temperature() > 0
+
+/datum/surgery_operation/limb/seal_clamped_vessels/on_preop(obj/item/bodypart/limb, mob/living/surgeon, obj/item/tool, list/operation_args)
+	display_results(
+		surgeon,
+		limb.owner,
+		span_notice("You begin to seal the clamped vessels in [FORMAT_LIMB_OWNER(limb)]..."),
+		span_notice("[surgeon] begins to seal the clamped vessels in [FORMAT_LIMB_OWNER(limb)]."),
+		span_notice("[surgeon] begins to seal the clamped vessels in [FORMAT_LIMB_OWNER(limb)]."),
+	)
+	if(istype(tool, /obj/item/stack/medical/suture))
+		display_pain(limb.owner, "You feel a tugging deep in your [limb.plaintext_zone].")
+	else
+		display_pain(limb.owner, "You feel a searing pain deep in your [limb.plaintext_zone]!")
+
+/datum/surgery_operation/limb/seal_clamped_vessels/on_success(obj/item/bodypart/limb)
+	. = ..()
+	limb.remove_surgical_state(SURGERY_VESSELS_CLAMPED)
+
+/datum/surgery_operation/limb/seal_clamped_vessels/on_failure(obj/item/bodypart/limb, mob/living/surgeon, obj/item/tool, list/operation_args)
+	. = ..()
+	if(istype(tool, /obj/item/stack/medical/suture))
+		limb.receive_damage(3, sharpness = SHARP, damage_source = tool)
+	else
+		limb.receive_damage(burn = 3, damage_source = tool)
+
+/// Cauterizes the cut surface left by a lobectomy, hepatectomy or gastrectomy
+/datum/surgery_operation/limb/cauterize_resection
+	name = "cauterize resection"
+	desc = "Cauterize the cut surface left by removing part of an organ, so the limb can be closed."
+	required_bodytype = ~BODYTYPE_ROBOTIC
+	operation_flags = OPERATION_PRIORITY_NEXT_STEP | OPERATION_NO_PATIENT_REQUIRED
+	implements = list(
+		TOOL_CAUTERY = 1,
+		/obj/item/gun/energy/laser = 1.15,
+		TOOL_WELDER = 1.5,
+		/obj/item = 3.33,
+	)
+	time = 2.4 SECONDS
+	preop_sound = 'sound/surgery/cautery1.ogg'
+	success_sound = 'sound/surgery/cautery2.ogg'
+	all_surgery_states_required = SURGERY_SKIN_OPEN|SURGERY_ORGANS_CUT
+
+/datum/surgery_operation/limb/cauterize_resection/get_any_tool()
+	return "Any heat source"
+
+/datum/surgery_operation/limb/cauterize_resection/get_default_radial_image()
+	return image(/obj/item/cautery)
+
+/datum/surgery_operation/limb/cauterize_resection/all_required_strings()
+	return ..() + list("an organ must have been partly removed")
+
+/datum/surgery_operation/limb/cauterize_resection/state_check(obj/item/bodypart/limb)
+	for(var/obj/item/organ/organ in limb)
+		if(HAS_TRAIT(organ, TRAIT_ORGAN_RESECTED))
+			return TRUE
+	return FALSE
+
+/datum/surgery_operation/limb/cauterize_resection/tool_check(obj/item/tool)
+	if(istype(tool, /obj/item/gun/energy/laser))
+		var/obj/item/gun/energy/laser/lasergun = tool
+		return lasergun.cell?.charge > 0
+
+	return tool.get_temperature() > 0
+
+/datum/surgery_operation/limb/cauterize_resection/on_preop(obj/item/bodypart/limb, mob/living/surgeon, obj/item/tool, list/operation_args)
+	display_results(
+		surgeon,
+		limb.owner,
+		span_notice("You begin to cauterize the resection in [FORMAT_LIMB_OWNER(limb)]..."),
+		span_notice("[surgeon] begins to cauterize the resection in [FORMAT_LIMB_OWNER(limb)]."),
+		span_notice("[surgeon] begins to cauterize something in [FORMAT_LIMB_OWNER(limb)]."),
+	)
+	display_pain(limb.owner, "You feel a searing pain deep in your [limb.plaintext_zone]!")
+
+/datum/surgery_operation/limb/cauterize_resection/on_success(obj/item/bodypart/limb)
+	. = ..()
+	for(var/obj/item/organ/organ in limb)
+		REMOVE_TRAIT(organ, TRAIT_ORGAN_RESECTED, TRAIT_GENERIC)
+
+/datum/surgery_operation/limb/cauterize_resection/on_failure(obj/item/bodypart/limb, mob/living/surgeon, obj/item/tool, list/operation_args)
+	. = ..()
+	limb.receive_damage(burn = 3, damage_source = tool)
 
 /// Saws through bones to access organs
 /datum/surgery_operation/limb/saw_bones
@@ -409,6 +563,10 @@
 
 	// if a wound has given us the broken bone state, don't show this surgery as an option, to prevent confusion
 	if(limb.wound_surgery_states & any_surgery_states_required)
+		return FALSE
+
+	// without skin this closes the limb
+	if(!LIMB_HAS_SKIN(limb) && !limb.can_close_surgery())
 		return FALSE
 
 	return TRUE

@@ -13,6 +13,8 @@
 	var/failure_damage_percent = 0.2
 	/// If TRUE, an organ can be repaired multiple times
 	var/repeatable = FALSE
+	/// Leaves a cut surface that has to be cauterized before closing
+	var/resection = FALSE
 
 /datum/surgery_operation/organ/repair/New()
 	. = ..()
@@ -40,6 +42,8 @@
 	organ.set_organ_damage(organ.maxHealth * heal_to_percent)
 	organ.organ_flags &= ~ORGAN_EMP
 	ADD_TRAIT(organ, TRAIT_ORGAN_OPERATED_ON, TRAIT_GENERIC)
+	if(resection)
+		ADD_TRAIT(organ, TRAIT_ORGAN_RESECTED, TRAIT_GENERIC)
 
 /datum/surgery_operation/organ/repair/on_failure(obj/item/organ/organ, mob/living/surgeon, obj/item/tool, list/operation_args)
 	organ.apply_organ_damage(organ.maxHealth * failure_damage_percent)
@@ -59,6 +63,7 @@
 	success_sound = 'sound/surgery/organ1.ogg'
 	failure_sound = 'sound/surgery/organ2.ogg'
 	target_type = /obj/item/organ/lungs
+	resection = TRUE
 	failure_damage_percent = 0.1
 
 /datum/surgery_operation/organ/repair/lobectomy/on_preop(obj/item/organ/organ, mob/living/surgeon, obj/item/tool, list/operation_args)
@@ -96,6 +101,7 @@
 /datum/surgery_operation/organ/repair/lobectomy/mechanic
 	name = "perform maintenance"
 	rnd_name = "Air Filtration Diagnostic (Lung Surgery)"
+	resection = FALSE
 	implements = list(
 		TOOL_WRENCH = 1.05,
 		TOOL_SCALPEL = 1.05,
@@ -123,6 +129,7 @@
 	success_sound = 'sound/surgery/organ1.ogg'
 	failure_sound = 'sound/surgery/organ2.ogg'
 	target_type = /obj/item/organ/liver
+	resection = TRUE
 	heal_to_percent = 0.1
 	failure_damage_percent = 0.15
 
@@ -161,6 +168,7 @@
 /datum/surgery_operation/organ/repair/hepatectomy/mechanic
 	name = "perform maintenance"
 	rnd_name = "Impurity Management System Diagnostic (Liver Surgery)"
+	resection = FALSE
 	implements = list(
 		TOOL_WRENCH = 1.05,
 		TOOL_SCALPEL = 1.05,
@@ -178,7 +186,7 @@
 	rnd_name = "Coronary Artery Bypass Graft (Heart Surgery)"
 	desc = "Graft a bypass onto a patient's damaged heart to restore proper blood flow."
 	implements = list(
-		TOOL_HEMOSTAT = 1.05,
+		/obj/item/stack/medical/suture = 1.05,
 		TOOL_WIRECUTTER = 2.85,
 		/obj/item/stack/package_wrap = 6.67,
 		/obj/item/stack/cable_coil = 2,
@@ -253,6 +261,7 @@
 	success_sound = 'sound/surgery/organ1.ogg'
 	failure_sound = 'sound/surgery/organ2.ogg'
 	target_type = /obj/item/organ/stomach
+	resection = TRUE
 	heal_to_percent = 0.2
 	failure_damage_percent = 0.15
 
@@ -298,6 +307,7 @@
 /datum/surgery_operation/organ/repair/gastrectomy/mechanic
 	name = "perform maintenance"
 	rnd_name = "Nutrient Processing System Diagnostic (Stomach Surgery)"
+	resection = FALSE
 	implements = list(
 		TOOL_WRENCH = 1.05,
 		TOOL_SCALPEL = 1.05,
@@ -387,7 +397,8 @@
 	desc = "Repair a patient's damaged eyes to restore vision."
 	operation_flags = parent_type::operation_flags & ~OPERATION_AFFECTS_MOOD
 	implements = list(
-		TOOL_HEMOSTAT = 1.05,
+		TOOL_RETRACTOR = 1.05,
+		TOOL_HEMOSTAT = 1.5,
 		TOOL_SCREWDRIVER = 2.25,
 		/obj/item/pen = 4,
 	)
@@ -473,7 +484,7 @@
 	heal_to_percent = 0.25
 	failure_damage_percent = 0.3
 	repeatable = TRUE
-	all_surgery_states_required = SURGERY_SKIN_OPEN|SURGERY_BONE_SAWED
+	all_surgery_states_required = SURGERY_SKIN_OPEN|SURGERY_BONE_DRILLED
 	any_surgery_states_blocked = SURGERY_VESSELS_UNCLAMPED
 
 /datum/surgery_operation/organ/repair/brain/state_check(obj/item/organ/brain/organ)
@@ -522,6 +533,7 @@
 /datum/surgery_operation/organ/repair/brain/mechanic
 	name = "perform neural debugging"
 	rnd_name = "Wetware OS Diagnostics (Brain Surgery)"
+	all_surgery_states_required = SURGERY_SKIN_OPEN|SURGERY_BONE_SAWED
 	implements = list(
 		TOOL_MULTITOOL = 1.15,
 		TOOL_HEMOSTAT = 1.05,

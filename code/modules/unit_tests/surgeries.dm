@@ -197,6 +197,7 @@
 	var/obj/item/circular_saw/saw = allocate(/obj/item/circular_saw)
 	var/obj/item/hemostat/hemostat = allocate(/obj/item/hemostat)
 	var/obj/item/cautery/cautery = allocate(/obj/item/cautery)
+	var/obj/item/stack/medical/suture/suture = allocate(/obj/item/stack/medical/suture)
 	var/obj/item/bodypart/chest/chest = patient.get_bodypart(BODY_ZONE_CHEST)
 
 	var/datum/surgery_operation/limb/incise_skin/isurgery = GLOB.operations.operations_by_typepath[__IMPLIED_TYPE__]
@@ -236,9 +237,64 @@
 	TEST_ASSERT(LIMB_HAS_SURGERY_STATE(chest, SURGERY_SKIN_OPEN), "Organ incision removed open skin")
 
 	var/datum/surgery_operation/limb/close_skin/msurgery = GLOB.operations.operations_by_typepath[__IMPLIED_TYPE__]
-	UNLINT(msurgery.success(chest, surgeon, cautery, list()))
+	TEST_ASSERT(UNLINT(!msurgery.state_check(chest)), "Skin can be closed over clamped vessels")
+
+	var/datum/surgery_operation/limb/seal_clamped_vessels/vsurgery = GLOB.operations.operations_by_typepath[__IMPLIED_TYPE__]
+	UNLINT(vsurgery.success(chest, surgeon, cautery, list()))
+
+	TEST_ASSERT(!LIMB_HAS_ANY_SURGERY_STATE(chest, ALL_SURGERY_VESSEL_STATES), "Sealing left vessel states")
+	TEST_ASSERT(UNLINT(msurgery.state_check(chest)), "Skin can't be closed after sealing vessels")
+
+	UNLINT(msurgery.success(chest, surgeon, suture, list()))
 
 	TEST_ASSERT(!LIMB_HAS_ANY_SURGERY_STATE(chest, ALL), "Closing left surgical states")
+
+/// Resected organs block closing until cauterized
+/datum/unit_test/surgery_resection
+
+/datum/unit_test/surgery_resection/Run()
+	var/mob/living/carbon/human/patient = allocate(/mob/living/carbon/human/consistent)
+	var/mob/living/carbon/human/surgeon = allocate(/mob/living/carbon/human/consistent)
+	var/obj/item/scalpel/scalpel = allocate(/obj/item/scalpel)
+	var/obj/item/cautery/cautery = allocate(/obj/item/cautery)
+	var/obj/item/bodypart/chest/chest = patient.get_bodypart(BODY_ZONE_CHEST)
+	var/obj/item/organ/lungs/lungs = patient.get_organ_slot(ORGAN_SLOT_LUNGS)
+	chest.add_surgical_state(SURGERY_SKIN_OPEN|SURGERY_BONE_SAWED|SURGERY_ORGANS_CUT)
+
+	var/datum/surgery_operation/organ/repair/lobectomy/lobectomy = GLOB.operations.operations_by_typepath[__IMPLIED_TYPE__]
+	UNLINT(lobectomy.success(lungs, surgeon, scalpel, list()))
+
+	var/datum/surgery_operation/limb/close_skin/close_skin = GLOB.operations.operations_by_typepath[__IMPLIED_TYPE__]
+	TEST_ASSERT(UNLINT(!close_skin.state_check(chest)), "Skin can be closed over a resection")
+
+	var/datum/surgery_operation/limb/cauterize_resection/cauterize = GLOB.operations.operations_by_typepath[__IMPLIED_TYPE__]
+	TEST_ASSERT(UNLINT(cauterize.state_check(chest)), "Resection can't be cauterized")
+	UNLINT(cauterize.success(chest, surgeon, cautery, list()))
+
+	TEST_ASSERT(!HAS_TRAIT(lungs, TRAIT_ORGAN_RESECTED), "Cauterizing left the resection")
+	TEST_ASSERT(UNLINT(close_skin.state_check(chest)), "Skin can't be closed after cauterizing")
+
+/// Sutures close the skin over open bleeders and leave them bleeding, heat seals them
+/datum/unit_test/surgery_close_over_bleeders
+
+/datum/unit_test/surgery_close_over_bleeders/Run()
+	var/mob/living/carbon/human/surgeon = allocate(/mob/living/carbon/human/consistent)
+	var/obj/item/scalpel/scalpel = allocate(/obj/item/scalpel)
+	var/datum/surgery_operation/incise = GLOB.operations.operations_by_typepath[/datum/surgery_operation/limb/incise_skin]
+	var/datum/surgery_operation/close_skin = GLOB.operations.operations_by_typepath[/datum/surgery_operation/limb/close_skin]
+
+	var/mob/living/carbon/human/patient = allocate(/mob/living/carbon/human/consistent)
+	var/obj/item/bodypart/chest/chest = patient.get_bodypart(BODY_ZONE_CHEST)
+	UNLINT(incise.success(chest, surgeon, scalpel, list()))
+	UNLINT(close_skin.success(chest, surgeon, allocate(/obj/item/stack/medical/suture), list()))
+	TEST_ASSERT(patient.is_bleeding(), "Suturing over open bleeders stopped the bleeding")
+	TEST_ASSERT(!chest.surgery_state, "Suturing over open bleeders left surgical states")
+
+	patient = allocate(/mob/living/carbon/human/consistent)
+	chest = patient.get_bodypart(BODY_ZONE_CHEST)
+	UNLINT(incise.success(chest, surgeon, scalpel, list()))
+	UNLINT(close_skin.success(chest, surgeon, allocate(/obj/item/cautery), list()))
+	TEST_ASSERT(!patient.is_bleeding(), "Cauterizing over open bleeders left them bleeding")
 
 /// Makes sure surgery returns the correct implement
 /datum/unit_test/surgery_implement
@@ -281,6 +337,10 @@
 		list(/datum/surgery_operation/limb/drill_bones, /obj/item/surgicaldrill, 10, 0),
 		list(/datum/surgery_operation/limb/incise_organs, /obj/item/scalpel, 10, 0),
 		list(/datum/surgery_operation/limb/close_skin, /obj/item/cautery, 0, 3),
+		list(/datum/surgery_operation/limb/close_skin, /obj/item/stack/medical/suture, 3, 0),
+		list(/datum/surgery_operation/limb/seal_clamped_vessels, /obj/item/cautery, 0, 3),
+		list(/datum/surgery_operation/limb/seal_clamped_vessels, /obj/item/stack/medical/suture, 3, 0),
+		list(/datum/surgery_operation/limb/cauterize_resection, /obj/item/cautery, 0, 3),
 	)
 	for(var/list/test_case as anything in cases)
 		var/datum/surgery_operation/operation = GLOB.operations.operations_by_typepath[test_case[1]]

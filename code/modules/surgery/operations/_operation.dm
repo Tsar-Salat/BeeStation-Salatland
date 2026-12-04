@@ -148,7 +148,11 @@
 		vision_distance = 5,
 		visible_message_flags = ALWAYS_SHOW_SELF_MESSAGE,
 	)
-	playsound(src, 'sound/surgery/cautery1.ogg', 50, TRUE)
+	var/is_suture = istype(tool, /obj/item/stack/medical/suture)
+	if(is_suture)
+		playsound(src, 'sound/surgery/hemostat1.ogg', 50, TRUE)
+	else
+		playsound(src, 'sound/surgery/cautery1.ogg', 50, TRUE)
 	if(!do_after(
 		user = src,
 		delay = /datum/surgery_operation/limb/close_skin::time * 2 * tool.get_toolspeed(src),
@@ -164,9 +168,15 @@
 		vision_distance = 5,
 		visible_message_flags = ALWAYS_SHOW_SELF_MESSAGE,
 	)
-	playsound(src, 'sound/surgery/cautery2.ogg', 50, TRUE)
 	limb.remove_surgical_state(ALL_SURGERY_STATES_UNSET_ON_CLOSE)
-	limb.receive_damage(burn = 5, damage_source = tool)
+	limb.close_incision()
+	if(is_suture)
+		playsound(src, 'sound/surgery/hemostat1.ogg', 50, TRUE)
+		var/obj/item/stack/suture = tool
+		suture.use(1)
+	else
+		playsound(src, 'sound/surgery/cautery2.ogg', 50, TRUE)
+		limb.receive_damage(burn = 5, damage_source = tool)
 	return ITEM_INTERACT_SUCCESS
 
 /// Callback for checking if the cauterization do-after can continue
@@ -178,9 +188,8 @@
 
 	if(QDELETED(tool))
 		return FALSE
-	if(tool.tool_behaviour != TOOL_CAUTERY)
-		if(tool.get_temperature() <= 0)
-			return FALSE
+	if(!istype(tool, /obj/item/stack/medical/suture) && tool.tool_behaviour != TOOL_CAUTERY && tool.get_temperature() <= 0)
+		return FALSE
 
 	// we need to have a surgery state worth closing
 	var/states_to_check = ALL_SURGERY_STATES_UNSET_ON_CLOSE
@@ -895,7 +904,7 @@ GLOBAL_DATUM_INIT(operations, /datum/operation_holder, new)
 
 	if(isstack(tool))
 		var/obj/item/stack/tool_stack = tool
-		if(tool_stack.amount <= 0)
+		if(tool_stack.get_amount() <= 0)
 			return FALSE
 
 	if(!surgeon.surgery_check(tool, (operation_flags & OPERATION_NO_PATIENT_REQUIRED) ? patient : (patient || operating_on)))

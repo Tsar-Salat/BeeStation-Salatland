@@ -374,6 +374,15 @@
 
 	return reported_state
 
+/// Clamped vessels and resected organs have to be sealed before the limb is closed
+/obj/item/bodypart/proc/can_close_surgery()
+	if(LIMB_HAS_VESSELS(src) && LIMB_HAS_SURGERY_STATE(src, SURGERY_VESSELS_CLAMPED))
+		return FALSE
+	for(var/obj/item/organ/organ in src)
+		if(HAS_TRAIT(organ, TRAIT_ORGAN_RESECTED))
+			return FALSE
+	return TRUE
+
 /// Returns surgery self-check information for this bodypart
 /obj/item/bodypart/proc/get_surgery_self_check()
 	var/list/surgery_message = list()
@@ -405,7 +414,7 @@
 		surgery_message += "chest cavity is wide open"
 
 	if(length(surgery_message))
-		return span_warning("Its [english_list(surgery_message)]! With no doctor around, you could cauterize it yourself to close it.")
+		return span_warning("Its [english_list(surgery_message)]! With no doctor around, you could stitch or cauterize it shut yourself.")
 	return ""
 
 /// Returns surgery examine information for this bodypart

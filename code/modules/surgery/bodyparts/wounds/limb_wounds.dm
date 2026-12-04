@@ -73,6 +73,13 @@
 			incision = wound
 	return incision
 
+/obj/item/bodypart/proc/close_incision()
+	var/datum/wound/incision = get_incision()
+	if(!incision)
+		return
+	incision.close()
+	update_wounds()
+
 /// Big cuts count as incisions, so surgery can skip the steps they already did
 /obj/item/bodypart/proc/update_wound_surgery_states()
 	var/new_states = NONE

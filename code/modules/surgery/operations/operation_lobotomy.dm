@@ -16,7 +16,7 @@
 	preop_sound = 'sound/surgery/scalpel1.ogg'
 	success_sound = 'sound/surgery/scalpel2.ogg'
 	failure_sound = 'sound/surgery/organ2.ogg'
-	all_surgery_states_required = SURGERY_SKIN_OPEN|SURGERY_BONE_SAWED
+	all_surgery_states_required = SURGERY_SKIN_OPEN|SURGERY_BONE_DRILLED
 	any_surgery_states_blocked = SURGERY_VESSELS_UNCLAMPED
 
 /datum/surgery_operation/organ/lobotomy/get_any_tool()
@@ -90,6 +90,7 @@
 /datum/surgery_operation/organ/lobotomy/mechanic
 	name = "execute neural defragging"
 	rnd_name = "Wetware OS Destructive Defragmentation (Lobotomy)"
+	all_surgery_states_required = SURGERY_SKIN_OPEN|SURGERY_BONE_SAWED
 	implements = list(
 		TOOL_MULTITOOL = 1.15,
 		/obj/item/melee/energy/sword = 1.85,

@@ -264,6 +264,8 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 
 /// Applied to an organ that has been operated on - some organs can't be operated on multiple times
 #define TRAIT_ORGAN_OPERATED_ON "organ_operated_on"
+/// Part of this organ was cut away, leaving a surface that has to be cauterized before the limb is closed
+#define TRAIT_ORGAN_RESECTED "organ_resected"
 
 /**
  *

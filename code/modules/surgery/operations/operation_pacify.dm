@@ -15,7 +15,7 @@
 	failure_sound = 'sound/surgery/organ2.ogg'
 	required_organ_flag = ORGAN_TYPE_FLAGS & ~ORGAN_ROBOTIC
 	target_type = /obj/item/organ/brain
-	all_surgery_states_required = SURGERY_SKIN_OPEN|SURGERY_BONE_SAWED
+	all_surgery_states_required = SURGERY_SKIN_OPEN|SURGERY_BONE_DRILLED
 	any_surgery_states_blocked = SURGERY_VESSELS_UNCLAMPED
 
 /datum/surgery_operation/organ/pacify/get_default_radial_image()
@@ -56,6 +56,7 @@
 /datum/surgery_operation/organ/pacify/mechanic
 	name = "delete aggression programming"
 	rnd_name = "Aggression Suppression Programming (Pacification)"
+	all_surgery_states_required = SURGERY_SKIN_OPEN|SURGERY_BONE_SAWED
 	rnd_desc = "Install malware which permanently inhibits the aggression programming of the patient's neural network, making the patient unwilling to cause direct harm."
 	implements = list(
 		TOOL_MULTITOOL = 1,
