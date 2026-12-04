@@ -4,6 +4,9 @@
 	if(damage <= 0)
 		return
 
+	if(dressing_type && (wound_type == WOUND_CUT || wound_type == WOUND_PIERCE))
+		soak_dressing(initial(dressing_type.absorption_capacity) * 0.8)
+
 	if(LAZYLEN(wounds) && (wound_type == WOUND_CUT || wound_type == WOUND_BRUISE) && damage >= 5)
 		var/wound_count = 0
 		for(var/datum/wound/wound as anything in wounds)
@@ -49,6 +52,9 @@
 			continue
 		new_brute += wound.damage
 	set_brute_dam(round(new_brute, DAMAGE_PRECISION))
+	if(!LAZYLEN(wounds))
+		dressing_type = null
+		dressing_soaked = 0
 	update_wound_surgery_states()
 
 /// For wound changes made outside of receive_damage and heal_damage
@@ -61,13 +67,13 @@
 		owner.update_damage_overlays()
 	owner.update_bleeding_alert()
 
-/// The biggest unbandaged, still bleeding cut big enough for surgery to work through
+/// The biggest uncovered, still bleeding cut big enough for surgery to work through
 /obj/item/bodypart/proc/get_incision()
-	if(!IS_ORGANIC_LIMB(src) || !LIMB_HAS_SKIN(src))
+	if(!IS_ORGANIC_LIMB(src) || !LIMB_HAS_SKIN(src) || dressing_type)
 		return
 	var/datum/wound/incision
 	for(var/datum/wound/cut/wound in wounds)
-		if(wound.bandaged || wound.current_stage > wound.max_bleeding_stage || wound.damage < WOUND_INCISION_CUT_DAMAGE)
+		if(wound.clotted || wound.current_stage > wound.max_bleeding_stage || wound.damage < WOUND_INCISION_CUT_DAMAGE)
 			continue
 		if(!incision || wound.damage > incision.damage)
 			incision = wound
@@ -114,12 +120,60 @@
 	// an incision wound's bleeding is its open vessels
 	if((surgery_state & SURGERY_VESSELS_UNCLAMPED) && !get_incision())
 		. += BLEED_CUT
+	if(dressing_type)
+		. *= initial(dressing_type.dressing_bleed_factor)
 
 /obj/item/bodypart/proc/is_bandaged()
-	for(var/datum/wound/wound as anything in wounds)
-		if(wound.bandaged)
-			return TRUE
-	return FALSE
+	return !isnull(dressing_type)
+
+/// Pass null to take the dressing off
+/obj/item/bodypart/proc/set_dressing(obj/item/stack/medical/new_dressing)
+	dressing_type = new_dressing
+	dressing_soaked = 0
+	update_wound_surgery_states()
+	if(!owner)
+		return
+	if(update_bodypart_damage_state())
+		owner.update_damage_overlays()
+	owner.update_bleeding_alert()
+
+/obj/item/bodypart/proc/soak_dressing(amount)
+	dressing_soaked += amount
+	if(dressing_soaked < initial(dressing_type.absorption_capacity))
+		return
+	if(owner)
+		owner.visible_message(
+			span_warning("The dressing on [owner]'s [plaintext_zone] falls away in rags."),
+			span_warning("The dressing on your [plaintext_zone] falls away in rags!"),
+			vision_distance = COMBAT_MESSAGE_RANGE,
+		)
+	set_dressing(null)
+
+/obj/item/bodypart/proc/get_dressing_name()
+	var/dressing_name = initial(dressing_type.name)
+	var/capacity = initial(dressing_type.absorption_capacity)
+	if(dressing_soaked >= capacity * 0.8)
+		return "blood-soaked [dressing_name]"
+	if(dressing_soaked >= capacity * 0.2)
+		return "bloody [dressing_name]"
+	return dressing_name
+
+/obj/item/bodypart/proc/help_remove_dressing(mob/living/helper)
+	if(!dressing_type || !helper.can_perform_action(owner, NEED_HANDS|FORBID_TELEKINESIS_REACH))
+		return
+	helper.balloon_alert(helper, "removing dressing...")
+	if(!do_after(helper, 3 SECONDS, owner) || !dressing_type)
+		return
+	var/their_limb = "[owner]'s [plaintext_zone]"
+	var/your_limb = their_limb
+	if(helper == owner)
+		their_limb = "[owner.p_their()] [plaintext_zone]"
+		your_limb = "your [plaintext_zone]"
+	helper.visible_message(
+		span_notice("[helper] removes the [get_dressing_name()] from [their_limb]."),
+		span_notice("You remove the [get_dressing_name()] from [your_limb]."),
+	)
+	set_dressing(null)
 
 /// Lists the wounds as "a deep cut and a pair of bleeding small bruises"
 /obj/item/bodypart/proc/get_wounds_desc()
@@ -132,8 +186,6 @@
 			wound_desc = "<b>bleeding</b> [wound_desc]"
 		else if(wound.bleeding())
 			wound_desc = "bleeding [wound_desc]"
-		else if(wound.bandaged)
-			wound_desc = "bandaged [wound_desc]"
 		wound_counts[wound_desc] += wound.amount
 
 	var/list/flavor_text = list()
@@ -178,13 +230,13 @@
 	wound.heal_damage(wound.damage)
 	update_wounds()
 
-/// Returns how much bleed rate was bandaged
-/obj/item/bodypart/proc/bandage_wounds(amount = INFINITY)
+/// Returns how much bleed rate was clotted
+/obj/item/bodypart/proc/clot_wounds(amount = INFINITY)
 	. = 0
 	if(!IS_ORGANIC_LIMB(src))
 		return
 	for(var/datum/wound/wound as anything in get_bleeding_wounds(amount))
-		wound.bandaged = TRUE
+		wound.clotted = TRUE
 		. += WOUND_BLEED_RATE(wound)
 	update_wound_surgery_states()
 

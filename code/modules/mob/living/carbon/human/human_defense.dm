@@ -664,8 +664,6 @@
 
 	if(is_bleeding())
 		combined_msg += span_danger("You are [bleed_msg]!")
-	else if (is_bandaged())
-		combined_msg += span_danger("Your [bleed_msg] is bandaged!")
 
 	if(stamina.loss)
 		if(HAS_TRAIT(src, TRAIT_EXHAUSTED))

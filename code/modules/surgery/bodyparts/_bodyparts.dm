@@ -111,6 +111,12 @@
 	//Used in determining overlays for limb damage states. As the mob receives more burn/brute damage, their limbs update to reflect.
 	var/brutestate = 0
 	var/burnstate = 0
+	/// Which bandage sprite this limb shows, 0 when unbandaged
+	var/bandage_state = 0
+	/// Gauze type wrapped around this limb
+	var/obj/item/stack/medical/dressing_type
+	/// Blood the dressing has soaked up
+	var/dressing_soaked = 0
 
 	//Multiplicative damage modifiers
 	/// Brute damage gets multiplied by this on receive_damage()
@@ -345,6 +351,8 @@
 	var/wounds_desc = get_wounds_desc()
 	if(wounds_desc)
 		check_list += span_warning("\tIt has [wounds_desc].")
+	if(dressing_type)
+		check_list += span_notice("\tThere is some <a href='byond://?src=[REF(examiner)];remove_dressing=[REF(src)]'>[get_dressing_name()]</a> wrapped around it.")
 
 	var/surgery_check = get_surgery_self_check()
 	if(surgery_check)
@@ -869,13 +877,16 @@
 /obj/item/bodypart/proc/update_bodypart_damage_state()
 	SHOULD_CALL_PARENT(TRUE)
 
+	. = FALSE
 	var/tbrute = round((min(brute_dam, max_damage) / max_damage) * 3, 1)
 	var/tburn = round((min(burn_dam, max_damage) / max_damage) * 3, 1)
 	if((tbrute != brutestate) || (tburn != burnstate))
 		brutestate = tbrute
 		burnstate = tburn
-		return TRUE
-	return FALSE
+		. = TRUE
+	if(is_bandaged() != !!bandage_state)
+		bandage_state = bandage_state ? 0 : rand(1, 3)
+		. = TRUE
 
 //we inform the bodypart of the changes that happened to the owner, or give it the informations from a source mob.
 //set is_creating to true if you want to change the appearance of the limb outside of mutation changes or forced changes.

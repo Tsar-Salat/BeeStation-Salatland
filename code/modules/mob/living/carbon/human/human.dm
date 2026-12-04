@@ -674,45 +674,7 @@
 
 	// Updates the health bar, also sends signal
 	. = ..()
-
-	// Updates the health doll
-	if(!hud_used.healthdoll)
-		return
-
-	var/list/new_overlays = list()
-	hud_used.healthdoll.cut_overlays()
-	if(stat == DEAD)
-		hud_used.healthdoll.icon_state = "healthdoll_DEAD"
-		return
-
-	hud_used.healthdoll.icon_state = "healthdoll_OVERLAY"
-	for(var/obj/item/bodypart/body_part as anything in get_bodyparts())
-		var/icon_num = 0
-
-		if(SEND_SIGNAL(body_part, COMSIG_BODYPART_UPDATING_HEALTH_HUD, src) & COMPONENT_OVERRIDE_BODYPART_HEALTH_HUD)
-			continue
-
-		var/dam_state = min(1, ((body_part.brute_dam + body_part.burn_dam) / max(1, body_part.max_damage)))
-		if(dam_state)
-			icon_num = max(1, min(Ceil(dam_state * 5), 5))
-		if(has_status_effect(/datum/status_effect/grouped/screwy_hud/fake_healthy))
-			icon_num = 0
-		if(icon_num)
-			new_overlays += image('icons/hud/screen_gen.dmi', "[body_part.body_zone][icon_num]")
-		/*
-
-		if(body_part.getPain() > 20)
-			new_overlays += image('icons/hud/screen_gen.dmi', "[body_part.body_zone]pain")
-		*/
-
-		if(body_part.bodypart_disabled) //Disabled limb
-			new_overlays += image('icons/hud/screen_gen.dmi', "[body_part.body_zone]7")
-
-	for(var/t in get_missing_limbs()) //Missing limbs
-		new_overlays += image('icons/hud/screen_gen.dmi', "[t]6")
-
-	//Add all the overlays at once, more performant!
-	hud_used.healthdoll.add_overlay(new_overlays)
+	hud_used.healthdoll?.update_appearance()
 
 /mob/living/carbon/human/fully_heal(heal_flags = HEAL_ALL)
 	if(heal_flags & HEAL_NEGATIVE_MUTATIONS)

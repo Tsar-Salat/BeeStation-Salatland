@@ -18,7 +18,8 @@
 	var/bleed_threshold = 30
 	/// Stages after this one never bleed
 	var/max_bleeding_stage = 0
-	var/bandaged = FALSE
+	/// Stopped bleeding until reopened
+	var/clotted = FALSE
 	var/clamped = FALSE
 	/// Stage name to the damage per wound it starts at, worst first
 	var/list/stages
@@ -56,7 +57,7 @@
 	return other.type == type \
 		&& other.current_stage == current_stage \
 		&& other.parent == parent \
-		&& other.bandaged == bandaged \
+		&& other.clotted == clotted \
 		&& other.clamped == clamped
 
 /datum/wound/proc/merge_wound(datum/wound/other)
@@ -81,6 +82,7 @@
 /datum/wound/proc/open_wound(damage)
 	src.damage += damage
 	bleed_timer += WOUND_BLEED_SECONDS(damage)
+	clotted = FALSE
 	update_stage()
 
 /// Whether damage of this type widens this wound instead of making a new one
@@ -89,8 +91,14 @@
 		return FALSE
 	return src.damage + damage <= 1.5 * damage_list[1]
 
+/// Whether this wound stops bleeding once its bleed timer runs out
+/datum/wound/proc/clots()
+	if(!IS_ORGANIC_LIMB(parent))
+		return FALSE
+	return wound_damage() <= bleed_threshold || (parent.dressing_type && wound_damage() < WOUND_INCISION_CUT_DAMAGE)
+
 /datum/wound/proc/bleeding()
-	if(bandaged || clamped || !(parent.biological_state & BIO_BLOODED))
+	if(clotted || clamped || !(parent.biological_state & BIO_BLOODED))
 		return FALSE
 	return (bleed_timer > 0 || wound_damage() > bleed_threshold) && current_stage <= max_bleeding_stage
 

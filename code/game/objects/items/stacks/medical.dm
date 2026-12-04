@@ -27,8 +27,10 @@
 	var/heal_brute = 0
 	///How much burn does it heal on the selected limb?
 	var/heal_burn = 0
-	///For how long does it stop bleeding?
-	var/stop_bleeding = 0
+	///Blood it soaks up as a dressing before falling away, 0 if it isn't one
+	var/absorption_capacity = 0
+	///Share of the limb's bleeding that gets through it as a dressing
+	var/dressing_bleed_factor = 1
 	///Closes one cut or puncture of up to this much damage
 	var/stitch_damage = 0
 	///How long does it take to apply on yourself?
@@ -42,7 +44,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 	if(!M || !user) //If no mob, user and if we can't inject the mob just return
 		return
 
-	if(M.stat == DEAD && !stop_bleeding)
+	if(M.stat == DEAD && !absorption_capacity)
 		to_chat(user, span_danger("\The [M] is dead, you cannot help [M.p_them()]!"))
 		return
 
@@ -85,7 +87,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 		to_chat(user, span_danger("You cannot reach [src]!"))
 		M.balloon_alert(user, "You cannot reach that.")
 		return
-	if(M.stat == DEAD && !stop_bleeding)
+	if(M.stat == DEAD && !absorption_capacity)
 		to_chat(user, span_danger("\The [M] is dead, you cannot help [M.p_them()]!"))
 		M.balloon_alert(user, "[M] is dead.")
 		return
@@ -105,23 +107,23 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 		C.balloon_alert(user, "[C] has no [parse_zone(zone_selected)]!")
 		return
 
-	var/valid = FALSE
-	var/message = null
-
-	if(stop_bleeding)
-		if (affecting.get_bleed_rate())
-			valid = TRUE
-		else if (affecting.is_bandaged())
-			message = "[C]'s [parse_zone(zone_selected)] is already bandaged!"
-		else
-			message = "[C]'s [parse_zone(zone_selected)] isn't bleeding!"
-
 	if(!IS_ORGANIC_LIMB(affecting))
 		to_chat(user, span_warning("Medicine won't work on a robotic limb!"))
 		C.balloon_alert(user, "Cannot use on robotic limb!")
 		return
 
-	if(stitch_damage)
+	var/valid = FALSE
+	var/message = null
+
+	// a half-soaked dressing can be swapped for a fresh one
+	if(absorption_capacity)
+		if(affecting.dressing_type && affecting.dressing_soaked < initial(affecting.dressing_type.absorption_capacity) / 2)
+			message = "[C]'s [parse_zone(zone_selected)] is already bandaged!"
+		else if(affecting.get_bleed_rate())
+			valid = TRUE
+		else
+			message = "[C]'s [parse_zone(zone_selected)] isn't bleeding!"
+	else if(stitch_damage)
 		if(length(affecting.get_stitchable_wounds(stitch_damage)))
 			valid = TRUE
 		else
@@ -147,9 +149,8 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 		if(!do_after(user, other_delay, M))
 			return
 
-	if(stop_bleeding)
-		affecting.bandage_wounds(stop_bleeding)
-		C.update_bleeding_alert()
+	if(absorption_capacity)
+		affecting.set_dressing(type)
 		if (C.is_bleeding())
 			C.balloon_alert(user, "You reduce [M == user ? "your" : M.p_their()] bleeding to [C.get_bleed_rate_string()]")
 		else
@@ -279,7 +280,8 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 	name = "medical gauze"
 	desc = "A roll of elastic cloth that is extremely effective at stopping bleeding, heals minor bruising."
 	icon_state = "gauze"
-	stop_bleeding = BLEED_CRITICAL
+	absorption_capacity = 50
+	dressing_bleed_factor = 0.25
 	heal_creatures = TRUE //Enables gauze to be used on simplemobs for healing
 	max_amount = 12
 	merge_type = /obj/item/stack/medical/gauze
@@ -313,7 +315,8 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 	name = "improvised gauze"
 	singular_name = "improvised gauze"
 	desc = "A roll of cloth roughly cut from something that can stop bleeding, but does not heal wounds."
-	stop_bleeding = BLEED_SURFACE
+	absorption_capacity = 25
+	dressing_bleed_factor = 0.5
 	heal_creatures = FALSE
 	merge_type = /obj/item/stack/medical/gauze/improvised
 

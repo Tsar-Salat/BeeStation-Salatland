@@ -726,6 +726,88 @@ CREATION_TEST_IGNORE_SUBTYPES(/atom/movable/screen/storage)
 	screen_loc = ui_living_healthdoll
 	var/filtered = FALSE //so we don't repeatedly create the mask of the mob every update
 
+/atom/movable/screen/healthdoll/human
+	/// Tracks components of our doll, each limb is a separate atom in our vis_contents
+	VAR_PRIVATE/list/atom/movable/screen/limbs
+	/// Body zones whose limb is bleeding, outlined in pulsing red
+	VAR_PRIVATE/list/bleeding_zones = list()
+
+/atom/movable/screen/healthdoll/human/Initialize(mapload, datum/hud/hud_owner)
+	. = ..()
+	limbs = list()
+	for(var/zone in GLOB.all_body_zones)
+		var/atom/movable/screen/healthdoll_limb/limb = new(src, null)
+		// layer chest above other limbs, it's the center after all
+		limb.layer = zone == BODY_ZONE_CHEST ? layer + 0.05 : layer
+		limbs[zone] = limb
+		// vis_contents instead of overlays, so the outline filter can be animated
+		vis_contents += limb
+	update_appearance()
+
+/atom/movable/screen/healthdoll/human/Destroy()
+	QDEL_LIST_ASSOC_VAL(limbs)
+	vis_contents.Cut()
+	return ..()
+
+/atom/movable/screen/healthdoll/human/update_icon_state()
+	. = ..()
+	var/mob/living/carbon/owner = hud?.mymob
+	if(isnull(owner))
+		return
+	if(owner.stat == DEAD)
+		for(var/zone in limbs)
+			limbs[zone].icon_state = "[zone]DEAD"
+		update_wound_outlines()
+		return
+
+	for(var/obj/item/bodypart/body_part as anything in owner.get_bodyparts())
+		var/zone = body_part.body_zone
+		if(!limbs[zone])
+			continue
+		var/icon_key = 0
+		var/list/overridable_key = list(icon_key)
+		if(body_part.bodypart_disabled)
+			icon_key = 7
+		else if(SEND_SIGNAL(body_part, COMSIG_BODYPART_UPDATING_HEALTH_HUD, owner, overridable_key) & OVERRIDE_BODYPART_HEALTH_HUD)
+			icon_key = overridable_key[1]
+		else if(!owner.has_status_effect(/datum/status_effect/grouped/screwy_hud/fake_healthy))
+			var/damage = (body_part.brute_dam + body_part.burn_dam) / max(1, body_part.max_damage)
+			icon_key = clamp(Ceil(damage * 5), 0, 5)
+		limbs[zone].icon_state = "[zone][icon_key]"
+	for(var/zone in owner.get_missing_limbs())
+		limbs[zone].icon_state = "[zone]6"
+	update_wound_outlines()
+
+/// Outlines bleeding limbs in pulsing red
+/atom/movable/screen/healthdoll/human/proc/update_wound_outlines()
+	var/mob/living/carbon/owner = hud?.mymob
+	var/list/new_zones = list()
+	if(owner && owner.stat != DEAD)
+		for(var/obj/item/bodypart/body_part as anything in owner.get_bodyparts())
+			if(limbs[body_part.body_zone] && body_part.get_bleed_rate() > 0 && !body_part.is_bandaged())
+				new_zones += body_part.body_zone
+	if(new_zones ~= bleeding_zones)
+		return
+	for(var/lost_zone in bleeding_zones - new_zones)
+		limbs[lost_zone].remove_filter("wound_outline")
+	bleeding_zones = new_zones
+	// restart every pulse so they stay in sync
+	for(var/zone in bleeding_zones)
+		var/atom/bleeding_limb = limbs[zone]
+		var/outline = bleeding_limb.get_filter("wound_outline")
+		if(outline)
+			animate(outline)
+		else
+			bleeding_limb.add_filter("wound_outline", 1, list("type" = "outline", "color" = "#FF0033", "alpha" = 0, "size" = 1.2))
+			outline = bleeding_limb.get_filter("wound_outline")
+		animate(outline, alpha = 200, time = 1.5 SECONDS, loop = -1)
+		animate(alpha = 0, time = 1.5 SECONDS)
+
+// Basically just holds an icon we can put a filter on
+/atom/movable/screen/healthdoll_limb
+	screen_loc = ui_living_healthdoll
+	vis_flags = VIS_INHERIT_ID | VIS_INHERIT_PLANE
+
 /atom/movable/screen/mood
 	name = "mood"
 	icon_state = "mood5"

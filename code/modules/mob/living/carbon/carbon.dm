@@ -234,6 +234,11 @@ CREATION_TEST_IGNORE_SELF(/mob/living/carbon)
 		SEND_SIGNAL(src, COMSIG_CARBON_EMBED_RIP, I, L)
 		return
 
+	if(href_list["remove_dressing"])
+		var/obj/item/bodypart/dressed = locate(href_list["remove_dressing"]) in bodyparts
+		dressed?.help_remove_dressing(usr)
+		return
+
 	if(href_list["show_paper_note"])
 		var/obj/item/paper/paper_note = locate(href_list["show_paper_note"])
 		if(!paper_note)

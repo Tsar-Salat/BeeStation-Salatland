@@ -77,7 +77,9 @@
 	for(var/obj/item/bodypart/iter_part as anything in get_bodyparts())
 		if(!iter_part.dmg_overlay_type)
 			continue
-		if(isnull(damage_overlay) && (iter_part.brutestate || iter_part.burnstate))
+		// the bandage sprites are human shaped
+		var/bandage_state = iter_part.dmg_overlay_type == SPECIES_MONKEY ? 0 : iter_part.bandage_state
+		if(isnull(damage_overlay) && (iter_part.brutestate || iter_part.burnstate || bandage_state))
 			damage_overlay = mutable_appearance('icons/mob/dam_mob.dmi', "blank", CALCULATE_MOB_OVERLAY_LAYER(DAMAGE_LAYER), appearance_flags = KEEP_TOGETHER)
 		if(iter_part.brutestate)
 			var/image/brute_overlay = image('icons/mob/dam_mob.dmi', "[iter_part.dmg_overlay_type]_[iter_part.body_zone]_[iter_part.brutestate]0")
@@ -85,6 +87,8 @@
 			damage_overlay.add_overlay(brute_overlay)
 		if(iter_part.burnstate)
 			damage_overlay.add_overlay("[iter_part.dmg_overlay_type]_[iter_part.body_zone]_0[iter_part.burnstate]")
+		if(bandage_state)
+			damage_overlay.add_overlay(image('icons/mob/human/bandage.dmi', "[iter_part.body_zone][bandage_state]"))
 
 	if(isnull(damage_overlay))
 		return

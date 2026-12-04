@@ -64,8 +64,8 @@
 
 	tested_part.receive_damage(WOUND_INCISION_OPEN_DAMAGE, sharpness = SHARP)
 	TEST_ASSERT(LIMB_HAS_SURGERY_STATE(tested_part, SURGERY_SKIN_OPEN), "Huge cut didn't count as opened skin")
-	tested_part.bandage_wounds()
-	TEST_ASSERT(!tested_part.surgery_state, "Bandaged wound left surgical states")
+	tested_part.set_dressing(/obj/item/stack/medical/gauze)
+	TEST_ASSERT(!tested_part.surgery_state, "Dressed wound left surgical states")
 	victim.fully_heal(ADMIN_HEAL_ALL)
 
 	tested_part.receive_damage(WOUND_INCISION_OPEN_DAMAGE, sharpness = SHARP)
@@ -99,3 +99,14 @@
 	TEST_ASSERT(UNLINT(seal.state_check(tested_part)), "Realigned puncture can't be sealed")
 	UNLINT(seal.success(tested_part, surgeon, cautery, list()))
 	TEST_ASSERT(!victim.is_bleeding(), "Puncture still bleeding after sealing")
+
+/// Makes sure a dressing shows a bandage on the limb until the wound is gone
+/datum/unit_test/test_bandage_sprite/Run()
+	var/mob/living/carbon/human/victim = allocate(/mob/living/carbon/human/consistent)
+	var/obj/item/bodypart/tested_part = victim.get_bodypart(BODY_ZONE_CHEST)
+
+	tested_part.receive_damage(10, sharpness = SHARP)
+	tested_part.set_dressing(/obj/item/stack/medical/gauze)
+	TEST_ASSERT(tested_part.bandage_state, "Dressed limb shows no bandage")
+	victim.fully_heal(ADMIN_HEAL_ALL)
+	TEST_ASSERT(!tested_part.bandage_state, "Healed limb still shows a bandage")

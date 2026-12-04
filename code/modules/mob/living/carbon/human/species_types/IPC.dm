@@ -80,7 +80,7 @@
 
 	if(ishuman(carbon))
 		var/mob/living/carbon/human/H = carbon
-		H.physiology.bleed_mod *= 0.1
+		H.physiology.bleed_mod *= 0.3
 
 	controller = new(carbon)
 	controller.saved_identification = "[carbon.real_name || carbon.name] :: INTERNAL"
@@ -98,7 +98,7 @@
 
 	if(ishuman(C))
 		var/mob/living/carbon/human/H = C
-		H.physiology.bleed_mod *= 10
+		H.physiology.bleed_mod /= 0.3
 
 	// controller should exist, but could be null at this point. This should handle action removal as well.
 	qdel(controller)

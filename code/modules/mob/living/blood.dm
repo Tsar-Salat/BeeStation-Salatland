@@ -20,7 +20,7 @@ y=d\left(q\left(x\right)\right)
 d(x) is only used for IPC coolant loss
 
 **Notes for porting/search:**
-bleedsuppress has been replaced for is_bandaged(). Bandaged wounds do not bleed, so is_bleeding() is false once every wound is bandaged.
+bleedsuppress has been replaced by gauze dressings on limbs, which slow bleeding and let smaller wounds clot.
 
 ****************************************************/
 
@@ -29,20 +29,34 @@ bleedsuppress has been replaced for is_bandaged(). Bandaged wounds do not bleed,
 	update_bleeding_alert(bleed_rate)
 	if(bleed_rate <= 0)
 		return
+	var/list/dressed_rates = list()
+	var/dressed_rate = 0
 	for(var/obj/item/bodypart/limb as anything in bodyparts)
 		if(!IS_ORGANIC_LIMB(limb))
 			continue
+		if(limb.dressing_type)
+			dressed_rates[limb] = limb.get_bleed_rate()
+			dressed_rate += dressed_rates[limb]
 		for(var/datum/wound/wound as anything in limb.wounds)
-			if(wound.bleeding())
-				wound.bleed_timer -= delta_time
+			if(!wound.bleeding())
+				continue
+			wound.bleed_timer -= delta_time
+			if(wound.bleed_timer <= 0 && wound.clots())
+				wound.clotted = TRUE
 
+	var/total_rate = bleed_rate
 	if(HAS_TRAIT(src, TRAIT_BLEED_HELD))
 		bleed_rate = max(0, bleed_rate - BLEED_RATE_MINOR)
 	if(bleed_rate <= 0)
 		return
 	var/bled = bleed(min(MAX_BLEED_RATE, bleed_rate) * delta_time, splatter = FALSE)
+	// dressings take their share before the floor does
+	for(var/obj/item/bodypart/limb as anything in dressed_rates)
+		var/soaked = bled * dressed_rates[limb] / total_rate
+		bled -= soaked
+		limb.soak_dressing(soaked)
 	var/pumping = stat != DEAD && get_blood_volume() >= BLOOD_VOLUME_BAD && !undergoing_cardiac_arrest()
-	if(pumping && bled && bleed_rate >= BLEED_CRITICAL && COOLDOWN_FINISHED(src, bleed_spray_cooldown) && spray_blood(pick(GLOB.alldirs), 2))
+	if(pumping && bled && bleed_rate - dressed_rate >= BLEED_CRITICAL && COOLDOWN_FINISHED(src, bleed_spray_cooldown) && spray_blood(pick(GLOB.alldirs), 2))
 		// Spray takes two thirds of this beat's blood
 		bled /= 3
 		COOLDOWN_START(src, bleed_spray_cooldown, 8 SECONDS)
@@ -59,6 +73,9 @@ bleedsuppress has been replaced for is_bandaged(). Bandaged wounds do not bleed,
 	return TRUE
 
 /mob/living/carbon/proc/update_bleeding_alert(bleed_rate = get_bleed_rate())
+	var/atom/movable/screen/healthdoll/human/doll = hud_used?.healthdoll
+	if(istype(doll))
+		doll.update_wound_outlines()
 	if(bleed_rate <= 0)
 		if(alerts[ALERT_BLEEDING])
 			clear_alert(ALERT_BLEEDING)
@@ -128,7 +145,7 @@ bleedsuppress has been replaced for is_bandaged(). Bandaged wounds do not bleed,
 		if(limb.surgery_state & SURGERY_VESSELS_UNCLAMPED)
 			return TRUE
 		for(var/datum/wound/wound as anything in limb.wounds)
-			if(wound.bleeding() && (wound.wound_damage() > wound.bleed_threshold || !IS_ORGANIC_LIMB(limb)))
+			if(wound.bleeding() && !wound.clots())
 				return TRUE
 	return FALSE
 
@@ -199,11 +216,11 @@ bleedsuppress has been replaced for is_bandaged(). Bandaged wounds do not bleed,
 		balloon_alert(src, "You stop applying pressure to your wounds...")
 		update_bleeding_alert()
 
-/// Bandages bleeding wounds until amount of bleed rate is stopped
+/// Clots bleeding wounds until amount of bleed rate is stopped
 /mob/living/carbon/proc/suppress_bloodloss(amount)
 	amount += bleed_stop_progress
 	for(var/obj/item/bodypart/limb as anything in bodyparts)
-		amount -= limb.bandage_wounds(amount)
+		amount -= limb.clot_wounds(amount)
 	bleed_stop_progress = min(amount, get_bleed_rate())
 	update_bleeding_alert()
 

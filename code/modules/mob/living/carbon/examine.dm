@@ -63,6 +63,12 @@
 			else
 				. += span_boldwarning(embed_text)
 
+		if(body_part.dressing_type)
+			var/dressing_line = body_part.get_dressing_name()
+			if (get_dist(src, user) <= CARBON_EXAMINE_EMBEDDING_MAX_DIST)
+				dressing_line = "<a href='byond://?src=[REF(src)];remove_dressing=[REF(body_part)]'>[dressing_line]</a>"
+			. += span_notice("There is some [dressing_line] wrapped around [t_his] [body_part.plaintext_zone].")
+
 		var/surgery_examine = body_part.get_surgery_examine()
 		if(surgery_examine)
 			. += surgery_examine
@@ -170,8 +176,6 @@
 			. += span_warning("[src] is [damage_desc["bleed"]] at a significant rate.")
 		else
 			. += span_warning("[src] has some minor [damage_desc["bleed"]] which looks like it will stop soon.")
-	else if (is_bandaged())
-		. += span_warning("[src] is [damage_desc["bleed"]], but it is covered.")
 
 	if(reagents.has_reagent(/datum/reagent/teslium, needs_metabolizing = TRUE))
 		. += span_smallnoticeital("[t_He] [t_is] emitting a gentle blue glow!") // this should be signalized

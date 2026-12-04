@@ -406,6 +406,8 @@
 		for(var/obj/item/bodypart/limb as anything in carbontarget.get_bodyparts())
 			var/wounds_desc = limb.get_wounds_desc()
 			if(wounds_desc)
+				if(limb.dressing_type)
+					wounds_desc += " under [limb.get_dressing_name()]"
 				render_list += "<span class='alert ml-1'>[capitalize(limb.plaintext_zone)]: [wounds_desc]</span>\n"
 
 	//Diseases
@@ -422,8 +424,6 @@
 		if(blood_type)
 			if(carbontarget.is_bleeding())
 				render_list += "<span class='alert ml-1'><b>Subject is bleeding at a rate of [round(carbontarget.get_bleed_rate(), 0.1)]/s!</b></span>\n"
-			else if (carbontarget.is_bandaged())
-				render_list += "<span class='alert ml-1'><b>Subject is bleeding (Bandaged)!</b></span>\n"
 			var/cached_blood_volume = carbontarget.get_blood_volume(apply_modifiers = TRUE)
 			var/blood_percent = round((cached_blood_volume / BLOOD_VOLUME_NORMAL) * 100)
 			var/blood_name = blood_type.get_blood_name()
