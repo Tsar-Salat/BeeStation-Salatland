@@ -108,6 +108,19 @@
 			. += wound
 			amount -= bleeding_wounds[wound]
 
+/obj/item/bodypart/proc/get_stitchable_wounds(max_damage)
+	. = list()
+	for(var/datum/wound/wound as anything in wounds)
+		if((wound.wound_type == WOUND_CUT || wound.wound_type == WOUND_PIERCE) && wound.damage <= max_damage)
+			. += wound
+
+/obj/item/bodypart/proc/close_wound(datum/wound/wound)
+	wound.heal_damage(wound.damage)
+	update_wound_damage()
+	owner.updatehealth()
+	if(update_bodypart_damage_state())
+		owner.update_damage_overlays()
+
 /// Returns how much bleed rate was bandaged
 /obj/item/bodypart/proc/bandage_wounds(amount = INFINITY)
 	. = 0

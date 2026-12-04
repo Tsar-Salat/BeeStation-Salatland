@@ -10,6 +10,7 @@
 		/obj/item/stack/medical/ointment,
 		/obj/item/stack/medical/mesh,
 		/obj/item/stack/medical/gauze,
+		/obj/item/stack/medical/suture,
 	)
 
 /obj/effect/spawner/random/medical/injector

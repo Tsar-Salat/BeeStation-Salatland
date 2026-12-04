@@ -29,6 +29,8 @@
 	var/heal_burn = 0
 	///For how long does it stop bleeding?
 	var/stop_bleeding = 0
+	///Closes one cut or puncture of up to this much damage
+	var/stitch_damage = 0
 	///How long does it take to apply on yourself?
 	var/self_delay = 2 SECONDS
 	///How long does it take to apply on someone else?
@@ -119,7 +121,12 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 		C.balloon_alert(user, "Cannot use on robotic limb!")
 		return
 
-	if(!affecting.brute_dam && !affecting.burn_dam)
+	if(stitch_damage)
+		if(length(affecting.get_stitchable_wounds(stitch_damage)))
+			valid = TRUE
+		else
+			message = "You can't find any wounds you can stitch shut."
+	else if(!affecting.brute_dam && !affecting.burn_dam)
 		message = "[M]'s [parse_zone(zone_selected)] isn't hurt!</span>"
 	else if((affecting.brute_dam && !affecting.burn_dam && !heal_brute) || (affecting.burn_dam && !affecting.brute_dam && !heal_burn)) //suffer
 		message = "This type of medicine isn't appropriate for this type of wound."
@@ -147,6 +154,15 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 			C.balloon_alert(user, "You reduce [M == user ? "your" : M.p_their()] bleeding to [C.get_bleed_rate_string()]")
 		else
 			C.balloon_alert(user, "You stop [M == user ? "your" : M.p_their()] bleeding!")
+	else if(stitch_damage)
+		var/list/stitchable = affecting.get_stitchable_wounds(stitch_damage)
+		if(!length(stitchable))
+			to_chat(user, span_warning("You can't find any wounds you can stitch shut."))
+			return
+		var/datum/wound/wound = pick(stitchable)
+		C.balloon_alert(user, "You stitch the [wound.desc] shut.")
+		affecting.close_wound(wound)
+		C.update_bleeding_alert()
 	else
 		C.balloon_alert(user, "You apply [src] to [M == user ? "yourself" : M].")
 
@@ -311,5 +327,19 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 
 /obj/item/stack/medical/gauze/adv/one
 	amount = 1
+
+/obj/item/stack/medical/suture
+	name = "sutures"
+	desc = "Basic sterile sutures used to seal up cuts and stop bleeding."
+	gender = PLURAL
+	singular_name = "suture"
+	icon_state = "suture"
+	amount = 10
+	max_amount = 10
+	stitch_damage = 15
+	self_delay = 8 SECONDS
+	other_delay = 5 SECONDS
+	grind_results = list(/datum/reagent/medicine/spaceacillin = 2)
+	merge_type = /obj/item/stack/medical/suture
 
 #undef CREATURE_HEAL_AMOUNT
