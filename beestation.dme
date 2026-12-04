@@ -4838,6 +4838,7 @@
 #include "code\modules\surgery\operations\operation_pacify.dm"
 #include "code\modules\surgery\operations\operation_plastic_surgery.dm"
 #include "code\modules\surgery\operations\operation_pump.dm"
+#include "code\modules\surgery\operations\operation_puncture.dm"
 #include "code\modules\surgery\operations\operation_replace_limb.dm"
 #include "code\modules\surgery\operations\operation_revival.dm"
 #include "code\modules\surgery\operations\operation_wing_repair.dm"

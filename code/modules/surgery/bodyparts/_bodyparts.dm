@@ -46,6 +46,8 @@
 	var/bodypart_flags = BODYPART_VIRGIN
 	/// What state is the bodypart in for determining surgery availability
 	VAR_FINAL/surgery_state = NONE
+	/// Parts of surgery_state applied by wounds, until surgery changes any state
+	VAR_FINAL/wound_surgery_states = NONE
 	/// Typepath of this limb as a stump
 	var/stump_typepath
 	/// What items we drop whenever we're butchered
@@ -366,12 +368,9 @@
 	if(!LIMB_HAS_VESSELS(src))
 		reported_state &= ~VESSELLESS_SURGERY_STATES
 
-	/*
 	// hide surgical states applied by wounds if the limb isn't being operated on, to keep it simple
 	if(!HAS_TRAIT(src, TRAIT_READY_TO_OPERATE))
-		for(var/datum/wound/wound as anything in wounds)
-			reported_state &= ~wound.surgery_states
-	*/
+		reported_state &= ~wound_surgery_states
 
 	return reported_state
 
@@ -1327,6 +1326,8 @@
 
 /// Called when surgical state changes so we can react to it
 /obj/item/bodypart/proc/update_surgical_state(old_state, changed_states)
+	// once surgery changes anything, the opening is the surgeon's to close
+	wound_surgery_states = NONE
 	SEND_SIGNAL(src, COMSIG_BODYPART_UPDATING_SURGERY_STATE, old_state, surgery_state, changed_states)
 	// Signal handlers may have reverted the change
 	if((old_state & changed_states) == (surgery_state & changed_states))

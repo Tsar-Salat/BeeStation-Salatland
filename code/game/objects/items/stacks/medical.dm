@@ -161,8 +161,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 			return
 		var/datum/wound/wound = pick(stitchable)
 		C.balloon_alert(user, "You stitch the [wound.desc] shut.")
-		affecting.close_wound(wound)
-		C.update_bleeding_alert()
+		affecting.heal_wound(wound)
 	else
 		C.balloon_alert(user, "You apply [src] to [M == user ? "yourself" : M].")
 

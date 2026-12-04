@@ -72,6 +72,12 @@
 	update_stage()
 	return heal_amount - healed_damage
 
+/// Stops the bleeding for good, healing down to the first stage that doesn't bleed
+/datum/wound/proc/close()
+	var/closed_damage = damage_list[max_bleeding_stage + 1] * amount
+	if(damage > closed_damage)
+		heal_damage(damage - closed_damage)
+
 /datum/wound/proc/open_wound(damage)
 	src.damage += damage
 	bleed_timer += WOUND_BLEED_SECONDS(damage)

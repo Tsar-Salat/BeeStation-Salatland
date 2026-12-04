@@ -201,7 +201,10 @@
 	if(LIMB_HAS_SURGERY_STATE(limb, SURGERY_BONE_SAWED))
 		limb.heal_damage(40)
 	limb.remove_surgical_state(ALL_SURGERY_STATES_UNSET_ON_CLOSE)
-	limb.owner?.cauterise_wounds()
+	var/datum/wound/incision = limb.get_incision()
+	if(incision)
+		incision.close()
+		limb.update_wounds()
 
 /datum/surgery_operation/limb/close_skin/on_failure(obj/item/bodypart/limb, mob/living/surgeon, obj/item/tool, list/operation_args)
 	. = ..()
@@ -250,6 +253,8 @@
 		limb.heal_damage(20)
 	limb.add_surgical_state(SURGERY_VESSELS_CLAMPED)
 	limb.remove_surgical_state(SURGERY_VESSELS_UNCLAMPED)
+	limb.clamp_wounds()
+	limb.owner?.update_bleeding_alert()
 
 /datum/surgery_operation/limb/clamp_bleeders/on_failure(obj/item/bodypart/limb, mob/living/surgeon, obj/item/tool, list/operation_args)
 	. = ..()
@@ -402,12 +407,9 @@
 	if(!LIMB_HAS_BONES(limb))
 		return FALSE
 
-	/*
 	// if a wound has given us the broken bone state, don't show this surgery as an option, to prevent confusion
-	for(var/datum/wound/wound as anything in limb.wounds)
-		if(wound.surgery_states & any_surgery_states_required)
-			return FALSE
-	*/
+	if(limb.wound_surgery_states & any_surgery_states_required)
+		return FALSE
 
 	return TRUE
 

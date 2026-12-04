@@ -67,6 +67,8 @@
 /datum/wound/puncture
 	bleed_threshold = 10
 	wound_type = WOUND_PIERCE
+	/// Torn vessels realigned by surgery, ready to be sealed
+	var/realigned = FALSE
 
 /datum/wound/puncture/can_worsen(wound_type, damage)
 	return FALSE

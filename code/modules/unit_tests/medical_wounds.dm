@@ -40,9 +40,62 @@
 	tested_part.receive_damage(10, sharpness = SHARP)
 	var/list/stitchable = tested_part.get_stitchable_wounds(suture.stitch_damage)
 	TEST_ASSERT_EQUAL(length(stitchable), 1, "Small cut can't be stitched")
-	tested_part.close_wound(stitchable[1])
+	tested_part.heal_wound(stitchable[1])
 	TEST_ASSERT_EQUAL(victim.getBruteLoss(), 0, "Stitching didn't heal the cut")
 	TEST_ASSERT(!victim.is_bleeding(), "Still bleeding after stitching")
 
 	tested_part.receive_damage(30, sharpness = SHARP)
 	TEST_ASSERT(!length(tested_part.get_stitchable_wounds(suture.stitch_damage)), "Large cut can be stitched")
+
+/// Makes sure big cuts open the limb for surgery without bleeding twice, and that closing the skin closes them
+/datum/unit_test/test_wound_incision/Run()
+	var/mob/living/carbon/human/victim = allocate(/mob/living/carbon/human/consistent)
+	var/mob/living/carbon/human/surgeon = allocate(/mob/living/carbon/human/consistent)
+	var/obj/item/cautery/cautery = allocate(/obj/item/cautery)
+	var/obj/item/hemostat/hemostat = allocate(/obj/item/hemostat)
+	var/obj/item/bodypart/tested_part = victim.get_bodypart(BODY_ZONE_CHEST)
+
+	tested_part.receive_damage(WOUND_INCISION_CUT_DAMAGE, sharpness = SHARP)
+	TEST_ASSERT(LIMB_HAS_SURGERY_STATE(tested_part, SURGERY_SKIN_CUT|SURGERY_VESSELS_UNCLAMPED), "Big cut didn't count as an incision")
+	var/datum/wound/incision = tested_part.wounds[1]
+	TEST_ASSERT_EQUAL(tested_part.get_bleed_rate(), WOUND_BLEED_RATE(incision), "Wound's open vessels bled on top of the wound")
+	victim.fully_heal(ADMIN_HEAL_ALL)
+	TEST_ASSERT(!tested_part.surgery_state, "Healed wound left surgical states")
+
+	tested_part.receive_damage(WOUND_INCISION_OPEN_DAMAGE, sharpness = SHARP)
+	TEST_ASSERT(LIMB_HAS_SURGERY_STATE(tested_part, SURGERY_SKIN_OPEN), "Huge cut didn't count as opened skin")
+	tested_part.bandage_wounds()
+	TEST_ASSERT(!tested_part.surgery_state, "Bandaged wound left surgical states")
+	victim.fully_heal(ADMIN_HEAL_ALL)
+
+	tested_part.receive_damage(WOUND_INCISION_OPEN_DAMAGE, sharpness = SHARP)
+	var/datum/surgery_operation/close_skin = GLOB.operations.operations_by_typepath[/datum/surgery_operation/limb/close_skin]
+	UNLINT(close_skin.success(tested_part, surgeon, cautery, list()))
+	TEST_ASSERT(!victim.is_bleeding(), "Still bleeding after closing the skin")
+	TEST_ASSERT(!tested_part.surgery_state, "Closed wound left surgical states")
+	victim.fully_heal(ADMIN_HEAL_ALL)
+
+	tested_part.receive_damage(WOUND_INCISION_OPEN_DAMAGE, sharpness = SHARP)
+	var/datum/surgery_operation/clamp_bleeders = GLOB.operations.operations_by_typepath[/datum/surgery_operation/limb/clamp_bleeders]
+	UNLINT(clamp_bleeders.success(tested_part, surgeon, hemostat, list()))
+	TEST_ASSERT(!victim.is_bleeding(), "Clamping didn't stop the wound bleeding")
+	tested_part.heal_damage(WOUND_INCISION_OPEN_DAMAGE)
+	TEST_ASSERT(LIMB_HAS_SURGERY_STATE(tested_part, SURGERY_SKIN_OPEN), "Healing mid-surgery closed the skin")
+
+/// Makes sure realigning and sealing a puncture stops its bleeding
+/datum/unit_test/test_puncture_repair/Run()
+	var/mob/living/carbon/human/victim = allocate(/mob/living/carbon/human/consistent)
+	var/mob/living/carbon/human/surgeon = allocate(/mob/living/carbon/human/consistent)
+	var/obj/item/hemostat/hemostat = allocate(/obj/item/hemostat)
+	var/obj/item/cautery/cautery = allocate(/obj/item/cautery)
+	var/obj/item/bodypart/tested_part = victim.get_bodypart(BODY_ZONE_CHEST)
+	var/datum/surgery_operation/realign = GLOB.operations.operations_by_typepath[/datum/surgery_operation/limb/repair_puncture]
+	var/datum/surgery_operation/seal = GLOB.operations.operations_by_typepath[/datum/surgery_operation/limb/seal_veins]
+
+	tested_part.receive_damage(40, sharpness = SHARP, damage_source = allocate(/obj/projectile))
+	tested_part.add_surgical_state(SURGERY_SKIN_OPEN|SURGERY_ORGANS_CUT)
+	TEST_ASSERT(UNLINT(!seal.state_check(tested_part)), "Puncture could be sealed before realigning")
+	UNLINT(realign.success(tested_part, surgeon, hemostat, list()))
+	TEST_ASSERT(UNLINT(seal.state_check(tested_part)), "Realigned puncture can't be sealed")
+	UNLINT(seal.success(tested_part, surgeon, cautery, list()))
+	TEST_ASSERT(!victim.is_bleeding(), "Puncture still bleeding after sealing")

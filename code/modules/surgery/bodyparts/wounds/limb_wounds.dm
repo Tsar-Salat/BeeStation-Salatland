@@ -49,6 +49,52 @@
 			continue
 		new_brute += wound.damage
 	set_brute_dam(round(new_brute, DAMAGE_PRECISION))
+	update_wound_surgery_states()
+
+/// For wound changes made outside of receive_damage and heal_damage
+/obj/item/bodypart/proc/update_wounds()
+	update_wound_damage()
+	if(!owner)
+		return
+	owner.updatehealth()
+	if(update_bodypart_damage_state())
+		owner.update_damage_overlays()
+	owner.update_bleeding_alert()
+
+/// The biggest unbandaged, still bleeding cut big enough for surgery to work through
+/obj/item/bodypart/proc/get_incision()
+	if(!IS_ORGANIC_LIMB(src) || !LIMB_HAS_SKIN(src))
+		return
+	var/datum/wound/incision
+	for(var/datum/wound/cut/wound in wounds)
+		if(wound.bandaged || wound.current_stage > wound.max_bleeding_stage || wound.damage < WOUND_INCISION_CUT_DAMAGE)
+			continue
+		if(!incision || wound.damage > incision.damage)
+			incision = wound
+	return incision
+
+/// Big cuts count as incisions, so surgery can skip the steps they already did
+/obj/item/bodypart/proc/update_wound_surgery_states()
+	var/new_states = NONE
+	var/datum/wound/incision = get_incision()
+	if(incision)
+		new_states = incision.damage >= WOUND_INCISION_OPEN_DAMAGE ? SURGERY_SKIN_OPEN : SURGERY_SKIN_CUT
+		if(LIMB_HAS_VESSELS(src))
+			new_states |= SURGERY_VESSELS_UNCLAMPED
+
+	var/removing = wound_surgery_states & ~new_states
+	var/kept = wound_surgery_states & ~removing
+	if(removing)
+		remove_surgical_state(removing)
+	var/adding = new_states & ~surgery_state
+	if(surgery_state & SURGERY_SKIN_OPEN)
+		adding &= ~SURGERY_SKIN_CUT
+	if(surgery_state & SURGERY_VESSELS_CLAMPED)
+		adding &= ~SURGERY_VESSELS_UNCLAMPED
+	if(adding)
+		add_surgical_state(adding)
+	// set last, changing states hands them all to surgery
+	wound_surgery_states = kept | adding
 
 /// Blood lost per second from this limb's wounds and open vessels
 /obj/item/bodypart/proc/get_bleed_rate()
@@ -58,7 +104,8 @@
 	for(var/datum/wound/wound as anything in wounds)
 		if(wound.bleeding())
 			. += WOUND_BLEED_RATE(wound)
-	if(surgery_state & SURGERY_VESSELS_UNCLAMPED)
+	// an incision wound's bleeding is its open vessels
+	if((surgery_state & SURGERY_VESSELS_UNCLAMPED) && !get_incision())
 		. += BLEED_CUT
 
 /obj/item/bodypart/proc/is_bandaged()
@@ -114,12 +161,15 @@
 		if((wound.wound_type == WOUND_CUT || wound.wound_type == WOUND_PIERCE) && wound.damage <= max_damage)
 			. += wound
 
-/obj/item/bodypart/proc/close_wound(datum/wound/wound)
+/// A puncture still in a bleeding stage, for surgery to repair
+/obj/item/bodypart/proc/get_open_puncture(realigned)
+	for(var/datum/wound/puncture/puncture in wounds)
+		if(puncture.realigned == realigned && puncture.current_stage <= puncture.max_bleeding_stage)
+			return puncture
+
+/obj/item/bodypart/proc/heal_wound(datum/wound/wound)
 	wound.heal_damage(wound.damage)
-	update_wound_damage()
-	owner.updatehealth()
-	if(update_bodypart_damage_state())
-		owner.update_damage_overlays()
+	update_wounds()
 
 /// Returns how much bleed rate was bandaged
 /obj/item/bodypart/proc/bandage_wounds(amount = INFINITY)
@@ -129,6 +179,7 @@
 	for(var/datum/wound/wound as anything in get_bleeding_wounds(amount))
 		wound.bandaged = TRUE
 		. += WOUND_BLEED_RATE(wound)
+	update_wound_surgery_states()
 
 /// Returns how much bleed rate was clamped
 /obj/item/bodypart/proc/clamp_wounds(amount = INFINITY)
