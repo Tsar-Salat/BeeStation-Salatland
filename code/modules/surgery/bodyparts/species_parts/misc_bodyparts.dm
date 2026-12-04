@@ -76,7 +76,7 @@
 
 ///SLIME
 /obj/item/bodypart/head/slime
-	biological_state = (BIO_FLESH|BIO_BLOODED)
+	biological_state = BIO_FLESH
 	limb_id = SPECIES_SLIMEPERSON
 	is_dimorphic = FALSE
 	dmg_overlay_type = null
@@ -84,32 +84,32 @@
 	butcher_replacement = null
 
 /obj/item/bodypart/chest/slime
-	biological_state = (BIO_FLESH|BIO_BLOODED)
+	biological_state = BIO_FLESH
 	limb_id = SPECIES_SLIMEPERSON
 	is_dimorphic = TRUE
 	dmg_overlay_type = null
 	butcher_replacement = null
 
 /obj/item/bodypart/arm/left/slime
-	biological_state = (BIO_FLESH|BIO_BLOODED)
+	biological_state = BIO_FLESH
 	limb_id = SPECIES_SLIMEPERSON
 	dmg_overlay_type = null
 	butcher_replacement = null
 
 /obj/item/bodypart/arm/right/slime
-	biological_state = (BIO_FLESH|BIO_BLOODED)
+	biological_state = BIO_FLESH
 	limb_id = SPECIES_SLIMEPERSON
 	dmg_overlay_type = null
 	butcher_replacement = null
 
 /obj/item/bodypart/leg/left/slime
-	biological_state = (BIO_FLESH|BIO_BLOODED)
+	biological_state = BIO_FLESH
 	limb_id = SPECIES_SLIMEPERSON
 	dmg_overlay_type = null
 	butcher_replacement = null
 
 /obj/item/bodypart/leg/right/slime
-	biological_state = (BIO_FLESH|BIO_BLOODED)
+	biological_state = BIO_FLESH
 	limb_id = SPECIES_SLIMEPERSON
 	dmg_overlay_type = null
 	butcher_replacement = null

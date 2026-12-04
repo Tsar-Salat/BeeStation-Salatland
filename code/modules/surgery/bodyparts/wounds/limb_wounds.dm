@@ -74,8 +74,10 @@
 	var/list/wound_counts = list()
 	for(var/datum/wound/wound as anything in wounds)
 		var/wound_desc = wound.desc
-		if(wound.bleeding())
-			wound_desc = wound.wound_damage() > wound.bleed_threshold ? "<b>bleeding</b> [wound_desc]" : "bleeding [wound_desc]"
+		if(wound.bleeding() && wound.wound_damage() > wound.bleed_threshold)
+			wound_desc = "<b>bleeding</b> [wound_desc]"
+		else if(wound.bleeding())
+			wound_desc = "bleeding [wound_desc]"
 		else if(wound.bandaged)
 			wound_desc = "bandaged [wound_desc]"
 		wound_counts[wound_desc] += wound.amount

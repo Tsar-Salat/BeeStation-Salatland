@@ -1046,7 +1046,7 @@ GLOBAL_LIST_EMPTY(features_by_species)
 	)
 	var/limb_damage = affecting.get_damage() //We need to save this for later to simplify dismemberment
 
-	if(weapon.get_sharpness() && weapon.damtype == BRUTE && IS_ORGANIC_LIMB(affecting))
+	if(weapon.get_sharpness() && weapon.damtype == BRUTE && IS_ORGANIC_LIMB(affecting) && (affecting.biological_state & BIO_BLOODED))
 		weapon.add_mob_blood(human)	//Make the weapon bloody, not the person.
 		if(get_dist(user, human) <= 1)	//people with TK won't get smeared with blood
 			if(ishuman(user))

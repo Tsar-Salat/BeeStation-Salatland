@@ -89,7 +89,7 @@
 	// Check if we have enough blood for non-vampires
 	if(!vampiredatum_power)
 		var/mob/living/living_owner = owner
-		if(!HAS_TRAIT(living_owner, TRAIT_NO_BLOOD) && living_owner.get_blood_volume() < vitaecost)
+		if(!HAS_TRAIT(living_owner, TRAIT_NOBLOOD) && living_owner.get_blood_volume() < vitaecost)
 			living_owner.balloon_alert(living_owner, "not enough blood.")
 			return FALSE
 
@@ -148,7 +148,7 @@
 	// Vassals get powers too!
 	if(!vampiredatum_power)
 		var/mob/living/living_owner = owner
-		if(!HAS_TRAIT(living_owner, TRAIT_NO_BLOOD))
+		if(!HAS_TRAIT(living_owner, TRAIT_NOBLOOD))
 			living_owner.adjust_blood_volume(-vitaecost)
 		return
 
@@ -193,7 +193,7 @@
 			vampiredatum_power.adjust_vitae(-constant_vitaecost)
 		else
 			var/mob/living/living_owner = owner
-			if(!HAS_TRAIT(living_owner, TRAIT_NO_BLOOD))
+			if(!HAS_TRAIT(living_owner, TRAIT_NOBLOOD))
 				living_owner.adjust_blood_volume(-constant_vitaecost)
 	return TRUE
 

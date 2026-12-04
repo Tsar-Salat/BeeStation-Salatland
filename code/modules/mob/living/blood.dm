@@ -322,7 +322,7 @@ bleedsuppress has been replaced for is_bandaged(). Bandaged wounds do not bleed,
 	if(mind && IS_VAMPIRE(src)) // vampires should not be affected by blood
 		return
 
-	if(!CAN_HAVE_BLOOD(src) || HAS_TRAIT(src, TRAIT_NO_BLOOD))
+	if(!CAN_HAVE_BLOOD(src))
 		return
 
 	if(bodytemperature < TCRYO || HAS_TRAIT(src, TRAIT_HUSK)) //cryosleep or husked people do not pump the blood.
@@ -615,7 +615,7 @@ bleedsuppress has been replaced for is_bandaged(). Bandaged wounds do not bleed,
 
 /// Check if a mob can bleed, and possibly if they're capable of leaving decals on turfs/mobs/items
 /mob/living/proc/can_bleed(bleed_flag = NONE)
-	if (!CAN_HAVE_BLOOD(src) || HAS_TRAIT(src, TRAIT_NO_BLOOD))
+	if (!CAN_HAVE_BLOOD(src))
 		return BLEED_NONE
 
 	if (!bleed_flag)

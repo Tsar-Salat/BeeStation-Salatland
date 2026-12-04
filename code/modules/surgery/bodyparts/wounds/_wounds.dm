@@ -84,7 +84,7 @@
 	return src.damage + damage <= 1.5 * damage_list[1]
 
 /datum/wound/proc/bleeding()
-	if(bandaged || clamped)
+	if(bandaged || clamped || !(parent.biological_state & BIO_BLOODED))
 		return FALSE
 	return (bleed_timer > 0 || wound_damage() > bleed_threshold) && current_stage <= max_bleeding_stage
 

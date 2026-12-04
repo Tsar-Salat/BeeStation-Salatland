@@ -67,7 +67,7 @@
 				return FALSE
 			vampiredatum_power.adjust_vitae(-actual_cost)
 		else
-			if(!HAS_TRAIT(user, TRAIT_NO_BLOOD))
+			if(!HAS_TRAIT(user, TRAIT_NOBLOOD))
 				if(user.get_blood_volume() < actual_cost)
 					to_chat(user, span_warning("You don't have enough blood to sustain your cloak in the light!"))
 					return FALSE

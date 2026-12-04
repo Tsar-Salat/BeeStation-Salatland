@@ -57,7 +57,7 @@
  * Assuming you aren't Masquerading and your species has blood
 **/
 /datum/antagonist/vampire/proc/update_blood()
-	if(HAS_TRAIT(owner.current, TRAIT_NO_BLOOD))
+	if(HAS_TRAIT(owner.current, TRAIT_NOBLOOD))
 		return
 
 	if(HAS_TRAIT(owner.current, TRAIT_MASQUERADE))

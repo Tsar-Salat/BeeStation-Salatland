@@ -591,7 +591,7 @@
 			wound_type = (sharpness && istype(damage_source, /obj/projectile)) ? WOUND_PIERCE : WOUND_CUT
 		var/datum/wound/wound = create_wound(wound_type, brute)
 		update_wound_damage()
-		if(owner && wound?.bleeding() && (biological_state & BIO_BLOODED) && owner.can_bleed())
+		if(owner && wound?.bleeding() && owner.can_bleed())
 			playsound(owner, 'sound/surgery/blood_wound.ogg', 80, vary = TRUE)
 			if(WOUND_BLEED_RATE(wound) >= BLEED_DEEP_WOUND)
 				owner.set_eye_blur_if_lower(2 SECONDS)
