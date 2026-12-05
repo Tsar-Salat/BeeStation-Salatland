@@ -563,3 +563,48 @@ GLOBAL_LIST_INIT(sfx_datums_by_paths, init_subtypes_w_path_keys(/datum/sound_eff
 		'sound/items/cucumba/cucumba_drop2.ogg',
 		'sound/items/cucumba/cucumba_drop3.ogg',
 	)
+
+/datum/sound_effect/bandage_begin
+	file_paths = list(
+		'sound/items/gauze/bandage_begin1.ogg',
+		'sound/items/gauze/bandage_begin2.ogg',
+		'sound/items/gauze/bandage_begin3.ogg',
+		'sound/items/gauze/bandage_begin4.ogg',
+	)
+
+/datum/sound_effect/bandage_end
+	file_paths = list(
+		'sound/items/gauze/bandage_end1.ogg',
+		'sound/items/gauze/bandage_end2.ogg',
+		'sound/items/gauze/bandage_end3.ogg',
+		'sound/items/gauze/bandage_end4.ogg',
+	)
+
+/datum/sound_effect/cloth_rip
+	file_paths = list(
+		'sound/items/handling/cloth/rip1.ogg',
+		'sound/items/handling/cloth/rip2.ogg',
+		'sound/items/handling/cloth/rip3.ogg',
+		'sound/items/handling/cloth/rip4.ogg',
+	)
+
+/datum/sound_effect/suture_end
+	file_paths = list(
+		'sound/items/suture/suture_end1.ogg',
+		'sound/items/suture/suture_end2.ogg',
+		'sound/items/suture/suture_end3.ogg',
+	)
+
+/datum/sound_effect/regen_mesh_begin
+	file_paths = list(
+		'sound/items/regenerative_mesh/regen_mesh_begin1.ogg',
+		'sound/items/regenerative_mesh/regen_mesh_begin2.ogg',
+		'sound/items/regenerative_mesh/regen_mesh_begin3.ogg',
+		'sound/items/regenerative_mesh/regen_mesh_begin4.ogg',
+	)
+
+/datum/sound_effect/regen_mesh_end
+	file_paths = list(
+		'sound/items/regenerative_mesh/regen_mesh_end1.ogg',
+		'sound/items/regenerative_mesh/regen_mesh_end2.ogg',
+	)

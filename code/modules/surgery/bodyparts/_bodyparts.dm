@@ -305,6 +305,25 @@
 		else
 			status = "[shown_brute] brute damage and [shown_burn] burn damage"
 
+	// organic limbs say how they feel, wounds are listed below
+	else if(IS_ORGANIC_LIMB(src))
+		var/list/feelings = list()
+		switch(shown_brute)
+			if(1 to 20)
+				feelings += "a little sore"
+			if(20 to 40)
+				feelings += "very sore"
+			if(40 to INFINITY)
+				feelings += "agonizing"
+		switch(shown_burn)
+			if(1 to 10)
+				feelings += "tingly"
+			if(10 to 40)
+				feelings += "raw and stinging"
+			if(40 to INFINITY)
+				feelings += "like it's burning"
+		status = english_list(feelings, nothing_text = "OK")
+
 	else
 		if(shown_brute > (max_damage * 0.8))
 			status += heavy_brute_msg
@@ -338,7 +357,12 @@
 		else
 			is_disabled += " and"
 
-	check_list += "<span class='[no_damage ? "notice" : "warning"]'>Your [plaintext_zone][is_disabled][self_aware ? " has " : " looks "][status].</span>"
+	var/status_verb = " looks "
+	if(self_aware)
+		status_verb = " has "
+	else if(IS_ORGANIC_LIMB(src))
+		status_verb = " feels "
+	check_list += "<span class='[no_damage ? "notice" : "warning"]'>Your [plaintext_zone][is_disabled][status_verb][status].</span>"
 
 	var/adept_organ_feeler = owner == examiner && HAS_TRAIT(examiner, TRAIT_SELF_AWARE)
 	for(var/obj/item/organ/organ in src)
@@ -350,7 +374,18 @@
 
 	var/wounds_desc = get_wounds_desc()
 	if(wounds_desc)
-		check_list += span_warning("\tIt has [wounds_desc].")
+		var/wounds_text = "It has [wounds_desc]."
+		var/hint
+		if(dressing_type)
+			for(var/datum/wound/wound as anything in wounds)
+				if(wound.bleeding() && !wound.clots())
+					hint = "Some of these wounds are too deep to clot. Take the dressing off and stitch or cauterize them shut."
+					break
+		else if(get_bleed_rate() > 0)
+			hint = "You are losing blood. Wrap the limb in gauze, or click the bleeding alert to apply pressure."
+		if(hint)
+			wounds_text = span_tooltip(hint, wounds_text)
+		check_list += span_warning("\t[wounds_text]")
 	if(dressing_type)
 		check_list += span_notice("\tThere is some <a href='byond://?src=[REF(examiner)];remove_dressing=[REF(src)]'>[get_dressing_name()]</a> wrapped around it.")
 

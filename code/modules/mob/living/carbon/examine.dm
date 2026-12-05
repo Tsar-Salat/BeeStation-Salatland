@@ -68,6 +68,17 @@
 			if (get_dist(src, user) <= CARBON_EXAMINE_EMBEDDING_MAX_DIST)
 				dressing_line = "<a href='byond://?src=[REF(src)];remove_dressing=[REF(body_part)]'>[dressing_line]</a>"
 			. += span_notice("There is some [dressing_line] wrapped around [t_his] [body_part.plaintext_zone].")
+		else
+			var/obj/item/covering
+			for(var/obj/item/worn as anything in get_equipped_items())
+				if((worn.body_parts_covered & body_part.body_part) && (!covering || get_slot_by_item(worn) == ITEM_SLOT_OCLOTHING))
+					covering = worn
+			if(!covering)
+				var/wounds_desc = body_part.get_wounds_desc()
+				if(wounds_desc)
+					. += span_warning("[t_He] [t_has] [wounds_desc] on [t_his] [body_part.plaintext_zone].")
+			else if(body_part.get_bleed_rate() > 0)
+				. += span_warning("[t_He] [t_has] blood soaking through [t_his] [covering.name] around [t_his] [body_part.plaintext_zone]!")
 
 		var/surgery_examine = body_part.get_surgery_examine()
 		if(surgery_examine)

@@ -37,6 +37,10 @@
 	var/self_delay = 2 SECONDS
 	///How long does it take to apply on someone else?
 	var/other_delay = 0
+	///Played when starting to apply it
+	var/heal_begin_sound
+	///Sound to volume, played once applied
+	var/list/heal_end_sounds
 
 CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 
@@ -73,6 +77,17 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 
 	var/datum/task/select_bodyzone_task = user.select_bodyzone(M, FALSE, BODYZONE_STYLE_MEDICAL)
 	select_bodyzone_task.continue_with(CALLBACK(src, PROC_REF(do_application), M, user))
+
+/obj/item/stack/medical/add_context_interaction(datum/screentip_context/context, mob/user, atom/target)
+	if(iscarbon(target))
+		if(absorption_capacity)
+			context.add_left_click_action("Bandage")
+		else if(stitch_damage)
+			context.add_left_click_action("Stitch")
+		else
+			context.add_left_click_action("Treat")
+	else if(isanimal(target) && heal_creatures)
+		context.add_left_click_action("Heal")
 
 /obj/item/stack/medical/proc/do_application(mob/living/M, mob/user, zone_selected)
 	if (!zone_selected)
@@ -140,6 +155,8 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 		C.balloon_alert(user, message)
 		return
 
+	if(heal_begin_sound && (C == user || other_delay))
+		playsound(C, heal_begin_sound, 75, TRUE, MEDIUM_RANGE_SOUND_EXTRARANGE)
 	if(C == user)
 		user.visible_message(span_notice("[user] starts to apply [src] on [user.p_them()]self..."), span_notice("You begin applying [src] on yourself..."))
 		if(!do_after(user, self_delay, M))
@@ -166,6 +183,8 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 	else
 		C.balloon_alert(user, "You apply [src] to [M == user ? "yourself" : M].")
 
+	for(var/sound in heal_end_sounds)
+		playsound(C, sound, heal_end_sounds[sound], TRUE, MEDIUM_RANGE_SOUND_EXTRARANGE)
 	user.visible_message(span_green("[user] applies [src] to [M]."), span_green("You apply [src] to [M]."))
 	if((heal_brute || heal_burn) && affecting.heal_damage(heal_brute, heal_burn))
 		C.update_damage_overlays()
@@ -228,6 +247,8 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 	other_delay = 1 SECONDS
 	grind_results = list(/datum/reagent/medicine/spaceacillin = 2)
 	merge_type = /obj/item/stack/medical/mesh
+	heal_begin_sound = /datum/sound_effect/regen_mesh_begin
+	heal_end_sounds = list(/datum/sound_effect/regen_mesh_end = 75)
 	///Is the sterile packaging open?
 	var/is_open = TRUE
 
@@ -282,6 +303,8 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 	icon_state = "gauze"
 	absorption_capacity = 50
 	dressing_bleed_factor = 0.25
+	heal_begin_sound = /datum/sound_effect/bandage_begin
+	heal_end_sounds = list(/datum/sound_effect/bandage_end = 75, /datum/sound_effect/cloth_rip = 50)
 	heal_creatures = TRUE //Enables gauze to be used on simplemobs for healing
 	max_amount = 12
 	merge_type = /obj/item/stack/medical/gauze
@@ -339,6 +362,8 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/medical)
 	amount = 10
 	max_amount = 10
 	stitch_damage = 15
+	heal_begin_sound = 'sound/items/suture/suture_begin1.ogg'
+	heal_end_sounds = list(/datum/sound_effect/suture_end = 75, 'sound/items/suture/snip.ogg' = 50)
 	self_delay = 8 SECONDS
 	other_delay = 5 SECONDS
 	grind_results = list(/datum/reagent/medicine/spaceacillin = 2)
