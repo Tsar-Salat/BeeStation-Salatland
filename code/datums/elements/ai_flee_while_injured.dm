@@ -41,5 +41,4 @@
 
 	if (current_health_percentage < stop_fleeing_at)
 		return
-	source.ai_controller.CancelActions() // Stop fleeing go back to whatever you were doing
 	source.ai_controller.set_blackboard_key(BB_BASIC_MOB_STOP_FLEEING, TRUE)

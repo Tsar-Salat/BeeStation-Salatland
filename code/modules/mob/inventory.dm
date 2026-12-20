@@ -85,6 +85,23 @@
 /mob/proc/get_held_index_of_item(obj/item/I)
 	return held_items.Find(I)
 
+/// Returns a list of all items currently being held.
+/mob/proc/get_held_items() as /list
+	RETURN_TYPE(/list/obj/item)
+
+	. = list()
+	for(var/obj/item/held_item in held_items)
+		. += held_item
+
+/// Returns a list of all held items that are a given type
+/mob/proc/get_held_items_of_type(typepath) as /list
+	RETURN_TYPE(/list/obj/item)
+
+	. = list()
+	for(var/obj/item/held_item in held_items)
+		if(istype(held_item, typepath))
+			. += held_item
+
 ///Find number of held items, multihand compatible
 /mob/proc/get_num_held_items()
 	. = 0

@@ -13,3 +13,9 @@
 
 ///hunger cooldown for basic mobs
 #define EAT_FOOD_COOLDOWN 45 SECONDS
+
+///Delay between trying to update target selection
+#define BASIC_MOB_FIND_TARGET_RATE 1 SECONDS
+
+///Time between idle behavior execution
+#define IDLE_BEHAVIOR_RATE 1.5 SECONDS

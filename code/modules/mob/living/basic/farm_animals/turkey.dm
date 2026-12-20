@@ -41,15 +41,17 @@
 	emote_type = EMOTE_VISIBLE | EMOTE_AUDIBLE
 
 /datum/ai_controller/basic_controller/turkey
+	behavior_tree_json = "code/modules/mob/living/basic/farm_animals/turkey.bt.json"
 	blackboard = list(
 		BB_TARGETING_STRATEGY = /datum/targeting_strategy/basic,
+		BB_BASIC_MOB_SPEAK_LINES = list(
+			BB_EMOTE_SAY = list("Gobble!", "GOBBLE GOBBLE GOBBLE!", "Cluck."),
+			BB_EMOTE_HEAR = list("gobbles."),
+			BB_EMOTE_SEE = list("pecks at the ground.", "flaps its wings viciously."),
+			BB_EMOTE_SOUND = list('sound/mobs/non-humanoids/turkey/gobble.ogg'),
+			BB_SPEAK_CHANCE = 5,
+		),
 	)
 
 	ai_traits = PASSIVE_AI_FLAGS
 	ai_movement = /datum/ai_movement/basic_avoidance
-	idle_behavior = /datum/idle_behavior/idle_random_walk
-	planning_subtrees = list(
-		/datum/ai_planning_subtree/random_speech/turkey,
-		/datum/ai_planning_subtree/find_nearest_thing_which_attacked_me_to_flee,
-		/datum/ai_planning_subtree/flee_target,
-	)

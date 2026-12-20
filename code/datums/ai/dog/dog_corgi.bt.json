@@ -1,0 +1,71 @@
+{
+	"dm_type": "/datum/ai_controller/basic_controller/dog/corgi",
+	"type": "selector",
+	"children": [
+		{
+			"type": "subtree",
+			"subtype": "/datum/bt_node/subtree",
+			"override_id": "SUBPLAN_ID_PET_COMMAND"
+		},
+		{
+			"type": "parallel",
+			"failure_policy": "BT_PARALLEL_FAILURE_CHILD_ONE",
+			"success_policy": "BT_PARALLEL_SUCCESS_CHILD_ONE",
+			"repeat_secondary": true,
+			"repeat_secondary_delay": "BASIC_MOB_FIND_TARGET_RATE",
+			"finish_on_primary": true,
+			"children": [
+				{
+					"type": "selector",
+					"children": [
+						{
+							"type": "subtree",
+							"subtype": "/datum/bt_node/subtree/dog_harassment"
+						},
+						{
+							"type": "subtree",
+							"subtype": "/datum/bt_node/subtree/make_babies"
+						},
+						{
+							"type": "subplan",
+							"success_policy": "BT_SUBPLAN_LOOP_ON_SUCCESS",
+							"failure_policy": "BT_SUBPLAN_FAIL_ON_FAILURE",
+							"children": [
+								{
+									"type": "leaf",
+									"behavior": "/datum/bt_node/ai_behavior/idle_dog"
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "subtree",
+					"subtype": "/datum/bt_node/subtree/find_partner"
+				},
+				{
+					"type": "decorator",
+					"decorator": "/datum/bt_node/decorator/random_chance",
+					"vars": {
+						"chance": 0.1
+					},
+					"child": {
+						"type": "leaf",
+						"behavior": "/datum/bt_node/ai_behavior/find_hated_dog_target",
+						"vars": {
+							"target_key": "BB_DOG_HARASS_TARGET",
+							"targeting_strategy": "BB_PET_TARGETING_STRATEGY"
+						}
+					}
+				},
+				{
+					"type": "subtree",
+					"subtype": "/datum/bt_node/subtree/random_speech_loop",
+					"bindings": {
+						"bqdqne64": "/datum/bt_node/ai_behavior/random_speech_blackboard/dog"
+					}
+				}
+			]
+		}
+	]
+}

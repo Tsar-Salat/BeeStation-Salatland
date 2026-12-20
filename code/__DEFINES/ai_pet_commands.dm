@@ -3,6 +3,10 @@
 
 /// Blackboard field for what we actually want the pet to target
 #define BB_CURRENT_PET_TARGET "BB_current_pet_target"
+/// Blackboard field for what our pet's target is hiding inside
+#define BB_PET_ATTACK_HIDING_LOCATION "BB_pet_attack_hiding_location"
+/// Blackboard field for the ability our pet was just told to use
+#define BB_PET_ACTIVE_ABILITY "BB_pet_active_ability"
 /// Blackboard field for how we target things, as usually we want to be more permissive than normal
 #define BB_PET_TARGETING_STRATEGY "BB_pet_targeting"
 /// Typecache of weakrefs to mobs this mob is friends with, will follow their instructions and won't attack them

@@ -44,7 +44,7 @@
 	can_be_held = FALSE
 	butcher_results = list()
 
-/mob/living/basic/pet/dog/corgi/capybara/update_dog_speech(datum/ai_planning_subtree/random_speech/speech)
-	speech.speak = string_list(list("Bark!", "Squee!", "Squee."))
-	speech.emote_hear = string_list(list("barks!", "squees!", "squeaks!", "yaps.", "squeaks."))
-	speech.emote_see = string_list(list("shakes its head.", "medidates on peace.", "looks to be in peace.", "shivers."))
+/mob/living/basic/pet/dog/corgi/capybara/update_dog_speech(list/speech_data)
+	speech_data[BB_EMOTE_SAY] = string_list(list("Bark!", "Squee!", "Squee."))
+	speech_data[BB_EMOTE_HEAR] = string_list(list("barks!", "squees!", "squeaks!", "yaps.", "squeaks."))
+	speech_data[BB_EMOTE_SEE] = string_list(list("shakes its head.", "medidates on peace.", "looks to be in peace.", "shivers."))

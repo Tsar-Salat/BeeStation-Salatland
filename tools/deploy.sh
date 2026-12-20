@@ -12,6 +12,7 @@ fi
 mkdir -p \
     $1/_maps \
 	$1/auxtools \
+	$1/build/behavior_trees \
 	$1/code/datums/greyscale/json_configs \
 	$1/data/spritesheets \
 	$1/goon/icons \
@@ -27,6 +28,7 @@ fi
 
 cp beestation.dmb beestation.rsc $1/
 cp -r _maps/* $1/_maps/
+cp -r build/behavior_trees/* $1/build/behavior_trees/
 cp -r code/datums/greyscale/json_configs/* $1/code/datums/greyscale/json_configs/
 cp -r goon/icons/* $1/goon/icons/
 cp -r icons/* $1/icons/

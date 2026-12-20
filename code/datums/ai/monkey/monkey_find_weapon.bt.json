@@ -1,0 +1,49 @@
+{
+	"dm_type": "/datum/bt_node/subtree/monkey_find_weapon",
+	"type": "decorator",
+	"decorator": "/datum/bt_node/decorator/bb_key_set",
+	"vars": {
+		"observer_abort": "BT_ABORT_BOTH",
+		"key": "BB_MONKEY_PICKUPTARGET"
+	},
+	"child": {
+		"type": "sequence",
+		"children": [
+			{
+				"type": "leaf",
+				"behavior": "/datum/bt_node/ai_behavior/move_to_target",
+				"vars": {
+					"target_key": "BB_MONKEY_PICKUPTARGET",
+					"required_dist": 1,
+					"finish_on_arrival": true
+				}
+			},
+			{
+				"type": "selector",
+				"children": [
+					{
+						"type": "decorator",
+						"decorator": "/datum/bt_node/decorator/bb_key_set",
+						"vars": {
+							"key": "BB_MONKEY_PICKUP_IS_PICKPOCKET"
+						},
+						"child": {
+							"type": "leaf",
+							"behavior": "/datum/bt_node/ai_behavior/monkey_equip/pickpocket",
+							"vars": {
+								"target_key": "BB_MONKEY_PICKUPTARGET"
+							}
+						}
+					},
+					{
+						"type": "leaf",
+						"behavior": "/datum/bt_node/ai_behavior/monkey_equip/ground",
+						"vars": {
+							"target_key": "BB_MONKEY_PICKUPTARGET"
+						}
+					}
+				]
+			}
+		]
+	}
+}

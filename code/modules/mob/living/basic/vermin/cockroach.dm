@@ -52,19 +52,20 @@
 	return FALSE
 
 /datum/ai_controller/basic_controller/cockroach
+	behavior_tree_json = "code/modules/mob/living/basic/vermin/cockroach.bt.json"
 	blackboard = list(
 		BB_TARGETING_STRATEGY = /datum/targeting_strategy/basic,
 		BB_PET_TARGETING_STRATEGY = /datum/targeting_strategy/basic/not_friends,
 		BB_OWNER_SELF_HARM_RESPONSES = list(
 			"*me waves its antennae in disapproval.",
 			"*me chitters sadly."
-		)
+		),
+		BB_BASIC_MOB_SPEAK_LINES = list(
+			BB_EMOTE_HEAR = list("chitters."),
+			BB_EMOTE_SOUND = list('sound/mobs/non-humanoids/insect/chitter.ogg'),
+			BB_SPEAK_CHANCE = 1,
+		),
 	)
 
 	ai_traits = STOP_MOVING_WHEN_PULLED
 	ai_movement = /datum/ai_movement/basic_avoidance
-	idle_behavior = /datum/idle_behavior/idle_random_walk
-	planning_subtrees = list(
-		/datum/ai_planning_subtree/random_speech/insect,
-		/datum/ai_planning_subtree/find_and_hunt_target/cockroach,
-	)

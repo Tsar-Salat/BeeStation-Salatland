@@ -70,7 +70,6 @@
 
 /datum/component/connect_range/proc/update_signals(atom/target, atom/old_loc)
 	var/turf/current_turf = get_turf(target)
-
 	if(isnull(current_turf))
 		unregister_signals(old_loc, turfs)
 		turfs = list()
@@ -112,4 +111,6 @@
 
 /datum/component/connect_range/proc/on_moved(atom/movable/movable, atom/old_loc)
 	SIGNAL_HANDLER
+	if(QDELETED(src)) //Basically, if a mob moves it will trigger the movable signal on its own field. If the mob finds a target when moving it will qdel this, but because it also moved into the field this will run, crash, and burn. so we're checking qdeleted.
+		return
 	update_signals(movable, old_loc)

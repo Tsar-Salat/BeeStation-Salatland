@@ -12,3 +12,5 @@
 #define BB_SLIME_EVOLVE "BB_slime_evolve"
 ///Our reproduce action
 #define BB_SLIME_REPRODUCE "BB_slime_reproduce"
+///What the slime is currently looking to eat
+#define BB_SLIME_EAT_TARGET "BB_slime_eat_target"

@@ -20,6 +20,7 @@
 	food_types = list(/obj/item/food/grown/galaxythistle)
 	tame_message = "nods with respect"
 	self_tame_message = "nod with respect"
+	milked_reagent = /datum/reagent/drug/mushroomhallucinogen
 
 /mob/living/basic/cow/moonicorn/Initialize(mapload)
 	. = ..()
@@ -27,46 +28,41 @@
 	AddElement(/datum/element/movement_turf_changer, /turf/open/floor/grass/fairy)
 	AddComponent(/datum/component/aggro_emote, emote_list = string_list(list("whinnies")), emote_chance = 20)
 
-/mob/living/basic/cow/moonicorn/udder_component()
-	AddComponent(/datum/component/udder, /obj/item/udder, null, null, /datum/reagent/drug/mushroomhallucinogen)
-
 /mob/living/basic/cow/moonicorn/setup_eating()
 	var/static/list/food_types
 	if(!food_types)
 		food_types = src.food_types.Copy()
 	AddComponent(/datum/component/tameable, food_types = food_types, tame_chance = 25, bonus_tame_chance = 15)
 
-/mob/living/basic/cow/moonicorn/tamed(mob/living/tamer)
+/mob/living/basic/cow/moonicorn/tamed(mob/living/tamer, atom/food)
 	. = ..()
 	///stop killing my FRIENDS
 	faction |= tamer.faction
 
 /datum/ai_controller/basic_controller/cow/moonicorn
+	behavior_tree_json = "code/modules/mob/living/basic/farm_animals/cow/cow_moonicorn.bt.json"
 	blackboard = list(
 		BB_TARGETING_STRATEGY = /datum/targeting_strategy/basic/allow_items/moonicorn,
 		BB_BASIC_MOB_TIP_REACTING = FALSE,
 		BB_BASIC_MOB_TIPPER = null,
-	)
-
-	planning_subtrees = list(
-		/datum/ai_planning_subtree/tip_reaction,
-		/datum/ai_planning_subtree/random_speech/cow,
-		//finds someone to kill
-		/datum/ai_planning_subtree/simple_find_target,
-		//...or something to eat, possibly. both types of target handled by melee attack subtree
-		/datum/ai_planning_subtree/find_food,
-		/datum/ai_planning_subtree/basic_melee_attack_subtree,
+		BB_BASIC_MOB_SPEAK_LINES = list(
+			BB_EMOTE_SAY = list("moo?", "moo", "MOOOOOO"),
+			BB_EMOTE_HEAR = list("brays."),
+			BB_EMOTE_SEE = list("shakes her head."),
+			BB_EMOTE_SOUND = list('sound/mobs/non-humanoids/cow/cow.ogg'),
+			BB_SPEAK_CHANCE = 1,
+		),
 	)
 
 ///moonicorns will not attack people holding something that could tame them.
 /datum/targeting_strategy/basic/allow_items/moonicorn
 
-/datum/targeting_strategy/basic/allow_items/moonicorn/can_attack(mob/living/living_mob, atom/the_target, vision_range)
+/datum/targeting_strategy/basic/allow_items/moonicorn/is_valid_target(mob/living/living_mob, atom/the_target, vision_range, datum/ai_controller/controller = null)
 	. = ..()
 	if(!.)
 		return FALSE
 
 	if(isliving(the_target)) //Targeting vs living mobs
 		var/mob/living/living_target = the_target
-		for(var/obj/item/food/grown/galaxythistle/tame_food in living_target.held_items)
+		if(living_target.is_holding_item_of_type(/obj/item/food/grown/galaxythistle))
 			return FALSE //heyyy this can tame me! let's NOT fight

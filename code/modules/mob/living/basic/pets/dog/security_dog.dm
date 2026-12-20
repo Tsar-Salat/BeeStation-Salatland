@@ -189,12 +189,6 @@ GLOBAL_LIST_INIT(security_dog_breeds, list(
 	gold_core_spawnable = NO_SPAWN
 	unique_pet = TRUE
 
-/mob/living/basic/pet/dog/bullterrier/tyson/Initialize(mapload)
-	. = ..()
-	if(mapload)
-		return INITIALIZE_HINT_LATELOAD
-	report_for_duty()
-
 /mob/living/basic/pet/dog/bullterrier/tyson/LateInitialize()
 	. = ..()
 	report_for_duty()

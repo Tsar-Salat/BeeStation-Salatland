@@ -225,7 +225,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/effect/timestop)
 			hostile_victim.LoseTarget()
 	else if(isbasicmob(victim))
 		var/mob/living/basic/basic_victim = victim
-		basic_victim.ai_controller?.set_ai_status(AI_STATUS_OFF)
+		basic_victim.ai_controller?.force_ai_off()
 	if(ishostile(victim))
 		var/mob/living/simple_animal/hostile/H = victim
 		H.LoseTarget()
@@ -239,7 +239,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/effect/timestop)
 		animal_victim.toggle_ai(initial(animal_victim.AIStatus))
 	else if(isbasicmob(victim))
 		var/mob/living/basic/basic_victim = victim
-		basic_victim.ai_controller?.reset_ai_status()
+		basic_victim.ai_controller?.clear_forced_off()
 
 //you don't look quite right, is something the matter?
 /datum/proximity_monitor/advanced/timestop/proc/into_the_negative_zone(atom/A)

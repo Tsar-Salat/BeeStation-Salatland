@@ -132,16 +132,16 @@
 
 	return  ..()
 
-/mob/living/basic/pet/dog/corgi/update_dog_speech(datum/ai_planning_subtree/random_speech/speech)
+/mob/living/basic/pet/dog/corgi/update_dog_speech(list/speech_data)
 	. = ..()
 
 	if(inventory_head?.dog_fashion)
 		var/datum/dog_fashion/equipped_head_fashion_item = new inventory_head.dog_fashion(src)
-		equipped_head_fashion_item.apply_to_speech(speech)
+		equipped_head_fashion_item.apply_to_speech(speech_data)
 
 	if(inventory_back?.dog_fashion)
 		var/datum/dog_fashion/equipped_back_fashion_item = new inventory_back.dog_fashion(src)
-		equipped_back_fashion_item.apply_to_speech(speech)
+		equipped_back_fashion_item.apply_to_speech(speech_data)
 
 /mob/living/basic/pet/dog/corgi/update_overlays()
 	. = ..()
@@ -494,10 +494,10 @@
 	..()
 	speak_emote = list("growls", "barks ominously")
 
-/mob/living/basic/pet/dog/corgi/narsie/update_dog_speech(datum/ai_planning_subtree/random_speech/speech)
-	speech.speak = string_list(list("Tari'karat-pasnar!", "IA! IA!", "BRRUUURGHGHRHR"))
-	speech.emote_hear = string_list(list("barks echoingly!", "woofs hauntingly!", "yaps in an eldritch manner.", "mutters something unspeakable."))
-	speech.emote_see = string_list(list("communes with the unnameable.", "ponders devouring some souls.", "shakes."))
+/mob/living/basic/pet/dog/corgi/narsie/update_dog_speech(list/speech_data)
+	speech_data[BB_EMOTE_SAY] = string_list(list("Tari'karat-pasnar!", "IA! IA!", "BRRUUURGHGHRHR"))
+	speech_data[BB_EMOTE_HEAR] = string_list(list("barks echoingly!", "woofs hauntingly!", "yaps in an eldritch manner.", "mutters something unspeakable."))
+	speech_data[BB_EMOTE_SEE] = string_list(list("communes with the unnameable.", "ponders devouring some souls.", "shakes."))
 
 /mob/living/basic/pet/dog/corgi/narsie/narsie_act()
 	if(stat == DEAD) //Nar'Sie loves her doggy

@@ -5,6 +5,7 @@
 		"github.vscode-pull-request-github",
 		"EditorConfig.EditorConfig",
 		"esbenp.prettier-vscode",
-		"sohpea.auxtools"
+		"sohpea.auxtools",
+		"BehaviorTreeG.behaviortreeg"
 	]
 }

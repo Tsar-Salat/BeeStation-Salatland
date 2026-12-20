@@ -15,3 +15,5 @@
 
 ///people we headbutt!
 #define BB_TURTLE_HEADBUTT_VICTIM "turtle_headbutt_victim"
+///cooldown between headbutts
+#define BB_TURTLE_HEADBUTT_COOLDOWN "turtle_headbutt_cooldown"

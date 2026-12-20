@@ -186,6 +186,7 @@ GLOBAL_LIST_INIT(admin_verbs_debug, list(
 	/client/proc/outfit_manager,
 	/client/proc/modify_goals,
 	/client/proc/debug_huds,
+	/client/proc/view_behavior_tree,
 	/client/proc/map_template_load,
 	/client/proc/map_template_upload,
 	/client/proc/jump_to_ruin,
@@ -315,6 +316,7 @@ GLOBAL_LIST_INIT(admin_verbs_hideable, list(
 	/client/proc/cmd_display_del_log,
 	/client/proc/toggle_combo_hud,
 	/client/proc/debug_huds,
+	/client/proc/view_behavior_tree,
 ))
 GLOBAL_PROTECT(admin_verbs_hideable)
 
@@ -1065,6 +1067,16 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	var/datum/browser/popup = new(mob, "spellreqs", "Spell Requirements", 600, 400)
 	popup.set_content(page_contents)
 	popup.open()
+
+/client/proc/view_behavior_tree()
+	set name = "View Behavior Tree"
+	set category = "Debug"
+	set desc = "Inspect the AI behavior tree of a mob."
+
+	if(!check_rights(R_DEBUG))
+		return
+
+	GLOB.bt_viewer.ui_interact(mob)
 
 #ifdef SENDMAPS_PROFILE
 /client/proc/display_sendmaps()

@@ -90,10 +90,10 @@
 /**
   * Parses a song the user has input into lines and stores them.
   */
-/datum/song/proc/ParseSong(text)
+/datum/song/proc/ParseSong(mob/user, new_song)
 	set waitfor = FALSE
 	//split into lines
-	lines = splittext(text, "\n")
+	lines = islist(new_song) ? new_song : splittext(new_song, "\n")
 	if(lines.len)
 		var/bpm_string = "BPM: "
 		if(findtext(lines[1], bpm_string, 1, length(bpm_string) + 1))
@@ -139,7 +139,7 @@
 				if(cont == "no")
 					break
 		while(length_char(t) > MUSIC_MAXLINES * MUSIC_MAXLINECHARS)
-		ParseSong(t)
+		ParseSong(usr, t)
 
 	else if(href_list["help"])
 		help = text2num(href_list["help"]) - 1

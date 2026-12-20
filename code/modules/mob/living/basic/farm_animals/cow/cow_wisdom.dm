@@ -5,19 +5,22 @@
 	gold_core_spawnable = FALSE
 	ai_controller = /datum/ai_controller/basic_controller/cow/wisdom
 
+/mob/living/basic/cow/wisdom/Initialize(mapload)
+	. = ..()
+	ai_controller.set_blackboard_key(BB_BASIC_MOB_SPEAK_LINES, list(
+		BB_EMOTE_SAY = GLOB.wisdoms,
+		BB_SPEAK_CHANCE = 15,
+	))
+
 /mob/living/basic/cow/wisdom/setup_eating()
 	return //cannot tame me! and I don't care about eatin' nothing, neither!
 
 /datum/ai_controller/basic_controller/cow/wisdom
+	behavior_tree_json = "code/modules/mob/living/basic/farm_animals/cow/cow_wisdom.bt.json"
 	//don't give a targeting datum
 	blackboard = list(
 		BB_BASIC_MOB_TIP_REACTING = FALSE,
 		BB_BASIC_MOB_TIPPER = null,
-	)
-
-	planning_subtrees = list(
-		/datum/ai_planning_subtree/tip_reaction,
-		/datum/ai_planning_subtree/random_speech/cow/wisdom,
 	)
 
 ///Give intense wisdom to the attacker if they're being friendly about it

@@ -57,7 +57,8 @@
 		if(prob(60) && ishuman(owner) && owner.client && !our_slime.ai_controller.blackboard[BB_SLIME_RABID])
 			our_slime.ai_controller?.set_blackboard_key(BB_SLIME_RABID, TRUE) //we might go rabid after finishing to feed on a human with a client.
 
-		our_slime.stop_feeding()
+		if(our_slime)
+			our_slime.stop_feeding()
 		return
 
 	if(our_slime.transformeffects & SLIME_EFFECT_OIL)
@@ -73,6 +74,8 @@
 	totaldamage += owner.adjustToxLoss(damage_multiplier * seconds_between_ticks, updating_health = FALSE)
 	if(totaldamage)
 		owner.updatehealth()
+	if(QDELETED(src))
+		return
 
 	if(totaldamage >= 0) // AdjustBruteLoss returns a negative value on succesful damage adjustment
 		our_slime.balloon_alert(our_slime, "not food!")
