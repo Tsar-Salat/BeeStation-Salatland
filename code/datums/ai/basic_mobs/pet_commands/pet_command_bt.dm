@@ -21,6 +21,8 @@
 
 /// End the active pet command
 /datum/bt_node/ai_behavior/proc/clear_pet_command(datum/ai_controller/controller)
+	var/datum/pet_command/active_command = controller.blackboard[BB_ACTIVE_PET_COMMAND]
+	active_command?.command_ended(controller)
 	controller.set_behavior_tree_override(SUBPLAN_ID_PET_COMMAND, null)
 	controller.clear_blackboard_key(BB_ACTIVE_PET_COMMAND)
 	controller.clear_blackboard_key(BB_CURRENT_PET_TARGET)
