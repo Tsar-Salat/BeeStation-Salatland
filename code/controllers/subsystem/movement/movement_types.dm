@@ -525,6 +525,11 @@
 
 ///Wrapper around walk_to()
 /datum/move_loop/has_target/dist_bound/move_to
+	///Path to follow when get_step_to() is stuck
+	var/list/detour
+	///Where the target stood when the detour was planned
+	var/turf/detour_goal
+	COOLDOWN_DECLARE(detour_cooldown)
 
 /datum/move_loop/has_target/dist_bound/move_to/check_dist()
 	return (get_dist(moving, target) > distance) //If you get too close, stop moving closer
@@ -534,9 +539,49 @@
 	if(!.)
 		return
 	var/atom/old_loc = moving.loc
-	var/turf/next = get_step_to(moving, target)
+	var/turf/next = get_detour_step() || get_step_to(moving, target)
 	moving.Move(next, get_dir(moving, next), FALSE, !(flags & MOVEMENT_LOOP_NO_DIR_UPDATE))
-	return old_loc != moving?.loc ? MOVELOOP_SUCCESS : MOVELOOP_FAILURE
+	if(old_loc != moving?.loc)
+		return MOVELOOP_SUCCESS
+	if(next && isturf(old_loc) && blocked_by_border(old_loc, next))
+		find_detour()
+	return MOVELOOP_FAILURE
+
+///Returns the next turf of our detour, else null
+/datum/move_loop/has_target/dist_bound/move_to/proc/get_detour_step()
+	if(!length(detour))
+		return
+	var/turf/next = detour[1]
+	if(get_turf(target) != detour_goal || get_dist(moving, next) > 1 || !next.can_cross_safely(moving))
+		detour = null
+		return
+	detour.Cut(1, 2)
+	return next
+
+///Whether a border structure like a railing stops us stepping from one turf to the other
+/datum/move_loop/has_target/dist_bound/move_to/proc/blocked_by_border(turf/from, turf/next)
+	for(var/obj/structure/border in from)
+		if((border.flags_1 & ON_BORDER_1) && !border.CanPass(moving, get_dir(from, next)))
+			return TRUE
+	for(var/obj/structure/border in next)
+		if((border.flags_1 & ON_BORDER_1) && !border.CanPass(moving, get_dir(next, from)))
+			return TRUE
+	return FALSE
+
+/datum/move_loop/has_target/dist_bound/move_to/proc/find_detour()
+	var/turf/goal = get_turf(target)
+	if(!isliving(moving) || !goal || !COOLDOWN_FINISHED(src, detour_cooldown))
+		return
+	COOLDOWN_START(src, detour_cooldown, 2 SECONDS)
+	var/mob/living/living_mover = moving
+	SSpathfinder.pathfind(moving, target, mintargetdist = distance, access = living_mover.get_access(), on_finish = list(CALLBACK(src, PROC_REF(set_detour), goal)))
+
+/datum/move_loop/has_target/dist_bound/move_to/proc/set_detour(turf/goal, list/path)
+	if(!length(path))
+		COOLDOWN_START(src, detour_cooldown, 10 SECONDS)
+		return
+	detour = path
+	detour_goal = goal
 
 /**
  * Wrapper around walk_away()

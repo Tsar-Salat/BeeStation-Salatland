@@ -118,6 +118,11 @@
 		return . || mover.throwing || mover.movement_type & MOVETYPES_NOT_TOUCHING_GROUND
 	return TRUE
 
+/obj/structure/platform/CanAStarPass(to_dir, datum/can_pass_info/pass_info)
+	if(!(to_dir & blocking_dir))
+		return TRUE
+	return ..()
+
 /obj/structure/platform/update_icon_state()
 	. = ..()
 	layer = initial(layer)
