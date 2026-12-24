@@ -809,8 +809,8 @@ GLOBAL_LIST_INIT(arcade_prize_pool, list(
 							say("WEEWOO! WEEWOO! Spaceport security en route!")
 							playsound(src, 'sound/items/weeoo1.ogg', 100, FALSE)
 							for(var/i in 1 to 3)
-								var/mob/living/simple_animal/hostile/syndicate/ranged/smg/orion/O = new/mob/living/simple_animal/hostile/syndicate/ranged/smg/orion(get_turf(src))
-								O.target = usr
+								var/mob/living/basic/trooper/syndicate/ranged/smg/orion/spaceport_security = new(get_turf(src))
+								spaceport_security.ai_controller.set_blackboard_key(BB_CURRENT_TARGET, usr)
 
 
 				fuel += FU
@@ -1187,13 +1187,6 @@ GLOBAL_LIST_INIT(arcade_prize_pool, list(
 /obj/machinery/computer/arcade/orion_trail/Destroy()
 	QDEL_NULL(Radio)
 	. = ..()
-
-/mob/living/simple_animal/hostile/syndicate/ranged/smg/orion
-	name = "spaceport security"
-	desc = "Premier corporate security forces for all spaceports found along the Orion Trail."
-	faction = list(FACTION_ORION)
-	loot = list()
-	del_on_death = TRUE
 
 /obj/item/orion_ship
 	name = "model settler ship"

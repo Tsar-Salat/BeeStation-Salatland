@@ -87,6 +87,26 @@
 	suit = /obj/item/clothing/suit/costume/pirate
 	head = /obj/item/clothing/head/costume/pirate
 
+/obj/effect/mob_spawn/human/corpse/pirate/ranged/space
+	name = "Pirate Gunner - Space"
+	outfit = /datum/outfit/piratecorpse/ranged/space
+
+/datum/outfit/piratecorpse/ranged/space
+	name = "Pirate Gunner Corpse - Space"
+	suit = /obj/item/clothing/suit/space/pirate
+	head = /obj/item/clothing/head/helmet/space/pirate
+	back = /obj/item/tank/jetpack/carbondioxide
+
+/obj/effect/mob_spawn/human/corpse/pirate/melee/space
+	name = "Pirate Swashbuckler - Space"
+	outfit = /datum/outfit/piratecorpse/melee/space
+
+/datum/outfit/piratecorpse/melee/space
+	name = "Pirate Swashbuckler Corpse - Space"
+	suit = /obj/item/clothing/suit/space/pirate
+	head = /obj/item/clothing/head/helmet/space/pirate
+	back = /obj/item/tank/jetpack/carbondioxide
+
 
 /obj/effect/mob_spawn/human/corpse/russian
 	name = "Russian"
@@ -168,6 +188,26 @@
 	suit = /obj/item/clothing/suit/armor/vest
 	shoes = /obj/item/clothing/shoes/combat
 	gloves = /obj/item/clothing/gloves/tackler/combat
+	ears = /obj/item/radio/headset
+	mask = /obj/item/clothing/mask/gas/sechailer/swat
+	head = /obj/item/clothing/head/helmet/swat/nanotrasen
+	back = /obj/item/storage/backpack/security
+	id = /obj/item/card/id/job/security_officer
+
+/obj/effect/mob_spawn/human/corpse/nanotrasenassaultsoldier
+	name = "\improper Nanotrasen Assault Officer Corpse"
+	id_job = "Private Security Force"
+	id_access = JOB_NAME_SECURITYOFFICER
+	outfit = /datum/outfit/nanotrasenassaultsoldiercorpse
+	hair_style = "Bald"
+	facial_hairstyle = "Shaved"
+
+/datum/outfit/nanotrasenassaultsoldiercorpse
+	name = "\improper NT Assault Officer Corpse"
+	uniform = /obj/item/clothing/under/syndicate
+	suit = /obj/item/clothing/suit/armor/vest
+	shoes = /obj/item/clothing/shoes/combat
+	gloves = /obj/item/clothing/gloves/combat
 	ears = /obj/item/radio/headset
 	mask = /obj/item/clothing/mask/gas/sechailer/swat
 	head = /obj/item/clothing/head/helmet/swat/nanotrasen

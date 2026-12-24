@@ -116,6 +116,10 @@
 		if(CAN_SHOOT_METHOD_CANSEE)
 			if(can_see(basic_mob, final_target, max_range))
 				return TRUE
+		if(CAN_SHOOT_METHOD_LOSCHECK)
+			var/can_shoot_loscheck_passflags = controller.blackboard[BB_RANGED_PROJECTILE_MOVE_FLAGS]
+			if(los_check(basic_mob, final_target, can_shoot_loscheck_passflags))
+				return TRUE
 		else
 			stack_trace("Error: [basic_mob] has an undefined CAN_SHOOT_METHOD set in its behavior tree!")
 			return FALSE
@@ -163,11 +167,18 @@
 /datum/bt_node/ai_behavior/basic_ranged_attack/always_shoot
 	can_shoot_method = CAN_SHOOT_METHOD_ALWAYSSHOOT
 
+/datum/bt_node/ai_behavior/basic_ranged_attack/los_check
+	can_shoot_method = CAN_SHOOT_METHOD_LOSCHECK
+
 /datum/bt_node/ai_behavior/basic_ranged_attack/avoid_friendly_fire
 	avoid_friendly_fire = TRUE
 
 /datum/bt_node/ai_behavior/basic_ranged_attack/avoid_friendly_fire/always_shoot
 	avoid_friendly_fire = TRUE
 	can_shoot_method = CAN_SHOOT_METHOD_ALWAYSSHOOT
+
+/datum/bt_node/ai_behavior/basic_ranged_attack/avoid_friendly_fire/los_check
+	avoid_friendly_fire = TRUE
+	can_shoot_method = CAN_SHOOT_METHOD_LOSCHECK
 
 #undef DEFAULT_ATTACK_DELAY

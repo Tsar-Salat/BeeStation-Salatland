@@ -26,6 +26,12 @@
 	mob_species = /datum/species/abductor
 	outfit = /datum/outfit/abductorcorpse
 
+/obj/effect/mob_spawn/human/corpse/abductor
+	name = "abductor"
+	mob_name = "alien"
+	mob_species = /datum/species/abductor
+	outfit = /datum/outfit/abductorcorpse
+
 /datum/outfit/abductorcorpse
 	name = "Abductor Corpse"
 	uniform = /obj/item/clothing/under/color/grey

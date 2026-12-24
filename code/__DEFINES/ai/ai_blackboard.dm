@@ -10,6 +10,16 @@
 #define BB_MY_PAWN "BB_my_pawn"
 /// For any battle screech cooldowns
 #define BB_BATTLE_SCREECH_COOLDOWN "BB_battle_screech_cooldown"
+/// Something the mob will say when calling reinforcements
+#define BB_REINFORCEMENTS_SAY "BB_reinforcements_say"
+/// Something the mob will remote when calling reinforcements
+#define BB_REINFORCEMENTS_EMOTE "BB_reinforcements_emote"
+/// Does this mob call reinforcements?
+#define BB_CALLS_REINFORCEMENTS "BB_calls_reinforcements"
+/// A target that has called this mob for reinforcements
+#define BB_BASIC_MOB_REINFORCEMENT_TARGET "BB_basic_mob_reinforcement_target"
+/// The next time at which this mob can call for reinforcements
+#define BB_BASIC_MOB_REINFORCEMENTS_COOLDOWN "BB_basic_mob_reinforcements_cooldown"
 #define BB_CURRENT_MIN_MOVE_DISTANCE "min_move_distance"
 /// time until we should next eat, set by the generic hunger subtree
 #define BB_NEXT_HUNGRY "BB_NEXT_HUNGRY"
@@ -108,6 +118,10 @@
 #define CAN_SHOOT_METHOD_ALWAYSSHOOT 1
 /// Use can_see to determine if enemy is currently shootable
 #define CAN_SHOOT_METHOD_CANSEE 2
+/// Use los_check to determine if enemy is currently shootable
+#define CAN_SHOOT_METHOD_LOSCHECK 3
+/// Moveflags to use when determining when to shoot via can_shoot_method = CAN_SHOOT_METHOD_LOSCHECK
+#define BB_RANGED_PROJECTILE_MOVE_FLAGS "BB_ranged_projectile_move_flags"
 
 ///Targeting keys for something to run away from, if you need to store this separately from current target
 #define BB_BASIC_MOB_FLEE_TARGET "BB_basic_flee_target"

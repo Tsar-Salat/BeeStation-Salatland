@@ -517,7 +517,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold/dark/hidden{
 	dir = 8
 	},
-/mob/living/simple_animal/hostile/syndicate/ranged/shotgun/space/stormtrooper,
+/mob/living/basic/trooper/syndicate/ranged/shotgun/space/stormtrooper,
 /obj/item/ammo_casing/shotgun/buckshot{
 	pixel_x = -19;
 	pixel_y = 4

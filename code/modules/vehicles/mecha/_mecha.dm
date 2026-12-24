@@ -857,25 +857,6 @@
 		span_notice("You have been uploaded to a mech's onboard computer."))
 	to_chat(AI, span_reallybigboldnotice("Use Middle-Mouse or the action button in your HUD to toggle equipment safety. Clicks with safety enabled will pass AI commands."))
 
-///Handles an actual AI (simple_animal mecha pilot) entering the mech
-/obj/vehicle/sealed/mecha/proc/aimob_enter_mech(mob/living/simple_animal/hostile/syndicate/mecha_pilot/pilot_mob)
-	if(!pilot_mob?.Adjacent(src))
-		return
-	if(LAZYLEN(occupants))
-		return
-	LAZYSET(occupants, pilot_mob, NONE)
-	pilot_mob.mecha = src
-	pilot_mob.forceMove(src)
-	update_appearance()
-
-///Handles an actual AI (simple_animal mecha pilot) exiting the mech
-/obj/vehicle/sealed/mecha/proc/aimob_exit_mech(mob/living/simple_animal/hostile/syndicate/mecha_pilot/pilot_mob)
-	LAZYREMOVE(occupants, pilot_mob)
-	if(pilot_mob.mecha == src)
-		pilot_mob.mecha = null
-	pilot_mob.forceMove(get_turf(src))
-	update_appearance()
-
 /obj/vehicle/sealed/mecha/remove_air(amount)
 	if((mecha_flags & IS_ENCLOSED) && cabin_sealed)
 		return cabin_air.remove(amount)

@@ -219,7 +219,7 @@
 	spawned = /mob/living/simple_animal/hostile/faithless
 
 /obj/effect/trap/nexus/trickyspawner/shitsec
-	spawned = /mob/living/simple_animal/hostile/nanotrasen/hugbox
+	spawned = /mob/living/basic/trooper/nanotrasen/hugbox
 
 /obj/effect/trap/nexus/trickyspawner/eldritch //currently unused. if used, note these guys are quite powerful with a whopping 35 melee
 	spawned = /mob/living/simple_animal/hostile/netherworld
@@ -249,10 +249,9 @@
 #undef PICK_STYLE_ALL
 
 
-/mob/living/simple_animal/hostile/nanotrasen/hugbox
-	loot = list(/obj/effect/gibspawner/human)//no gamer gear, sorry!
+/mob/living/basic/trooper/nanotrasen/hugbox
+	corpse = /obj/effect/gibspawner/human //no gamer gear, sorry!
 	mobchatspan = "headofsecurity"
-	del_on_death = TRUE
 
 /mob/living/simple_animal/hostile/zombie/hugbox
 	melee_damage = 12 //zombies have a base of 21, a bit much

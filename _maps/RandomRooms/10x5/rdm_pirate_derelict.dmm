@@ -215,7 +215,7 @@
 "V" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/cobweb,
-/mob/living/simple_animal/hostile/pirate{
+/mob/living/basic/trooper/pirate{
 	loot = null
 	},
 /turf/open/floor/wood,

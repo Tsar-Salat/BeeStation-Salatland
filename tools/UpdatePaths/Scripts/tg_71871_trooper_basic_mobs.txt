@@ -1,0 +1,13 @@
+#comment Repaths simple_animal syndicate, Nanotrasen, pirate and russian mobs to basic troopers, deletes mecha pilots and civilians (TG #71871, #75044, #78917, #79284)
+
+/mob/living/simple_animal/hostile/syndicate/mecha_pilot/@SUBTYPES : @DELETE
+/mob/living/simple_animal/hostile/syndicate/civilian : @DELETE
+/mob/living/simple_animal/hostile/syndicate/sniper : /mob/living/basic/trooper/syndicate/ranged/sniper{@OLD}
+/mob/living/simple_animal/hostile/syndicate/@SUBTYPES : /mob/living/basic/trooper/syndicate/@SUBTYPES{@OLD}
+/mob/living/simple_animal/hostile/viscerator : /mob/living/basic/viscerator{@OLD}
+/mob/living/simple_animal/hostile/nanotrasen/@SUBTYPES : /mob/living/basic/trooper/nanotrasen/@SUBTYPES{@OLD}
+/mob/living/simple_animal/hostile/retaliate/nanotrasenpeace/ranged : /mob/living/basic/trooper/nanotrasen/ranged/smg/peaceful{@OLD}
+/mob/living/simple_animal/hostile/retaliate/nanotrasenpeace : /mob/living/basic/trooper/nanotrasen/peaceful{@OLD}
+/mob/living/simple_animal/hostile/pirate/@SUBTYPES : /mob/living/basic/trooper/pirate/@SUBTYPES{@OLD}
+/mob/living/simple_animal/hostile/russian/ranged/@SUBTYPES : /mob/living/basic/trooper/russian/ranged{@OLD}
+/mob/living/simple_animal/hostile/russian : /mob/living/basic/trooper/russian{@OLD}
