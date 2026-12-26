@@ -6962,15 +6962,6 @@
 	},
 /turf/open/floor/engine/cult,
 /area/centcom/wizard_station)
-"asX" = (
-/obj/structure/showcase{
-	desc = "A historical figure of great importance to the wizard federation. He spent his long life learning magic, stealing artifacts, and harassing idiots with swords. May he rest forever, Rodney.";
-	icon = 'icons/mob/simple/mob.dmi';
-	icon_state = "nim";
-	name = "wizard of yendor showcase"
-	},
-/turf/open/floor/engine/cult,
-/area/centcom/wizard_station)
 "asY" = (
 /obj/machinery/door/airlock/centcom{
 	name = "CentCom Supplypod Loading"
@@ -9121,10 +9112,6 @@
 	},
 /turf/open/floor/iron/white,
 /area/centcom/ctf)
-"azo" = (
-/obj/structure/destructible/cult/item_dispenser/archives,
-/turf/open/floor/engine/cult,
-/area/centcom/wizard_station)
 "azp" = (
 /obj/structure/closet/crate{
 	opened = 1
@@ -9297,13 +9284,6 @@
 /area/centcom/syndicate_mothership/control)
 "azN" = (
 /obj/structure/bookcase/random/reference,
-/turf/open/floor/engine/cult,
-/area/centcom/wizard_station)
-"azO" = (
-/obj/structure/destructible/cult/item_dispenser/altar{
-	desc = "An altar dedicated to the Wizards' Federation"
-	},
-/obj/item/knife/ritual,
 /turf/open/floor/engine/cult,
 /area/centcom/wizard_station)
 "azP" = (
@@ -11468,13 +11448,6 @@
 /obj/structure/curtain,
 /turf/open/floor/iron/white/textured,
 /area/centcom/tdome/observation)
-"aFT" = (
-/obj/structure/destructible/cult/item_dispenser/forge{
-	desc = "An engine used in powering the wizard's ship";
-	name = "magma engine"
-	},
-/turf/open/floor/engine/cult,
-/area/centcom/wizard_station)
 "aFU" = (
 /obj/structure/chair/office{
 	dir = 8
@@ -12875,9 +12848,6 @@
 	dir = 4
 	},
 /area/centcom/central_command_areas/ferry)
-"aJI" = (
-/turf/closed/indestructible/fakeglass,
-/area/centcom/tdome/administration)
 "aJJ" = (
 /obj/structure/chair/office,
 /turf/open/floor/wood,
@@ -19107,13 +19077,6 @@
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/plating/rust,
 /area/centcom/syndicate_mothership/control)
-"bUL" = (
-/obj/effect/turf_decal/bot,
-/turf/open/floor/iron,
-/area/centcom/tdome/administration)
-"caB" = (
-/turf/open/floor/iron,
-/area/centcom/tdome/administration)
 "cbd" = (
 /obj/structure/lattice/catwalk,
 /obj/effect/mapping_helpers/broken_floor,
@@ -19386,6 +19349,18 @@
 /obj/effect/mapping_helpers/broken_floor,
 /turf/open/floor/monotile/dark,
 /area/centcom/syndicate_mothership/control)
+"dNc" = (
+/obj/structure/rack,
+/obj/item/clothing/under/color/red,
+/obj/item/clothing/shoes/sneakers/brown,
+/obj/item/clothing/suit/armor/vest,
+/obj/item/clothing/head/helmet/swat,
+/obj/item/gun/energy/laser,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/turf/open/floor/iron,
+/area/centcom/tdome/arena)
 "dNo" = (
 /obj/machinery/chem_dispenser/drinks/beer/fullupgrade,
 /obj/structure/table/reinforced{
@@ -19495,11 +19470,6 @@
 /obj/effect/mapping_helpers/broken_floor,
 /turf/open/floor/wood/big,
 /area/centcom/syndicate_mothership/control)
-"eDv" = (
-/obj/machinery/igniter/on,
-/obj/effect/turf_decal/delivery,
-/turf/open/floor/iron,
-/area/centcom/tdome/administration)
 "eEN" = (
 /obj/effect/turf_decal/tile/neutral/fourcorners/contrasted,
 /obj/effect/turf_decal/edges/borderfloor/corner1{
@@ -19619,18 +19589,6 @@
 	},
 /turf/open/floor/plating/dirt/jungle,
 /area/centcom/syndicate_mothership/control)
-"ftr" = (
-/obj/structure/rack,
-/obj/item/clothing/under/color/green,
-/obj/item/clothing/shoes/sneakers/brown,
-/obj/item/clothing/suit/armor/vest,
-/obj/item/clothing/head/helmet/swat,
-/obj/item/gun/energy/laser,
-/obj/effect/turf_decal/stripes/line{
-	dir = 1
-	},
-/turf/open/floor/iron,
-/area/centcom/tdome/administration)
 "fzn" = (
 /obj/structure/chair{
 	dir = 1
@@ -19767,16 +19725,6 @@
 	},
 /turf/open/floor/iron,
 /area/centcom/tdome/arena_source)
-"gto" = (
-/obj/effect/turf_decal/loading_area{
-	dir = 4
-	},
-/obj/machinery/door/poddoor{
-	id = "thunderdome";
-	name = "Thunderdome Blast Door"
-	},
-/turf/open/floor/iron,
-/area/centcom/tdome/administration)
 "gub" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/effect/decal/cleanable/plasma,
@@ -20961,16 +20909,6 @@
 /obj/machinery/light/directional/south,
 /turf/open/floor/iron/dark/smooth_large,
 /area/centcom/central_command_areas/control)
-"lWl" = (
-/obj/effect/turf_decal/loading_area{
-	dir = 8
-	},
-/obj/machinery/door/poddoor{
-	id = "thunderdome";
-	name = "Thunderdome Blast Door"
-	},
-/turf/open/floor/iron,
-/area/centcom/tdome/administration)
 "lYV" = (
 /obj/structure/railing{
 	dir = 1
@@ -20986,6 +20924,18 @@
 /obj/effect/mapping_helpers/broken_floor,
 /turf/open/floor/plating,
 /area/centcom/syndicate_mothership/control)
+"mkj" = (
+/obj/structure/rack,
+/obj/item/clothing/under/color/green,
+/obj/item/clothing/shoes/sneakers/brown,
+/obj/item/clothing/suit/armor/vest,
+/obj/item/clothing/head/helmet/swat,
+/obj/item/gun/energy/laser,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/turf/open/floor/iron,
+/area/centcom/tdome/arena)
 "mlH" = (
 /obj/structure/barricade/wooden/snowed,
 /obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
@@ -21226,19 +21176,6 @@
 /obj/effect/decal/cleanable/insectguts,
 /turf/open/floor/plating,
 /area/centcom/syndicate_mothership/control)
-"nsr" = (
-/obj/structure/rack,
-/obj/item/clothing/under/color/red,
-/obj/item/clothing/shoes/sneakers/brown,
-/obj/item/clothing/suit/armor/tdome/red,
-/obj/item/clothing/head/helmet/thunderdome,
-/obj/item/melee/baton/security/loaded,
-/obj/item/melee/energy/sword/saber/red,
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
-	},
-/turf/open/floor/iron,
-/area/centcom/tdome/administration)
 "nsv" = (
 /obj/structure/table/reinforced,
 /obj/item/mod/module/storage/bluespace,
@@ -21278,6 +21215,10 @@
 	},
 /turf/open/floor/iron/dark/textured,
 /area/centcom/central_command_areas/control)
+"nMs" = (
+/obj/structure/destructible/cult/item_dispenser/archives,
+/turf/open/floor/engine/cult,
+/area/centcom/wizard_station)
 "nMx" = (
 /obj/structure/window/reinforced/spawner/directional/west,
 /turf/open/floor/carpet/black,
@@ -21336,16 +21277,6 @@
 /obj/structure/window/reinforced/spawner/directional/east,
 /turf/open/floor/carpet/black,
 /area/centcom/central_command_areas/holding)
-"okz" = (
-/obj/effect/turf_decal/loading_area{
-	dir = 8
-	},
-/obj/machinery/door/poddoor{
-	id = "thunderdomegen";
-	name = "General Supply"
-	},
-/turf/open/floor/iron,
-/area/centcom/tdome/administration)
 "opo" = (
 /obj/effect/turf_decal/sand,
 /obj/effect/turf_decal/weather/dirt{
@@ -21533,6 +21464,14 @@
 /obj/structure/lattice/catwalk,
 /turf/open/floor/plating/rust,
 /area/centcom/syndicate_mothership/control)
+"ppo" = (
+/obj/machinery/igniter/on,
+/obj/effect/turf_decal/delivery,
+/obj/effect/landmark/arena/end{
+	arena_id = "thunderdome"
+	},
+/turf/open/floor/iron,
+/area/centcom/tdome/arena)
 "prS" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 9
@@ -21925,6 +21864,13 @@
 /obj/effect/turf_decal/weather/dirt,
 /turf/open/floor/plating/rust,
 /area/centcom/syndicate_mothership/control)
+"rOF" = (
+/obj/structure/destructible/cult/item_dispenser/forge{
+	desc = "An engine used in powering the wizard's ship";
+	name = "magma engine"
+	},
+/turf/open/floor/engine/cult,
+/area/centcom/wizard_station)
 "rRh" = (
 /obj/structure/table/reinforced{
 	color = "#c1b6a5"
@@ -22207,6 +22153,13 @@
 	},
 /turf/open/floor/plating/snowed,
 /area/centcom/syndicate_mothership)
+"tcd" = (
+/obj/structure/destructible/cult/item_dispenser/altar{
+	desc = "An altar dedicated to the Wizards' Federation"
+	},
+/obj/item/knife/ritual,
+/turf/open/floor/engine/cult,
+/area/centcom/wizard_station)
 "tdL" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/tech,
@@ -22323,6 +22276,15 @@
 /obj/structure/window/reinforced/spawner/directional/south,
 /turf/open/floor/iron/white/textured,
 /area/centcom/central_command_areas/control)
+"tHS" = (
+/obj/structure/showcase{
+	desc = "A historical figure of great importance to the wizard federation. He spent his long life learning magic, stealing artifacts, and harassing idiots with swords. May he rest forever, Rodney.";
+	icon = 'icons/mob/simple/mob.dmi';
+	icon_state = "nim";
+	name = "wizard of yendor showcase"
+	},
+/turf/open/floor/engine/cult,
+/area/centcom/wizard_station)
 "tIr" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/effect/turf_decal/sand,
@@ -22433,14 +22395,6 @@
 /obj/item/pen/fourcolor,
 /turf/open/floor/wood/big,
 /area/centcom/central_command_areas/control)
-"uqN" = (
-/obj/machinery/igniter/on,
-/obj/effect/turf_decal/delivery,
-/obj/effect/landmark/arena/end{
-	arena_id = "thunderdome"
-	},
-/turf/open/floor/iron,
-/area/centcom/tdome/administration)
 "uwm" = (
 /obj/structure/sign/poster/contraband/syndicate/directional/north,
 /turf/open/floor/iron/stairs/right{
@@ -22645,19 +22599,6 @@
 /obj/effect/mapping_helpers/broken_floor,
 /turf/open/floor/iron/dark,
 /area/centcom/syndicate_mothership/control)
-"vKF" = (
-/obj/structure/rack,
-/obj/item/clothing/under/color/green,
-/obj/item/clothing/shoes/sneakers/brown,
-/obj/item/clothing/suit/armor/tdome/green,
-/obj/item/clothing/head/helmet/thunderdome,
-/obj/item/melee/baton/security/loaded,
-/obj/item/melee/energy/sword/saber/green,
-/obj/effect/turf_decal/stripes/line{
-	dir = 8
-	},
-/turf/open/floor/iron,
-/area/centcom/tdome/administration)
 "vLZ" = (
 /obj/effect/turf_decal/siding/thinplating_new,
 /obj/effect/turf_decal/tile/dark_blue/corner_ramp{
@@ -22762,16 +22703,6 @@
 	},
 /turf/open/floor/plating/dirt/jungle,
 /area/centcom/syndicate_mothership/control)
-"wrV" = (
-/obj/effect/turf_decal/loading_area{
-	dir = 4
-	},
-/obj/machinery/door/poddoor{
-	id = "thunderdomegen";
-	name = "General Supply"
-	},
-/turf/open/floor/iron,
-/area/centcom/tdome/administration)
 "wGA" = (
 /obj/structure/table/reinforced,
 /obj/item/mod/skin_applier/honkerative,
@@ -22809,18 +22740,6 @@
 /obj/structure/flora/rock/pile/largejungle,
 /turf/open/floor/plating/dirt/jungle/dark,
 /area/centcom/syndicate_mothership/control)
-"wRb" = (
-/obj/structure/rack,
-/obj/item/clothing/under/color/red,
-/obj/item/clothing/shoes/sneakers/brown,
-/obj/item/clothing/suit/armor/vest,
-/obj/item/clothing/head/helmet/swat,
-/obj/item/gun/energy/laser,
-/obj/effect/turf_decal/stripes/line{
-	dir = 1
-	},
-/turf/open/floor/iron,
-/area/centcom/tdome/administration)
 "wWd" = (
 /obj/machinery/light/directional/east,
 /obj/structure/window/reinforced/spawner/directional/south,
@@ -27888,9 +27807,9 @@ aqE
 aqE
 aqE
 ayC
-azo
+nMs
 azN
-azo
+nMs
 aBf
 aqE
 aAx
@@ -28659,9 +28578,9 @@ avj
 avj
 aqE
 ayC
-azo
+nMs
 aqZ
-azo
+nMs
 aBf
 aqE
 aqZ
@@ -29445,7 +29364,7 @@ aqE
 aqE
 aqZ
 aqZ
-aFT
+rOF
 iPx
 aqE
 alI
@@ -29945,7 +29864,7 @@ aqZ
 ayb
 aqZ
 aqZ
-azO
+tcd
 aAy
 aqZ
 aBS
@@ -30449,7 +30368,7 @@ alI
 aqE
 aqE
 arX
-asX
+tHS
 aqE
 aqE
 aqE
@@ -30473,7 +30392,7 @@ aqE
 aqE
 aEY
 aqZ
-aFT
+rOF
 iPx
 aqE
 alI
@@ -62352,14 +62271,14 @@ adq
 aEp
 aai
 aZL
-aIv
-aIv
-aIv
-aIv
-aIv
-aIv
-aIv
-aIv
+hDc
+hDc
+hDc
+hDc
+hDc
+hDc
+hDc
+hDc
 aXJ
 aKp
 aHI
@@ -62615,8 +62534,8 @@ rYB
 rYB
 rYB
 rYB
-nsr
-aIv
+rYB
+hDc
 aQn
 abd
 aJS
@@ -62872,10 +62791,10 @@ aIz
 aIz
 aIz
 aIz
-wrV
-aIv
-aIv
-aIv
+aIz
+hDc
+hDc
+hDc
 aJX
 aJX
 aIv
@@ -63131,8 +63050,8 @@ aIT
 aIT
 aJu
 aJD
-wRb
-aIv
+dNc
+hDc
 aXJ
 aid
 aIv
@@ -63388,8 +63307,8 @@ aev
 aIU
 aJv
 aJD
-wRb
-aIv
+dNc
+hDc
 aMA
 aSC
 aIR
@@ -63645,8 +63564,8 @@ aFg
 aev
 aJv
 aJD
-wRb
-aIv
+dNc
+hDc
 aXJ
 ahe
 aIR
@@ -63902,8 +63821,8 @@ aev
 aIU
 aJv
 aJD
-wRb
-aIv
+dNc
+hDc
 aMA
 aSC
 aIR
@@ -64159,8 +64078,8 @@ aIW
 aIW
 aJw
 aJD
-wRb
-aIv
+dNc
+hDc
 aXJ
 ahe
 aIv
@@ -64414,10 +64333,10 @@ aID
 aID
 aID
 aID
-gto
-aIv
-aIv
-aIv
+aID
+hDc
+hDc
+hDc
 aIv
 aKh
 aIv
@@ -64672,8 +64591,8 @@ aJh
 aJh
 aJs
 afb
-eDv
-aJI
+aIs
+lwP
 aWN
 aWN
 akm
@@ -64929,8 +64848,8 @@ aIt
 aIt
 aIt
 aIt
-caB
-aJI
+aIt
+lwP
 adX
 awp
 aYk
@@ -65186,8 +65105,8 @@ aIF
 aIF
 aIF
 aIF
-bUL
-aJI
+aIu
+lwP
 aWN
 aWN
 akm
@@ -65443,8 +65362,8 @@ aXN
 aXN
 aXN
 aXN
-caB
-aJI
+aIt
+lwP
 adX
 awp
 aYk
@@ -65700,8 +65619,8 @@ aIt
 aIt
 aIt
 aIt
-caB
-aJI
+aIt
+lwP
 aWN
 aWN
 akm
@@ -65957,8 +65876,8 @@ aIt
 aIt
 aIt
 aIt
-caB
-aJI
+aIt
+lwP
 aIv
 aIv
 aKh
@@ -66214,8 +66133,8 @@ aJi
 aJi
 aIt
 aIt
-caB
-aJI
+aIt
+lwP
 adF
 aLh
 aQh
@@ -66471,8 +66390,8 @@ aJj
 aJq
 aIt
 aIt
-caB
-aJI
+aIt
+lwP
 aWg
 aXw
 agU
@@ -66728,8 +66647,8 @@ aJi
 aJi
 aIt
 aIt
-caB
-aJI
+aIt
+lwP
 aZh
 aGT
 aPR
@@ -66985,8 +66904,8 @@ aIt
 aIt
 aIt
 aIt
-caB
-aJI
+aIt
+lwP
 aIv
 aIv
 aKh
@@ -67242,8 +67161,8 @@ aIt
 aIt
 aIt
 aIt
-caB
-aJI
+aIt
+lwP
 aWN
 aWN
 akm
@@ -67499,8 +67418,8 @@ agB
 agB
 agB
 agB
-caB
-aJI
+aIt
+lwP
 adX
 awp
 aYk
@@ -67756,8 +67675,8 @@ aIF
 aIF
 aIF
 aIF
-bUL
-aJI
+aIu
+lwP
 aWN
 aWN
 akm
@@ -68013,8 +67932,8 @@ aIt
 aIt
 aIt
 aIt
-caB
-aJI
+aIt
+lwP
 adX
 awp
 aYk
@@ -68270,8 +68189,8 @@ aJk
 aJk
 aJt
 aWE
-uqN
-aJI
+ppo
+lwP
 aWN
 aWN
 akm
@@ -68526,10 +68445,10 @@ aMh
 aMh
 aMh
 aMh
-lWl
-aIv
-aIv
-aIv
+aMh
+hDc
+hDc
+hDc
 aIv
 aKh
 aIv
@@ -68785,8 +68704,8 @@ aIZ
 aIZ
 aJx
 aJD
-ftr
-aIv
+mkj
+hDc
 aiJ
 aKo
 aIv
@@ -69042,8 +68961,8 @@ aBX
 aJa
 aJy
 aJD
-ftr
-aIv
+mkj
+hDc
 aYA
 ahe
 aIR
@@ -69299,8 +69218,8 @@ aRW
 aBX
 aJy
 aJD
-ftr
-aIv
+mkj
+hDc
 aMA
 aSt
 aIR
@@ -69556,8 +69475,8 @@ aBX
 aJa
 aJy
 aJD
-ftr
-aIv
+mkj
+hDc
 aCl
 ahe
 aIR
@@ -69813,8 +69732,8 @@ aJc
 aJc
 aJz
 aJD
-ftr
-aIv
+mkj
+hDc
 aMA
 aSt
 aIv
@@ -70068,10 +69987,10 @@ aMi
 aMi
 aMi
 aMi
-okz
-aIv
-aIv
-aIv
+aMi
+hDc
+hDc
+hDc
 aJX
 aJX
 aIv
@@ -70325,8 +70244,8 @@ apF
 apF
 apF
 apF
-vKF
-aIv
+apF
+hDc
 aiJ
 aaR
 aAC
@@ -70576,14 +70495,14 @@ adq
 aEp
 aai
 aGN
-aIv
-aIv
-aIv
-aIv
-aIv
-aIv
-aIv
-aIv
+hDc
+hDc
+hDc
+hDc
+hDc
+hDc
+hDc
+hDc
 aCl
 ans
 agX
