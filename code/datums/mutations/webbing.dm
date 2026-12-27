@@ -33,7 +33,7 @@
 		("<span class='notice'>You begin to lay a web.</span>"),
 	)
 
-	if(!do_after(cast_on))
+	if(!do_after(cast_on, webbing_time, target = web_spot))
 		to_chat(cast_on, ("<span class='warning'>Your web spinning was interrupted!</span>"))
 		return
 

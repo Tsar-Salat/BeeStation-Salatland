@@ -11,7 +11,7 @@
 	button_icon_state = "cluwne"
 
 /datum/action/cooldown/spell/pointed/cluwnecurse/is_valid_target(atom/cast_on)
-	return ..() && istype(target, /mob/living/carbon)
+	return ..() && iscarbon(cast_on)
 
 /datum/action/cooldown/spell/pointed/cluwnecurse/cast(mob/living/carbon/cast_on)
 	. = ..()

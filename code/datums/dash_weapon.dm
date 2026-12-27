@@ -82,19 +82,19 @@
 	return TRUE
 
 /datum/action/innate/dash/proc/dashslash(mob/user, turf/slash_location)
-	for(var/mob/living/target in slash_location)//Hit everything in the turf
+	for(var/mob/living/victim in slash_location)//Hit everything in the turf
 		// skip mobs that we shouldn't be able to hit
-		if (target.incorporeal_move)
+		if (victim.incorporeal_move)
 			continue
 		// Skip any mobs that aren't standing, or aren't dense
-		if ((target.body_position == LYING_DOWN) || !target.density || user == target)
+		if ((victim.body_position == LYING_DOWN) || !victim.density || user == victim)
 			continue
-		// Slash through target
-		target.attackby(target, user)
-		user.do_item_attack_animation(target, used_item = target)
-		to_chat(target, span_userdanger("[user] dashes towards you faster than you can react!"))
+		// Slash through victim
+		victim.attackby(target, user)
+		user.do_item_attack_animation(victim, used_item = target)
+		to_chat(victim, span_userdanger("[user] dashes towards you faster than you can react!"))
 		// Push the attacked person back
-		target.Move(get_step(target, get_dir(user, target)))
+		victim.Move(get_step(victim, get_dir(user, victim)))
 		user.changeNext_move(hit_cooldown)
 		user.client?.give_cooldown_cursor(hit_cooldown)
 		return FALSE

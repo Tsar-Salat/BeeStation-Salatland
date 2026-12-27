@@ -1,17 +1,23 @@
-/datum/action/item_action/delimbing_strike
+/datum/action/cooldown/delimbing_strike
 	name = "Dismembering Strike"
 	check_flags = AB_CHECK_CONSCIOUS|AB_CHECK_HANDS_BLOCKED|AB_CHECK_INCAPACITATED|AB_CHECK_LYING
-	COOLDOWN_DECLARE(strike_cd)
-	var/strike_cooldown_time = 45 SECONDS
+	button_icon_state = null
+	click_to_activate = TRUE
+	cooldown_time = 45 SECONDS
 
-/datum/action/item_action/delimbing_strike/is_available(feedback = FALSE)
-	return ..() && istype(owner.get_active_held_item(), /obj/item/energy_katana) && COOLDOWN_FINISHED(src, strike_cd)
-
-/datum/action/item_action/delimbing_strike/do_effect(trigger_flags)
+/datum/action/cooldown/delimbing_strike/New(Target, original = TRUE)
 	. = ..()
-	if (target == null)
-		return FALSE
-	owner.visible_message(span_warning("[owner] prepares to attack!"))
+	if(Target)
+		AddComponent(/datum/component/action_item_overlay, Target)
+
+/datum/action/cooldown/delimbing_strike/is_available(feedback = FALSE)
+	return ..() && istype(owner.get_active_held_item(), /obj/item/energy_katana)
+
+/datum/action/cooldown/delimbing_strike/set_click_ability(mob/on_who)
+	on_who.visible_message(span_warning("[on_who] prepares to attack!"))
+	return ..()
+
+/datum/action/cooldown/delimbing_strike/Activate(atom/clicked_on)
 	var/mob/living/carbon/human/owner_mob = owner
 	// We only delimb if we are the ninja
 	var/delimbs = FALSE
@@ -20,7 +26,7 @@
 		if (istype(ninja_suit) && ninja_suit.active)
 			delimbs = TRUE
 	// Get the direction to the clicked target
-	var/direction = get_cardinal_dir(owner, target)
+	var/direction = get_cardinal_dir(owner, clicked_on)
 	var/obj/effect/temp_visual/slash/slash = new /obj/effect/temp_visual/slash(get_step(owner, SOUTHWEST))
 	slash.dir = direction
 	playsound(owner, 'sound/weapons/fwoosh.ogg', 100, TRUE)
@@ -36,10 +42,10 @@
 	// Clear cloak when attacking
 	if(istype(living_owner))
 		living_owner.remove_status_effect(/datum/status_effect/cloaked)
-	COOLDOWN_START(src, strike_cd, strike_cooldown_time)
+	start_cooldown()
 	return TRUE
 
-/datum/action/item_action/delimbing_strike/proc/deal_strike(turf/hit_turf, mob/living/user, delimbs)
+/datum/action/cooldown/delimbing_strike/proc/deal_strike(turf/hit_turf, mob/living/user, delimbs)
 	var/obj/item/attacking_item = target
 	for (var/mob/living/living_target in hit_turf)
 		// Somehow pushed onto it

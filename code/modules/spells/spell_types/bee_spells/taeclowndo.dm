@@ -25,10 +25,7 @@
 
 /datum/action/cooldown/spell/pointed/banana_peel/cast(atom/cast_on)
 	. = ..()
-	if(get_dist(owner,target)>cast_range)
-		to_chat(owner, "<span class='notice'>\The [target] is too far away!</span>")
-		return
-	new /obj/item/grown/bananapeel(get_turf(target))
+	new /obj/item/grown/bananapeel(get_turf(cast_on))
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -62,7 +59,7 @@
 /obj/item/melee/touch_attack/megahonk
 	name = "\improper honkmother's blessing"
 	desc = "You've got a feeling they won't be laughing after this one. Honk honk."
-	attack_verb_simple = "HONKDOOOOUKEN!"
+	attack_verb_simple = list("HONKDOOOOUKEN")
 	hitsound = 'sound/items/airhorn.ogg'
 	icon = 'icons/mecha/mecha_equipment.dmi'
 	icon_state = "mecha_honker"
@@ -83,8 +80,8 @@
 		to_chat(M, "<font color='red' size='7'>HONK</font>")
 		M.SetSleeping(0)
 		M.adjust_stutter(40 SECONDS*mul)
-		var/obj/item/organ/ears/target_ears = user.get_organ_slot(ORGAN_SLOT_EARS)
-		if(target_ears && !HAS_TRAIT(user, TRAIT_DEAF))
+		var/obj/item/organ/ears/target_ears = M.get_organ_slot(ORGAN_SLOT_EARS)
+		if(target_ears && !HAS_TRAIT(M, TRAIT_DEAF))
 			target_ears.adjustEarDamage(0, 30*mul)
 		M.Knockdown(60*mul)
 		if(prob(40))

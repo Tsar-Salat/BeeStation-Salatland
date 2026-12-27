@@ -16,7 +16,27 @@
 	spell_requirements = null
 	cooldown_time = 10 SECONDS
 	button_icon_state = "summons"
+	invocation_type = INVOCATION_NONE
+	antimagic_flags = NONE
 	hand_path = /obj/item/melee/touch_attack/mutation/acidooze
+	/// How much acid we smear
+	var/acid_volume = 15
+	/// How much blood each use costs
+	var/blood_cost = 20
+
+/datum/action/cooldown/spell/touch/mutation/acidooze/is_valid_target(atom/cast_on)
+	return TRUE
+
+/datum/action/cooldown/spell/touch/mutation/acidooze/cast_on_hand_hit(obj/item/melee/touch_attack/hand, atom/victim, mob/living/carbon/caster)
+	if(caster.get_blood_volume() < (blood_cost * 2))
+		to_chat(caster, span_warning("You don't have enough blood to do that!"))
+		return FALSE
+	if(!victim.acid_act(50, acid_volume))
+		to_chat(caster, span_notice("You cannot dissolve this object."))
+		return FALSE
+	caster.visible_message(span_warning("[caster] rubs globs of vile stuff all over [victim]."))
+	caster.adjust_blood_volume(-blood_cost)
+	return TRUE
 
 /obj/item/melee/touch_attack/mutation/acidooze
 	name = "\improper acidic hand"
@@ -24,8 +44,6 @@
 	icon = 'icons/effects/blood.dmi'
 	icon_state = "bloodhand_left"
 	inhand_icon_state = "fleshtostone"
-	var/static/base_acid_volume = 15
-	var/static/base_blood_cost = 20
 	var/static/icon_left = "bloodhand_left"
 	var/static/icon_right = "bloodhand_right"
 
@@ -34,20 +52,3 @@
 	//these are intentionally inverted
 	icon_state = (user.get_held_index_of_item(src) % 2) ? icon_right : icon_left
 	to_chat(user, "<span class ='warning'>You secrete acid into your hand.</span>")
-
-/obj/item/melee/touch_attack/mutation/acidooze/afterattack(atom/target, mob/living/carbon/user, proximity)
-	if(!proximity || !isoozeling(user))
-		return
-	if(!target || user.incapacitated)
-		return FALSE
-	var/acid_volume = base_acid_volume
-	var/blood_cost = base_blood_cost
-	if(user.get_blood_volume() < (blood_cost * 2))
-		to_chat(user, "<span class='warning'>You don't have enough blood to do that!</span>")
-		return FALSE
-	if(target.acid_act(50, acid_volume))
-		user.visible_message("<span class='warning'>[user] rubs globs of vile stuff all over [target].</span>")
-		user.adjust_blood_volume(-blood_cost)
-		return ..()
-	else
-		to_chat(user, "<span class='notice'>You cannot dissolve this object.</span>")

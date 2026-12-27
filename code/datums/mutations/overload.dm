@@ -27,6 +27,9 @@
 			C.Paralyze(10 + (5*max_distance))
 
 /datum/mutation/overload/modify()
-	if(power_path)
-		var/datum/action/cooldown/spell/overload/S = power_path
-		S.max_distance = 4 * GET_MUTATION_POWER(src)
+	. = ..()
+	var/datum/action/cooldown/spell/overload/to_modify = .
+	if(!istype(to_modify)) // null or invalid
+		return
+
+	to_modify.max_distance = initial(to_modify.max_distance) * GET_MUTATION_POWER(src)

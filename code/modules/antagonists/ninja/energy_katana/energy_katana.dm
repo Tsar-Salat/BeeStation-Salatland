@@ -40,8 +40,9 @@
 	resistance_flags = LAVA_PROOF | FIRE_PROOF | ACID_PROOF | INDESTRUCTIBLE
 
 	actions_types = list(
-		/datum/action/item_action/delimbing_strike
+		/datum/action/cooldown/delimbing_strike
 	)
+	action_slots = ALL
 
 	var/datum/effect_system/spark_spread/spark_system
 	var/datum/action/innate/dash/ninja/jaunt

@@ -59,9 +59,9 @@
 	ranged_mousepointer = 'icons/effects/mouse_pointers/mindswap_target.dmi'
 
 /datum/action/cooldown/spell/pointed/mindread/is_valid_target(atom/cast_on)
-	if(!isliving(target))
+	if(!isliving(cast_on))
 		return FALSE
-	var/mob/living/living_cast_on = target
+	var/mob/living/living_cast_on = cast_on
 	if(!living_cast_on.mind)
 		to_chat(owner, span_warning("[cast_on] has no mind to read!"))
 		return FALSE

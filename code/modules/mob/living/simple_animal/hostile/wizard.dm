@@ -58,16 +58,16 @@
 	if(target && next_cast < world.time)
 		if((get_dir(src, target) in list(SOUTH, EAST, WEST, NORTH)) && fireball.can_cast_spell(feedback = FALSE))
 			setDir(get_dir(src, target))
-			fireball.pre_activate(src, target)
+			fireball.pre_activate(target)
 			next_cast = world.time + 1 SECONDS
 			return
 
 		if(magic_missile.is_available())
-			magic_missile.pre_activate(src, target)
+			magic_missile.pre_activate(src)
 			next_cast = world.time + 1 SECONDS
 			return
 
 		if(blink.is_available()) // Spam Blink when you can
-			blink.pre_activate(src, src)
+			blink.pre_activate(src)
 			next_cast = world.time + 1 SECONDS
 			return

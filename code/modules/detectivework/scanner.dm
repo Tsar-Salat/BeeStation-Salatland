@@ -20,6 +20,7 @@
 	var/range = 8
 	var/view_check = TRUE
 	actions_types = list(/datum/action/item_action/displayDetectiveScanResults)
+	action_slots = ALL
 
 /datum/action/item_action/displayDetectiveScanResults
 	name = "Display Forensic Scanner Results"

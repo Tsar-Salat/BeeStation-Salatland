@@ -891,6 +891,7 @@ GLOBAL_VAR_INIT(icon_holographic_window, init_holographic_window())
 	var/mode = LIGHT_MODE
 	slot_flags = ITEM_SLOT_BELT
 	actions_types = list(/datum/action/item_action/pick_color)
+	action_slots = ALL
 
 	var/wallcost = 10
 	var/floorcost = 15

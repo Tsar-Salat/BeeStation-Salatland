@@ -20,15 +20,19 @@
 
 /// Set the passed object as our marked item
 /datum/action/cooldown/spell/summonitem/proc/mark_item(obj/to_mark)
-	name = "Recall [to_mark]"
 	marked_item = to_mark
 	RegisterSignal(marked_item, COMSIG_QDELETING, PROC_REF(on_marked_item_deleted))
 
+	name = "Recall [marked_item]"
+	build_all_button_icons(UPDATE_BUTTON_NAME)
+
 /// Unset our current marked item
 /datum/action/cooldown/spell/summonitem/proc/unmark_item()
-	name = initial(name)
 	UnregisterSignal(marked_item, COMSIG_QDELETING)
 	marked_item = null
+
+	name = initial(name)
+	build_all_button_icons(UPDATE_BUTTON_NAME)
 
 /// Signal proc for COMSIG_QDELETING on our marked item, unmarks our item if it's deleted
 /datum/action/cooldown/spell/summonitem/proc/on_marked_item_deleted(datum/source)

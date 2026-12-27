@@ -634,7 +634,8 @@
 			break
 		if(!prob(line_chance))
 			continue
-		recent_speech[spoken_memory] = splittext(say_log[spoken_memory], "\"", 1, 0, TRUE)[3]
+		var/line = html_decode(say_log[spoken_memory]) // log_message() encoding :P
+		recent_speech[spoken_memory] = html_encode(copytext(line, findtext(line, "\"") + 1, findlasttext(line, "\"")))
 
 	var/list/raw_lines = list()
 	for (var/key in recent_speech)

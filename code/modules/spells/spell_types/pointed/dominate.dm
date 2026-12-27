@@ -19,10 +19,10 @@
 	active_msg = "You prepare to dominate the mind of a target..."
 
 /datum/action/cooldown/spell/pointed/dominate/is_valid_target(atom/cast_on)
-	if(!isliving(target))
+	if(!isliving(cast_on))
 		return FALSE
 
-	var/mob/living/animal = target
+	var/mob/living/animal = cast_on
 	if(animal.mind)
 		return FALSE
 	if(animal.stat == DEAD)

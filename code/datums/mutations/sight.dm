@@ -34,12 +34,14 @@
 
 /datum/mutation/thermal
 	name = "Thermal Vision"
-	desc = "The mutation enables the growth of Heat Pits in the eyes, not unlike those of a reptile, which can visually perceive the unique infrared thermal signature of living creatures."
+	desc = "The mutation enables the growth of Heat Pits in the eyes, not unlike those of a reptile, which can be focused for a short time to perceive the infrared thermal signature of living creatures. Repeated use strains the eyes."
 	quality = POSITIVE
 	difficulty = 18
 	instability = 25
 	locked = TRUE
-	traits = TRAIT_THERMAL_VISION
+	synchronizer_coeff = 1
+	power_coeff = 1
+	energy_coeff = 1
 	power_path = /datum/action/cooldown/spell/thermal_vision
 
 /datum/mutation/thermal/on_losing(mob/living/carbon/human/owner)
@@ -58,8 +60,8 @@
 	if(!istype(to_modify)) // null or invalid
 		return
 
-	to_modify.eye_damage = 10 * GET_MUTATION_SYNCHRONIZER(src)
-	to_modify.thermal_duration = 10 * GET_MUTATION_POWER(src)
+	to_modify.eye_damage = initial(to_modify.eye_damage) * GET_MUTATION_SYNCHRONIZER(src) * GET_MUTATION_POWER(src)
+	to_modify.thermal_duration = initial(to_modify.thermal_duration) * GET_MUTATION_POWER(src)
 
 
 /datum/action/cooldown/spell/thermal_vision
@@ -68,13 +70,13 @@
 	button_icon = 'icons/hud/actions/actions_changeling.dmi'
 	button_icon_state = "augmented_eyesight"
 
-	cooldown_time = 25 SECONDS
+	cooldown_time = 60 SECONDS
 	spell_requirements = NONE
 
 	/// How much eye damage is given on cast
-	var/eye_damage = 10
+	var/eye_damage = 7.5
 	/// The duration of the thermal vision
-	var/thermal_duration = 10 SECONDS
+	var/thermal_duration = 30 SECONDS
 
 /datum/action/cooldown/spell/thermal_vision/Remove(mob/living/remove_from)
 	REMOVE_TRAIT(remove_from, TRAIT_THERMAL_VISION, GENETIC_MUTATION)
@@ -89,7 +91,7 @@
 	ADD_TRAIT(cast_on, TRAIT_THERMAL_VISION, GENETIC_MUTATION)
 	cast_on.update_sight()
 	to_chat(cast_on, span_info("You focus your eyes intensely, as your vision becomes filled with heat signatures."))
-	addtimer(CALLBACK(src, PROC_REF(deactivate)), thermal_duration)
+	addtimer(CALLBACK(src, PROC_REF(deactivate), cast_on), thermal_duration)
 
 /datum/action/cooldown/spell/thermal_vision/proc/deactivate(mob/living/cast_on)
 	if(QDELETED(cast_on) || !HAS_TRAIT_FROM(cast_on, TRAIT_THERMAL_VISION, GENETIC_MUTATION))
@@ -111,6 +113,10 @@
 	instability = 35
 	locked = TRUE
 	traits = TRAIT_XRAY_VISION
+	power_path = null
+	synchronizer_coeff = -1
+	power_coeff = -1
+	energy_coeff = -1
 
 //Laser Eyes lets you shoot lasers from your eyes!
 /datum/mutation/laser_eyes

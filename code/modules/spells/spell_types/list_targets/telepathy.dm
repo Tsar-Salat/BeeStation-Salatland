@@ -1,6 +1,3 @@
-/datum/action/cooldown/spell/list_target
-	abstract_type = /datum/action/cooldown/spell/list_target
-
 /datum/action/cooldown/spell/list_target/telepathy
 	name = "Telepathy"
 	desc = "Telepathically transmits a message to the target."
@@ -9,6 +6,8 @@
 
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC
 	antimagic_flags = NONE
+
+	choose_target_message = "Choose a target to whisper to."
 
 	/// The message we send to the next person via telepathy.
 	var/message
@@ -24,17 +23,21 @@
 	if(. & SPELL_CANCEL_CAST)
 		return
 
-	message = tgui_input_text(owner, "What do you wish to whisper to [target]?", "[src]")
-	if(QDELETED(src) || QDELETED(owner) || QDELETED(target) || !can_cast_spell())
+	message = tgui_input_text(owner, "What do you wish to whisper to [cast_on]?", "[src]")
+	if(QDELETED(src) || QDELETED(owner) || QDELETED(cast_on) || !can_cast_spell())
+		return . | SPELL_CANCEL_CAST
+
+	if(get_dist(cast_on, owner) > target_radius)
+		owner.balloon_alert(owner, "they're too far!")
 		return . | SPELL_CANCEL_CAST
 
 	if(!message)
 		reset_spell_cooldown()
 		return . | SPELL_CANCEL_CAST
 
-/datum/action/cooldown/spell/list_target/telepathy/cast(mob/living/user, mob/living/cast_on)
+/datum/action/cooldown/spell/list_target/telepathy/cast(mob/living/cast_on)
 	. = ..()
-	message = user.treat_message_min(message)
+	message = owner.treat_message_min(message)
 	log_directed_talk(owner, cast_on, message, LOG_SAY, name)
 
 	var/formatted_message = "<span class='[telepathy_span]'>[message]</span>"

@@ -10,6 +10,7 @@
 	max_bays = 3
 	steel_sheet_cost = 1
 	slot_flags = ITEM_SLOT_ID | ITEM_SLOT_BELT
+	action_slots = ALL
 	has_light = TRUE //LED flashlight!
 	comp_light_luminosity = 3 //not the same as the PDA
 	interaction_flags_atom = INTERACT_ATOM_ALLOW_USER_LOCATION | INTERACT_ATOM_IGNORE_MOBILITY

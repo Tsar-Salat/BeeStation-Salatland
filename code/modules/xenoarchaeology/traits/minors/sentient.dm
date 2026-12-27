@@ -139,13 +139,13 @@
 	sentient_artifact = artifact
 	cast_range = sentient_artifact?.target_range
 
-/datum/action/cooldown/spell/pointed/artifact_senitent_action/cast(mob/living/cast_on)
+/datum/action/cooldown/spell/pointed/artifact_senitent_action/cast(atom/cast_on)
 	. = ..()
 	if(!sentient_artifact || sentient_artifact.use_cooldown_timer)
 		if(sentient_artifact?.use_cooldown_timer)
-			to_chat(cast_on, "<span class='warning'>The artifact is still cooling down, wait [timeleft(sentient_artifact.use_cooldown_timer)/10] seconds!</span>")
+			to_chat(owner, "<span class='warning'>The artifact is still cooling down, wait [timeleft(sentient_artifact.use_cooldown_timer)/10] seconds!</span>")
 		return
-	sentient_artifact.register_target(target)
+	sentient_artifact.register_target(cast_on)
 	sentient_artifact.trigger()
 
 /mob/living/simple_animal/shade/sentience

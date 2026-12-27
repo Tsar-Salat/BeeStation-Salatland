@@ -68,12 +68,14 @@
 
 	if(istype(mob_caster))
 		mob_caster.put_in_hands(created, del_on_fail = delete_on_failure)
+	else
+		created.forceMove(cast_on.drop_location())
 
 	return ..()
 
 /// Instantiates the item we're conjuring and returns it.
-/// Item is made in at the caster's.
+/// made in nullspace and moved out, to prevent stacking issues
 /datum/action/cooldown/spell/conjure_item/proc/make_item(atom/caster)
-	var/obj/item/made_item = new item_type(caster.loc)
+	var/obj/item/made_item = new item_type()
 	LAZYADD(item_refs, WEAKREF(made_item))
 	return made_item
