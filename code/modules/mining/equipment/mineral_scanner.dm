@@ -15,11 +15,10 @@
 	var/current_cooldown = 0
 	var/speaker = TRUE // Speaker that plays a sound when pulsed.
 
-/obj/item/mining_scanner/AltClick(mob/user)
-	if(!user.canUseTopic(src, BE_CLOSE))
-		return
+/obj/item/mining_scanner/click_alt(mob/user)
 	speaker = !speaker
 	to_chat(user, span_notice("You toggle [src]'s speaker to [speaker ? "<b>ON</b>" : "<b>OFF</b>"]."))
+	return CLICK_ACTION_SUCCESS
 
 /obj/item/mining_scanner/attack_self(mob/user)
 	if(!user.client)
@@ -34,7 +33,7 @@
 /obj/item/mining_scanner/admin
 
 /obj/item/mining_scanner/admin/attack_self(mob/user)
-	for(var/area/A as() in get_areas(/area, user.z))
+	for(var/area/A as anything in get_areas(/area, user.z))
 		for(var/turf/closed/mineral/M in A)
 			if(M.scan_state)
 				var/obj/effect/temp_visual/mining_overlay/C = new /obj/effect/temp_visual/mining_overlay(M)
@@ -56,11 +55,10 @@
 	var/range = 7
 	var/speaker = FALSE // Speaker that plays a sound when pulsed.
 
-/obj/item/t_scanner/adv_mining_scanner/AltClick(mob/user)
-	if(!user.canUseTopic(src, BE_CLOSE))
-		return
+/obj/item/t_scanner/adv_mining_scanner/click_alt(mob/user)
 	speaker = !speaker
 	to_chat(user, span_notice("You toggle [src]'s speaker to [speaker ? "<b>ON</b>" : "<b>OFF</b>"]."))
+	return CLICK_ACTION_SUCCESS
 
 /obj/item/t_scanner/adv_mining_scanner/cyborg/Initialize(mapload)
 	. = ..()

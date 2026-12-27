@@ -35,10 +35,11 @@
 
 /datum/holoparasite_ability/major/frenzy/apply()
 	..()
-	var/view_distance = max(getviewsize(world.view)[1], getviewsize(world.view)[2])
+	var/list/view_sizes = getviewsize(world.view)
+	var/view_distance = max(view_sizes[1], view_sizes[2])
 	cooldown_length = round((0.2 SECONDS * (5 - master_stats.potential)) + 2, 5) // 2 to 3 seconds
 	rush_knockback = master_stats.potential > 3
-	knockback_distance = clamp(CEILING(master_stats.damage * 1.75, 1), 2, view_distance)
+	knockback_distance = clamp(ceil(master_stats.damage * 1.75), 2, view_distance)
 	owner.add_movespeed_modifier(/datum/movespeed_modifier/holopara_frenzy/lesser)
 
 /datum/holoparasite_ability/major/frenzy/remove()
@@ -79,7 +80,7 @@
 	to_chat(summoner, span_noticeholoparasite("You feel the incredible energy within you fade away, leaving you to move at a normal speed once more..."))
 	summoner.balloon_alert(summoner, "frenzy speed boost lost", show_in_chat = FALSE)
 
-/datum/holoparasite_ability/major/frenzy/proc/on_ranged_attack(datum/_source, mob/living/target, params)
+/datum/holoparasite_ability/major/frenzy/proc/on_ranged_attack(datum/_source, mob/living/target, list/modifiers)
 	SIGNAL_HANDLER
 	ASSERT_ABILITY_USABILITY
 	if(!istype(target) || !COOLDOWN_FINISHED(src, rush_cooldown) || !owner.is_manifested())

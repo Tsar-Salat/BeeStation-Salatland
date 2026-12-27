@@ -15,7 +15,9 @@
 	/// How many points this ruleset costs to run.
 	var/points_cost = 7
 	/// The minimum amount of players that have to be connected for this ruleset to run
-	var/minimum_players_required = 0
+	var/minimum_players_required = 6
+	/// Skip the minimum-player check when this ruleset is forced by an admin
+	var/skip_minimum_players = FALSE
 	/// The amount of people drafted by this ruleset.
 	var/drafted_players_amount = 1
 	/// The role preference used for this ruleset
@@ -23,7 +25,7 @@
 	/// The antag datum assigned to a candidate's mind on execution
 	var/datum/antagonist/antag_datum
 	/// If the config flag `protect_roles_from_antagonist` is set, these roles are excluded
-	var/list/protected_roles = list(JOB_NAME_SECURITYOFFICER, JOB_NAME_DETECTIVE, JOB_NAME_WARDEN, JOB_NAME_HEADOFSECURITY, JOB_NAME_CAPTAIN, JOB_NAME_PRISONER)
+	var/list/protected_roles = list(JOB_NAME_SECURITYOFFICER, JOB_NAME_DETECTIVE, JOB_NAME_WARDEN, JOB_NAME_HEADOFSECURITY, JOB_NAME_CAPTAIN)
 	/// The roles that can never have this ruleset applied to them regardless of the config
 	var/list/restricted_roles = list(JOB_NAME_AI, JOB_NAME_CYBORG)
 	/// A list of rulesets that this ruleset is not compatible with. (A blood and clock cult can't both run)
@@ -153,7 +155,7 @@
 		// then take the total number of ready players
 		players = SSticker.totalPlayersReady
 
-	if(players < minimum_players_required)
+	if(!skip_minimum_players && players < minimum_players_required)
 		log_dynamic("NOT ALLOWED: [src] did not meet the minimum player requirement! (minimum players: [minimum_players_required]) (players: [players])")
 		return FALSE
 

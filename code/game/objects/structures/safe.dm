@@ -92,7 +92,7 @@ FLOOR SAFES
 		return
 	var/mob/living/carbon/human/user = usr
 
-	if(!user.canUseTopic(src, BE_CLOSE))
+	if(!user.can_perform_action(src))
 		return
 
 	var/canhear = FALSE
@@ -149,7 +149,7 @@ FLOOR SAFES
 				updateUsrDialog()
 
 
-/obj/structure/safe/attackby(obj/item/I, mob/user, params)
+/obj/structure/safe/attackby(obj/item/I, mob/user, list/modifiers)
 	if(open)
 		. = 1 //no afterattack
 		if(I.w_class + space <= maxspace)

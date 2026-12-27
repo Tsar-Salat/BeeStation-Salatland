@@ -11,6 +11,7 @@
 	return GLOB.default_state
 
 /obj/machinery/computer/sat_control/ui_interact(mob/user, datum/tgui/ui)
+	. = ..()
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "SatelliteControl")
@@ -26,7 +27,7 @@
 			. = TRUE
 
 /obj/machinery/computer/sat_control/proc/toggle(id)
-	for(var/obj/machinery/satellite/S in GLOB.machines)
+	for(var/obj/machinery/satellite/S as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/satellite))
 		if(S.id == id && S.get_virtual_z_level() == get_virtual_z_level())
 			S.toggle()
 
@@ -34,7 +35,7 @@
 	var/list/data = list()
 
 	data["satellites"] = list()
-	for(var/obj/machinery/satellite/S in GLOB.machines)
+	for(var/obj/machinery/satellite/S as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/satellite))
 		data["satellites"] += list(list(
 			"id" = S.id,
 			"active" = S.active,
@@ -120,11 +121,16 @@
 			return FALSE
 	return TRUE
 
-/obj/machinery/satellite/meteor_shield/HasProximity(atom/movable/AM)
-	if(istype(AM, /obj/effect/meteor))
-		if(!(obj_flags & EMAGGED) && space_los(AM))
-			Beam(get_turf(AM),icon_state="sat_beam", time = 5)
-			qdel(AM)
+/obj/machinery/satellite/meteor_shield/HasProximity(atom/movable/proximity_check_mob)
+	. = ..()
+	if(!istype(proximity_check_mob, /obj/effect/meteor))
+		return
+	var/obj/effect/meteor/meteor_to_destroy = proximity_check_mob
+	if(space_los(meteor_to_destroy))
+		var/turf/beam_from = get_turf(src)
+		beam_from.Beam(get_turf(meteor_to_destroy), icon_state="sat_beam", time = 0.5 SECONDS)
+		if(meteor_to_destroy.shield_defense(src))
+			qdel(meteor_to_destroy)
 
 /obj/machinery/satellite/meteor_shield/toggle(user)
 	if(!..(user))

@@ -195,6 +195,11 @@
 		return tr
 	return FALSE
 
+
+/// Purely so remote_materials.can_hold_material() has something to call.
+/datum/component/material_container/proc/can_hold_material(datum/material/mat)
+	return TRUE
+
 /// Proc for checking if there is room in the component, returning the amount or else the amount lacking.
 /datum/component/material_container/proc/can_insert_amount_mat(amt, mat)
 	if(amt && mat)
@@ -250,7 +255,7 @@
 		var/obj/item/stack/sheets = new M.sheet_type(null, MAX_STACK_SIZE)
 		sheets.forceMove(target)
 		count += MAX_STACK_SIZE
-		use_amount_mat(sheet_amt * MINERAL_MATERIAL_AMOUNT, M)
+		use_amount_mat(MAX_STACK_SIZE * MINERAL_MATERIAL_AMOUNT, M)
 		sheet_amt -= MAX_STACK_SIZE
 	if(sheet_amt >= 1)
 		var/obj/item/stack/sheets = new M.sheet_type(null, sheet_amt)

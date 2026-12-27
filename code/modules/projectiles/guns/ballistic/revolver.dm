@@ -3,12 +3,12 @@
 	desc = "A suspicious revolver. Uses .357 ammo." //usually used by syndicates
 	icon_state = "revolver"
 	mag_type = /obj/item/ammo_box/magazine/internal/cylinder
-	fire_sound = 'sound/weapons/revolver357shot.ogg'
-	load_sound = 'sound/weapons/revolverload.ogg'
-	eject_sound = 'sound/weapons/revolverempty.ogg'
+	fire_sound = 'sound/weapons/gun/revolver/shot_alt.ogg'
+	load_sound = 'sound/weapons/gun/revolver/load_bullet.ogg'
+	eject_sound = 'sound/weapons/gun/revolver/empty.ogg'
 	vary_fire_sound = FALSE
 	fire_sound_volume = 90
-	dry_fire_sound = 'sound/weapons/revolverdry.ogg'
+	dry_fire_sound = 'sound/weapons/gun/revolver/dry_fire.ogg'
 	casing_ejector = FALSE
 	internal_magazine = TRUE
 	bolt_type = BOLT_TYPE_NO_BOLT
@@ -28,9 +28,11 @@
 	..()
 	chamber_round(TRUE)
 
-/obj/item/gun/ballistic/revolver/AltClick(mob/user)
-	..()
+/obj/item/gun/ballistic/revolver/click_alt(mob/user)
+	if(suppressed && can_unsuppress)
+		return ..()
 	spin()
+	return CLICK_ACTION_SUCCESS
 
 
 /obj/item/gun/ballistic/revolver/fire_sounds()
@@ -61,7 +63,7 @@
 	recent_spin = world.time + spin_delay
 
 	if(do_spin())
-		playsound(usr, "revolver_spin", 30, FALSE)
+		playsound(usr, /datum/sound_effect/revolver_spin, 30, FALSE)
 		usr.visible_message("[usr] spins [src]'s chamber.", span_notice("You spin [src]'s chamber."))
 	else
 		remove_verb(/obj/item/gun/ballistic/revolver/verb/spin)
@@ -91,7 +93,7 @@
 /obj/item/gun/ballistic/revolver/detective
 	name = "\improper Colt Detective Special"
 	desc = "A classic, if not outdated, law enforcement firearm. Uses .38-special rounds."
-	fire_sound = 'sound/weapons/revolver38shot.ogg'
+	fire_sound = 'sound/weapons/gun/revolver/shot.ogg'
 	icon_state = "detective"
 	fire_rate = 2
 	mag_type = /obj/item/ammo_box/magazine/internal/cylinder/rev38/rubber
@@ -135,7 +137,7 @@
 		)
 	. = ..()
 
-/obj/item/gun/ballistic/revolver/detective/fire_shot_at(mob/living/user, atom/target, message, params, zone_override, aimed)
+/obj/item/gun/ballistic/revolver/detective/fire_shot_at(mob/living/user, atom/target, message, list/modifiers, zone_override, aimed)
 	if (chambered && chambered.caliber == "357")
 		if(prob(70 - (magazine.ammo_count() * 10)))	//minimum probability of 10, maximum of 60
 			playsound(user, fire_sound, fire_sound_volume, vary_fire_sound)
@@ -162,7 +164,7 @@
 			magazine.caliber = list("357")
 			src.caliber = magazine.caliber
 			fire_rate = 1 //worse than a nromal .357
-			fire_sound = 'sound/weapons/revolver357shot.ogg'
+			fire_sound = 'sound/weapons/gun/revolver/shot_alt.ogg'
 			desc = "The barrel and chamber assembly seems to have been modified."
 			to_chat(user, span_notice("You reinforce the barrel of [src]. Now it will fire .357 rounds."))
 	else
@@ -178,7 +180,7 @@
 			magazine.caliber = list("38")
 			src.caliber = magazine.caliber
 			fire_rate = initial(fire_rate)
-			fire_sound = 'sound/weapons/revolver38shot.ogg'
+			fire_sound = 'sound/weapons/gun/revolver/shot.ogg'
 			desc = initial(desc)
 			to_chat(user, span_notice("You remove the modifications on [src]. Now it will fire .38 rounds."))
 	return TRUE
@@ -222,8 +224,8 @@
 	. = ..()
 	spun = TRUE
 
-/obj/item/gun/ballistic/revolver/russian/attackby(obj/item/A, mob/user, params)
-	..()
+/obj/item/gun/ballistic/revolver/russian/attackby(obj/item/A, mob/user, list/modifiers)
+	. = ..()
 	if(get_ammo() > 0)
 		spin()
 	update_icon()
@@ -235,12 +237,15 @@
 		spin()
 		spun = TRUE
 		return
-	..()
+	return ..()
 
-/obj/item/gun/ballistic/revolver/russian/afterattack(atom/target, mob/living/user, flag, params)
-	. = ..(null, user, flag, params)
+/// No, we don't parent call. Because guncode is stupid and trash. Enjoy
+/obj/item/gun/ballistic/revolver/russian/afterattack(atom/target, mob/living/user, proximity_flag, list/modifiers)
+	SEND_SIGNAL(src, COMSIG_ITEM_AFTERATTACK, target, user, proximity_flag, modifiers)
+	SEND_SIGNAL(user, COMSIG_MOB_ITEM_AFTERATTACK, target, src, proximity_flag, modifiers)
+	SEND_SIGNAL(target, COMSIG_ATOM_AFTER_ATTACKEDBY, src, user, proximity_flag, modifiers)
 
-	if(flag)
+	if(proximity_flag)
 		if(!(target in user.contents) && ismob(target))
 			if(user.combat_mode) // Flogging action
 				return
@@ -277,7 +282,7 @@
 		user.visible_message(span_danger("*click*"))
 		playsound(src, dry_fire_sound, 30, TRUE)
 
-/obj/item/gun/ballistic/revolver/russian/fire_shot_at(mob/living/user, atom/target, message, params, zone_override, aimed)
+/obj/item/gun/ballistic/revolver/russian/fire_shot_at(mob/living/user, atom/target, message, list/modifiers, zone_override, aimed)
 	add_fingerprint(user)
 	playsound(src, dry_fire_sound, 30, TRUE)
 	user.visible_message(span_danger("[user.name] tries to fire \the [src] at the same time, but only succeeds at looking like an idiot."), span_danger("\The [src]'s anti-combat mechanism prevents you from firing it at the same time!"))
@@ -304,7 +309,7 @@
 	clumsy_check = 0
 
 /obj/item/gun/ballistic/revolver/reverse/can_trigger_gun(mob/living/user)
-	if((HAS_TRAIT(user, TRAIT_CLUMSY)) || (user.mind && user.mind.assigned_role == JOB_NAME_CLOWN))
+	if(HAS_TRAIT(user, TRAIT_CLUMSY) || is_clown_job(user.mind?.assigned_role))
 		return ..()
 	if(process_fire(user, user, FALSE, null, BODY_ZONE_HEAD))
 		user.visible_message(span_warning("[user] somehow manages to shoot [user.p_them()]self in the face!"), span_userdanger("You somehow shoot yourself in the face! How the hell?!"))

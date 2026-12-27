@@ -21,19 +21,16 @@ CREATION_TEST_IGNORE_SELF(/obj)
 	/// How much acid is on that obj
 	var/acid_level = 0
 
-	/// Have something WAY too amazing to live to the next round? Set a new path here. Overuse of this var will make me upset. Will replace the object with the type you specify during persistence.
-	var/persistence_replacement
-	var/current_skin //Has the item been reskinned?
-	var/list/unique_reskin //List of options to reskin.
-	var/list/unique_reskin_icon //List of icons for said options.
-
 	// Access levels, used in modules\jobs\access.dm
 	var/list/req_access
 	var/req_access_txt = "0"
 	var/list/req_one_access
 	var/req_one_access_txt = "0"
-	/// Custom fire overlay icon
+
+	/// Custom fire overlay icon, will just use the default overlay if this is null
 	var/custom_fire_overlay
+	/// Particles this obj uses when burning, if any
+	var/burning_particles
 
 	/// Set when a player uses a pen on a renamable object
 	var/renamedByPlayer = FALSE
@@ -48,6 +45,12 @@ CREATION_TEST_IGNORE_SELF(/obj)
 	/// Network id. If set it can be found by either its hardware id or by the id tag if thats set.  It can also be
 	/// broadcasted to as long as the other guys network is on the same branch or above.
 	var/network_id = null
+
+	/// The sound this obj makes when something is buckled to it
+	var/buckle_sound = null
+
+	/// The sound this obj makes when something is unbuckled from it
+	var/unbuckle_sound = null
 
 	uses_integrity = TRUE
 
@@ -114,7 +117,7 @@ GLOBAL_LIST_EMPTY(objects_by_id_tag)
 	if((obj_flags & IN_USE) && !(obj_flags & USES_TGUI))
 		var/is_in_use = FALSE
 		var/list/nearby = viewers(1, src)
-		for(var/mob/M as() in nearby)
+		for(var/mob/M as anything in nearby)
 			if ((M.client && M.machine == src))
 				is_in_use = TRUE
 				ui_interact(M)
@@ -143,7 +146,7 @@ GLOBAL_LIST_EMPTY(objects_by_id_tag)
 	if(obj_flags & IN_USE)
 		var/is_in_use = FALSE
 		if(update_viewers)
-			for(var/mob/M as() in viewers(1, src))
+			for(var/mob/M as anything in viewers(1, src))
 				if ((M.client && M.machine == src))
 					is_in_use = TRUE
 					src.interact(M)
@@ -255,29 +258,11 @@ GLOBAL_LIST_EMPTY(objects_by_id_tag)
 	. = ..()
 	if(desc_controls)
 		. += span_notice(desc_controls)
-	if(unique_reskin_icon && !current_skin)
-		. += span_notice("Alt-click it to reskin it.")
 
 /obj/examine_tags(mob/user)
 	. = ..()
 	if(obj_flags & UNIQUE_RENAME)
 		.["renameable"] = "Use a pen on it to rename it or change its description."
-
-/obj/AltClick(mob/user)
-	. = ..()
-	if(unique_reskin_icon && !current_skin && user.canUseTopic(src, BE_CLOSE, NO_DEXTERITY))
-		reskin_obj(user)
-
-/obj/proc/reskin_obj(mob/M)
-	var/choice = show_radial_menu(M, src, unique_reskin, radius = 42, require_near = TRUE, tooltips = TRUE)
-	if(!QDELETED(src) && choice && !current_skin && !M.incapacitated && in_range(M,src))
-		if(!unique_reskin[choice])
-			return
-		current_skin = choice
-		icon_state = unique_reskin_icon[choice]
-		to_chat(M, "[src] is now skinned as '[choice].'")
-		src.update_icon()
-	return
 
 /obj/analyzer_act(mob/living/user, obj/item/I)
 	if(atmos_scan(user=user, target=src, silent=FALSE))
@@ -336,17 +321,14 @@ GLOBAL_LIST_EMPTY(objects_by_id_tag)
 	. = ..()
 	if(acid_level)
 		. += GLOB.acid_overlay
-	if(resistance_flags & ON_FIRE)
-		. += GLOB.fire_overlay
 
 /// Handles exposing an object to reagents.
-/obj/expose_reagents(list/reagents, datum/reagents/source, method=TOUCH, volume_modifier=1, show_message=TRUE)
+/obj/expose_reagents(list/reagents, datum/reagents/source, methods=TOUCH, show_message=TRUE, obj/item/bodypart/affecting)
 	if((. = ..()) & COMPONENT_NO_EXPOSE_REAGENTS)
 		return
 
-	for(var/reagent in reagents)
-		var/datum/reagent/R = reagent
-		. |= R.expose_obj(src, reagents[R])
+	for(var/datum/reagent/reagent as anything in reagents)
+		. |= reagent.expose_obj(src, reagents[reagent], methods, show_message)
 
 ///attempt to freeze this obj if possible. returns TRUE if it succeeded, FALSE otherwise.
 /obj/proc/freeze()

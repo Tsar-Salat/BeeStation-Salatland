@@ -10,7 +10,7 @@
 	sticker_icon_state = "tracker_small"
 	do_outline = FALSE
 	///Reward stuff
-	var/list/rewards = list(TECHWEB_POINT_TYPE_DISCOVERY = 100, TECHWEB_POINT_TYPE_GENERIC = 300)
+	var/list/rewards = list(TECHWEB_POINT_TYPE_DISCOVERY = TECHWEB_TIER_1_POINTS * 0.5, TECHWEB_POINT_TYPE_GENERIC = TECHWEB_TIER_1_POINTS * 0.5)
 	///radio used to send messages on science channel
 	var/obj/item/radio/headset/radio
 	var/use_radio = TRUE
@@ -21,11 +21,14 @@
 
 /obj/item/sticker/artifact_tracker/Initialize(mapload)
 	. = ..()
-	ADD_TRAIT(src, TRAIT_ARTIFACT_IGNORE, GENERIC_ITEM_TRAIT)
-	//Radio setup
+	ADD_TRAIT(src, TRAIT_ARTIFACT_IGNORE, INNATE_TRAIT)
 	radio = new /obj/item/radio/headset/headset_sci(src)
-	//Link relevant stuff
-	linked_techweb = SSresearch.science_tech
+	return INITIALIZE_HINT_LATELOAD
+
+/obj/item/sticker/artifact_tracker/LateInitialize()
+	. = ..()
+	if(!linked_techweb)
+		CONNECT_TO_RND_SERVER_ROUNDSTART(linked_techweb, src)
 
 /obj/item/sticker/artifact_tracker/Destroy()
 	. = ..()
@@ -33,9 +36,9 @@
 
 /obj/item/sticker/artifact_tracker/examine(mob/user)
 	. = ..()
-	. += "<span class='notice'>Alt-Click to disable the radio & reward notice.</span>"
+	. += span_notice("Alt-Click to disable the radio & reward notice.")
 
-/obj/item/sticker/artifact_tracker/afterattack(atom/movable/target, mob/user, proximity_flag, click_parameters)
+/obj/item/sticker/artifact_tracker/afterattack(atom/movable/target, mob/user, proximity_flag, list/modifiers)
 	. = ..()
 	if(!can_stick(target) || !proximity_flag)
 		return
@@ -52,10 +55,10 @@
 		say("Error: [target] is not compatible with [src].")
 	playsound(src, sound_in, 50, TRUE)
 
-/obj/item/sticker/artifact_tracker/AltClick(mob/user)
-	. = ..()
+/obj/item/sticker/artifact_tracker/click_alt(mob/user)
 	use_radio = !use_radio
 	to_chat(user, "<span class='[use_radio ? "notice" : "warning"]'>Internal radio [use_radio ? "enabled" : "disabled"].</span>")
+	return CLICK_ACTION_SUCCESS
 
 
 /obj/item/sticker/artifact_tracker/unstick(atom/override)
@@ -71,19 +74,18 @@
 	UnregisterSignal(artifact_component, COMSIG_QDELETING)
 	artifact_component = null
 
-/obj/item/sticker/artifact_tracker/proc/catch_activation(datum/source, priority)
+/obj/item/sticker/artifact_tracker/proc/catch_activation(datum/component/xenoartifact/source, priority)
 	SIGNAL_HANDLER
 
 	if(priority != TRAIT_PRIORITY_ACTIVATOR)
 		return
-	for(var/reward in rewards)
-		//Reward
-		var/reward_amount = rewards[reward]
-		linked_techweb?.add_point_type(reward, reward_amount)
-		//Message
-		if(!use_radio)
-			return
-		var/datum/component/xenoartifact/artifact_component = source
-		var/message = "[artifact_component.parent] has generated [reward_amount] points of [reward] at [get_area(get_turf(src))]."
+
+	linked_techweb?.adjust_multiple_points(rewards)
+	if(!use_radio)
+		return
+	//Message
+	var/our_area = get_area_name(src)
+	for(var/reward, reward_amount in rewards)
+		var/message = "[source.parent] has generated [reward_amount] points of [reward] at [our_area]."
 		say(message)
 		radio?.talk_into(src, message, RADIO_CHANNEL_SCIENCE)

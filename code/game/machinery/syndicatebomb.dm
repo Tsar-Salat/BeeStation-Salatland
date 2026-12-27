@@ -16,6 +16,7 @@
 
 	interaction_flags_machine = INTERACT_MACHINE_WIRES_IF_OPEN | INTERACT_MACHINE_OFFLINE
 
+	use_power = NO_POWER_USE
 	var/minimum_timer = 60
 	var/timer_set = 60
 	var/maximum_timer = 60000
@@ -45,7 +46,6 @@
 	end_processing()
 
 /obj/machinery/syndicatebomb/Destroy()
-	QDEL_NULL(wires)
 	QDEL_NULL(countdown)
 	end_processing()
 	return ..()
@@ -122,7 +122,7 @@
 	else
 		. = timer_set
 
-/obj/machinery/syndicatebomb/attackby(obj/item/I, mob/user, params)
+/obj/machinery/syndicatebomb/attackby(obj/item/I, mob/user, list/modifiers)
 	if(I.tool_behaviour == TOOL_WRENCH && can_unanchor)
 		if(!anchored)
 			if(!isturf(loc) || isspaceturf(loc))
@@ -216,33 +216,48 @@
 	countdown.start()
 	next_beep = world.time + 10
 	detonation_timer = world.time + (timer_set * 10)
-	playsound(loc, 'sound/machines/click.ogg', 30, 1)
-	notify_ghosts("\A [src] has been activated at [get_area(src)]!", source = src, action = NOTIFY_ORBIT, flashwindow = FALSE, header = "Bomb Planted")
+	playsound(loc, 'sound/machines/click.ogg', 30, TRUE)
+	if(!isnull(payload) && !istype(payload, /obj/item/bombcore/training))
+		notify_ghosts(
+			"\A [src] has been activated at [get_area(src)]!",
+			source = src,
+			header = "Bomb Planted",
+		)
 
 /obj/machinery/syndicatebomb/proc/settings(mob/user)
-	var/new_timer = input(user, "Please set the timer.", "Timer", "[timer_set]") as num
-	if(in_range(src, user) && isliving(user)) //No running off and setting bombs from across the station
-		timer_set = clamp(new_timer, minimum_timer, maximum_timer)
-		loc.visible_message(span_notice("[icon2html(src, viewers(src))] timer set for [timer_set] seconds."))
-	if(alert(user,"Would you like to start the countdown now?",,"Yes","No") == "Yes" && in_range(src, user) && isliving(user))
-		if(active)
-			return
-		if(!anchored)
-			to_chat(user, span_warning("[src] must be anchored in order to arm!"))
-			return
-		if(atom_integrity != max_integrity)
-			to_chat(user, span_warning("[src] must be undamaged in order to arm!"))
-			return
-		visible_message(span_danger("[icon2html(src, viewers(loc))] [timer_set] seconds until detonation, please clear the area."))
-		activate()
-		update_icon()
-		add_fingerprint(user)
+	if(!user.can_perform_action(src, ALLOW_SILICON_REACH) || !user.can_interact_with(src))
+		return
+	var/new_timer = tgui_input_number(user, "Set the timer", "Countdown", timer_set, maximum_timer, minimum_timer)
+	if(!new_timer || QDELETED(user) || QDELETED(src) || !user.can_perform_action(src, FORBID_TELEKINESIS_REACH))
+		return
+	timer_set = new_timer
+	visible_message(span_notice("[icon2html(src, viewers(src))] timer set for [timer_set] seconds."))
+	var/choice = tgui_alert(user, "Would you like to start the countdown now?", "Bomb Timer", list("Yes","No"))
+	if(choice != "Yes" || QDELETED(user) || QDELETED(src) || !user.can_perform_action(src, FORBID_TELEKINESIS_REACH))
+		return
+	if(active)
+		to_chat(user, span_warning("The bomb is already active!"))
+		return
+	if(!anchored)
+		to_chat(user, span_warning("[src] must be anchored in order to arm!"))
+		return
+	if(atom_integrity != max_integrity)
+		to_chat(user, span_warning("[src] must be undamaged in order to arm!"))
+		return
+	visible_message(span_danger("[icon2html(src, viewers(loc))] [timer_set] seconds until detonation, please clear the area."))
+	activate()
+	update_icon()
+	add_fingerprint(user)
 
-		if(payload && !istype(payload, /obj/item/bombcore/training))
-			log_bomber(user, "has primed a", src, "for detonation (Payload: [payload.name])")
-			if(istype(payload, /obj/item/bombcore))
-				var/obj/item/bombcore/payload_core = payload
-				payload_core.adminlog = "The [name] that [key_name(user)] had primed detonated!"
+	// We don't really concern ourselves with duds or fakes after this
+	if(isnull(payload) || istype(payload, /obj/item/bombcore/training))
+		return
+
+	log_bomber(user, "has primed a", src, "for detonation (Payload: [payload.name])")
+	if(istype(payload, /obj/item/bombcore))
+		var/obj/item/bombcore/payload_core = payload
+		payload_core.adminlog = "The [name] that [key_name(user)] had primed detonated!"
+	user.log_message("primed the [src]. (Payload: [payload.name])", LOG_GAME, log_globally = FALSE)
 
 ///Bomb Subtypes///
 
@@ -320,7 +335,8 @@
 	if(adminlog)
 		message_admins(adminlog)
 		log_game(adminlog)
-	qdel(loc)
+	if(isobj(loc))
+		qdel(loc)
 	qdel(src)
 
 // the machine's defusal is mostly done from the wires code, this is here if you want the core itself to do anything.
@@ -440,7 +456,7 @@
 		var/datum/reagents/reactants = new(time_release)
 		reactants.my_atom = src
 		for(var/obj/item/reagent_containers/RC in beakers)
-			RC.reagents.trans_to(reactants, RC.reagents.total_volume*fraction, 1, 1, 1)
+			RC.reagents.trans_to(reactants, RC.reagents.total_volume*fraction, no_react = TRUE)
 		chem_splash(get_turf(src), spread_range, list(reactants), temp_boost)
 
 		// Detonate it again in one second, until it's out of juice.
@@ -454,7 +470,7 @@
 		reactants += G.reagents
 
 	for(var/obj/item/slime_extract/S in beakers)
-		if(S.Uses)
+		if(S.extract_uses)
 			for(var/obj/item/reagent_containers/cup/G in beakers)
 				G.reagents.trans_to(S, G.reagents.total_volume)
 
@@ -475,7 +491,7 @@
 		qdel(loc)
 	qdel(src)
 
-/obj/item/bombcore/chemical/attackby(obj/item/I, mob/user, params)
+/obj/item/bombcore/chemical/attackby(obj/item/I, mob/user, list/modifiers)
 	if(I.tool_behaviour == TOOL_CROWBAR && beakers.len > 0)
 		I.play_tool_sound(src)
 		for (var/obj/item/B in beakers)
@@ -541,7 +557,7 @@
 
 /obj/item/syndicatedetonator/attack_self(mob/user)
 	if(timer < world.time)
-		for(var/obj/machinery/syndicatebomb/B in GLOB.machines)
+		for(var/obj/machinery/syndicatebomb/B as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/syndicatebomb))
 			if(B.active)
 				B.detonation_timer = world.time + BUTTON_DELAY
 				detonated++

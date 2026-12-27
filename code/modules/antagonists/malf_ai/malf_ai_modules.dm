@@ -1,11 +1,11 @@
-#define DEFAULT_DOOMSDAY_TIMER 450 SECONDS
-#define DOOMSDAY_ANNOUNCE_INTERVAL 60 SECONDS
+#define DEFAULT_DOOMSDAY_TIMER (7.5 MINUTES)
+#define DOOMSDAY_ANNOUNCE_INTERVAL (1 MINUTES)
 
-#define MALF_VENDOR_TIPPING_TIME 0.5 SECONDS //within human reaction time
+#define MALF_VENDOR_TIPPING_TIME (0.5 SECONDS) //within human reaction time
 #define MALF_VENDOR_TIPPING_CRIT_CHANCE 100 //percent - guaranteed
 
-#define MALF_AI_ROLL_TIME 0.5 SECONDS
-#define MALF_AI_ROLL_COOLDOWN 1 SECONDS + MALF_AI_ROLL_TIME
+#define MALF_AI_ROLL_TIME (0.5 SECONDS)
+#define MALF_AI_ROLL_COOLDOWN (1 SECONDS + MALF_AI_ROLL_TIME)
 #define MALF_AI_ROLL_DAMAGE 75
 #define MALF_AI_ROLL_CRIT_CHANCE 5
 
@@ -70,7 +70,7 @@ GLOBAL_LIST_INIT(malf_modules, subtypesof(/datum/ai_module/malf))
 /datum/action/innate/ai/is_available(feedback = FALSE)
 	if(owner_AI && !COOLDOWN_FINISHED(owner_AI, malf_cooldown))
 		return FALSE
-	. = ..()
+	return ..()
 
 /datum/action/innate/ai/on_activate(mob/user, atom/target)
 	SHOULD_CALL_PARENT(TRUE)
@@ -367,12 +367,9 @@ GLOBAL_LIST_INIT(malf_modules, subtypesof(/datum/ai_module/malf))
 		next_announce += DOOMSDAY_ANNOUNCE_INTERVAL
 
 /obj/machinery/doomsday_device/proc/trigger_doomsday()
-	for(var/i in GLOB.mob_living_list)
-		var/mob/living/L = i
+	for(var/mob/living/L in GLOB.mob_living_list)
 		var/turf/T = get_turf(L)
-		if(!T || !is_station_level(T.z))
-			continue
-		if(issilicon(L))
+		if(!T || !is_station_level(T.z) || issilicon(L))
 			continue
 		to_chat(L, span_userdanger("The blast wave from [src] tears you atom from atom!"))
 		L.investigate_log("has been dusted by a doomsday device.", INVESTIGATE_DEATHS)
@@ -397,23 +394,38 @@ GLOBAL_LIST_INIT(malf_modules, subtypesof(/datum/ai_module/malf))
 	desc = "Closes, bolts, and electrifies every airlock, firelock, and blast door on the station. After 90 seconds, they will reset themselves."
 	button_icon_state = "lockdown"
 	uses = 1
+	/// Badmin / exploit abuse prevention.
+	/// Check tick may sleep in activate() and we don't want this to be spammable.
+	var/hack_in_progress  = FALSE
+
+/datum/action/innate/ai/lockdown/is_available(feedback = FALSE)
+	return ..() && !hack_in_progress
 
 /datum/action/innate/ai/lockdown/on_activate(mob/user, atom/target)
 	. = ..()
-	for(var/obj/machinery/door/airlock in GLOB.airlocks)
-		if(QDELETED(airlock) || !is_station_level(airlock.z))
+	hack_in_progress = TRUE
+	for(var/obj/machinery/door/locked_down as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/door))
+		if(QDELETED(locked_down) || !is_station_level(locked_down.z))
 			continue
-		INVOKE_ASYNC(airlock, TYPE_PROC_REF(/obj/machinery/door, hostile_lockdown), owner)
-		addtimer(CALLBACK(airlock, TYPE_PROC_REF(/obj/machinery/door, disable_lockdown)), 90 SECONDS)
+		INVOKE_ASYNC(locked_down, TYPE_PROC_REF(/obj/machinery/door, hostile_lockdown), owner)
+		CHECK_TICK
 
-	var/obj/machinery/computer/communications/random_comms_console = locate() in GLOB.shuttle_caller_list
-	random_comms_console?.post_status("alert", "lockdown")
+	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(_malf_ai_undo_lockdown)), 90 SECONDS)
 
 	minor_announce("Hostile runtime detected in door controllers. Isolation lockdown protocols are now in effect. Please remain calm.", "Network Alert:", TRUE)
 	to_chat(owner, span_danger("Lockdown initiated. Network reset in 90 seconds."))
 	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(minor_announce),
 		"Automatic system reboot complete. Have a secure day.",
 		"Network reset:"), 90 SECONDS)
+	hack_in_progress = FALSE
+
+/// For Lockdown malf AI ability. Opens all doors on the station.
+/proc/_malf_ai_undo_lockdown()
+	for(var/obj/machinery/door/locked_down as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/door))
+		if(QDELETED(locked_down) || !is_station_level(locked_down.z))
+			continue
+		INVOKE_ASYNC(locked_down, TYPE_PROC_REF(/obj/machinery/door, disable_lockdown))
+		CHECK_TICK
 
 /// Override Machine: Allows the AI to override a machine, animating it into an angry, living version of itself.
 /datum/ai_module/malf/destructive/override_machine
@@ -539,7 +551,7 @@ GLOBAL_LIST_INIT(malf_modules, subtypesof(/datum/ai_module/malf))
 		to_chat(user, span_warning("You cannot overload that device!"))
 		return FALSE
 
-	user.playsound_local(user, "sound/effects/sparks1.ogg", 50, 0)
+	user.playsound_local(user, 'sound/effects/sparks/sparks1.ogg', 50, 0)
 	adjust_uses(-1)
 
 	clicked_machine.audible_message(span_userdanger("You hear a loud electrical buzzing sound coming from [clicked_machine]!"))
@@ -554,7 +566,7 @@ GLOBAL_LIST_INIT(malf_modules, subtypesof(/datum/ai_module/malf))
 	cost = 15
 	power_type = /datum/action/innate/ai/blackout
 	unlock_text = span_notice("You hook into the powernet and route bonus power towards the station's lighting.")
-	unlock_sound = 'sound/effects/sparks1.ogg'
+	unlock_sound = 'sound/effects/sparks/sparks1.ogg'
 
 /datum/action/innate/ai/blackout
 	name = "Blackout"
@@ -565,13 +577,13 @@ GLOBAL_LIST_INIT(malf_modules, subtypesof(/datum/ai_module/malf))
 
 /datum/action/innate/ai/blackout/on_activate(mob/user, atom/target)
 	. = ..()
-	for(var/obj/machinery/power/apc/apc in GLOB.apcs_list)
+	for(var/obj/machinery/power/apc/apc as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/power/apc))
 		if(prob(30 * apc.overload))
 			apc.overload_lighting()
 		else
 			apc.overload++
 	to_chat(owner, span_notice("Overcurrent applied to the powernet."))
-	user.playsound_local(user, "sound/effects/sparks1.ogg", 50, 0)
+	user.playsound_local(user, 'sound/effects/sparks/sparks1.ogg', 50, 0)
 	adjust_uses(-1)
 	if(QDELETED(src) || uses) //Not sure if not having src here would cause a runtime, so it's here to be safe
 		return
@@ -703,12 +715,12 @@ GLOBAL_LIST_INIT(malf_modules, subtypesof(/datum/ai_module/malf))
 
 /datum/action/innate/ai/break_air_alarms/on_activate(mob/user, atom/target)
 	. = ..()
-	for(var/obj/machinery/airalarm/AA in GLOB.air_alarms)
+	for(var/obj/machinery/airalarm/AA as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/airalarm))
 		if(!is_station_level(AA.z))
 			continue
 		AA.obj_flags |= EMAGGED
 	to_chat(owner, span_notice("All air alarm safeties on the station have been overridden. Air alarms may now use extremely dangerous environmental modes."))
-	user.playsound_local(user, 'sound/machines/terminal_off.ogg', 50, 0)
+	user.playsound_local(user, 'sound/machines/terminal/terminal_off.ogg', 50, 0)
 
 /// Thermal Sensor Override: Unlocks the ability to disable all fire alarms from doing their job.
 /datum/ai_module/malf/utility/break_fire_alarms
@@ -730,17 +742,17 @@ GLOBAL_LIST_INIT(malf_modules, subtypesof(/datum/ai_module/malf))
 
 /datum/action/innate/ai/break_fire_alarms/on_activate(mob/user, atom/target)
 	. = ..()
-	for(var/obj/machinery/firealarm/bellman in GLOB.machines)
+	for(var/obj/machinery/firealarm/bellman as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/firealarm))
 		if(!is_station_level(bellman.z))
 			continue
 		bellman.obj_flags |= EMAGGED
 		bellman.update_icon()
-	for(var/obj/machinery/door/firedoor/firelock in GLOB.machines)
+	for(var/obj/machinery/door/firedoor/firelock as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/door/firedoor))
 		if(!is_station_level(firelock.z))
 			continue
 		firelock.on_emag(owner_AI)
 	to_chat(owner, span_notice("All thermal sensors on the station have been disabled. Fire alerts will no longer be recognized."))
-	user.playsound_local(user, 'sound/machines/terminal_off.ogg', 50, 0)
+	user.playsound_local(user, 'sound/machines/terminal/terminal_off.ogg', 50, 0)
 
 /// Reactivate Camera Network: Reactivates up to 20 cameras across the station.
 /datum/ai_module/malf/utility/reactivate_cameras
@@ -820,7 +832,7 @@ GLOBAL_LIST_INIT(malf_modules, subtypesof(/datum/ai_module/malf))
 	unlock_sound = 'sound/items/rped.ogg'
 
 /datum/ai_module/malf/upgrade/upgrade_turrets/upgrade(mob/living/silicon/ai/AI)
-	for(var/obj/machinery/porta_turret/ai/turret in GLOB.machines)
+	for(var/obj/machinery/porta_turret/ai/turret as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/porta_turret/ai))
 		turret.AddElement(/datum/element/empprotection, EMP_PROTECT_SELF | EMP_PROTECT_WIRES | EMP_PROTECT_CONTENTS)
 		turret.emp_proofing = TRUE
 		turret.max_integrity = 200
@@ -999,7 +1011,7 @@ GLOBAL_LIST_INIT(malf_modules, subtypesof(/datum/ai_module/malf))
 	cost = 20
 	power_type = /datum/action/innate/ai/ranged/emag
 	unlock_text = span_notice("You download an illicit software package from a syndicate database leak and integrate it into your firmware, fighting off a few kernel intrusions along the way.")
-	unlock_sound = 'sound/effects/sparks1.ogg'
+	unlock_sound = 'sound/effects/sparks/sparks1.ogg'
 
 /datum/action/innate/ai/ranged/emag
 	name = "Targeted Safeties Override"
@@ -1253,7 +1265,7 @@ GLOBAL_LIST_INIT(malf_modules, subtypesof(/datum/ai_module/malf))
 	description = "Assess the most probable threats to the station, and send a distracting fake alert by hijacking the station's alert and threat identification systems."
 	cost = 20
 	power_type = /datum/action/innate/ai/fake_alert
-	unlock_sound = 'sound/effects/sparks1.ogg'
+	unlock_sound = 'sound/effects/sparks/sparks1.ogg'
 	unlock_text = span_notice("You gain control of the station's alert system.")
 
 /datum/action/innate/ai/fake_alert

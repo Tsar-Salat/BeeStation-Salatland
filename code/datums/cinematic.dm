@@ -1,3 +1,5 @@
+#define CINEMATIC_SOURCE "cinematic"
+
 // Use to play cinematics.
 // Watcher can be world,mob, or a list of mobs
 // Blocks until sequence is done.
@@ -28,13 +30,20 @@
 
 /datum/cinematic
 	var/id = CINEMATIC_DEFAULT
-	var/list/watching = list() //List of clients watching this
-	var/list/locked = list() //Who had notransform set during the cinematic
-	var/is_global = FALSE //Global cinematics will override mob-specific ones
+	/// A list of all clients watching the cinematic
+	var/list/client/watching = list()
+	/// A list of all mobs who have TRAIT_NO_TRANSFORM set while watching the cinematic
+	var/list/datum/weakref/locked = list()
+	/// Whether the cinematic is a global cinematic or not
+	var/is_global = FALSE
+	/// Refernce to the cinematic screen shown to everyohne
 	var/atom/movable/screen/cinematic/screen
-	var/datum/callback/special_callback //For special effects synced with animation (explosions after the countdown etc)
-	var/cleanup_time = 300 //How long for the final screen to remain
-	var/stop_ooc = TRUE //Turns off ooc when played globally.
+	/// Callbacks passed that occur during the animation
+	var/datum/callback/special_callback
+	/// How long for the final screen remains shown
+	var/cleanup_time = 30 SECONDS
+	/// Whether the cinematic turns off ooc when played globally.
+	var/stop_ooc = TRUE
 
 /datum/cinematic/New()
 	screen = new(src)
@@ -47,12 +56,9 @@
 		C.screen -= screen
 	watching = null
 	QDEL_NULL(screen)
-	QDEL_NULL(special_callback)
-	for(var/MM in locked)
-		if(!MM)
-			continue
-		var/mob/M = MM
-		M.notransform = FALSE
+	special_callback = null
+	for(var/mob/M in locked)
+		REMOVE_TRAIT(M, TRAIT_NO_TRANSFORM, CINEMATIC_SOURCE)
 	locked = null
 	return ..()
 
@@ -73,8 +79,7 @@
 		toggle_ooc(FALSE)
 
 	//Place /atom/movable/cinematic into everyone's screens, prevent them from moving
-	for(var/MM in watchers)
-		var/mob/M = MM
+	for(var/mob/M as anything in watchers)
 		show_to(M, M.client)
 		RegisterSignal(M, COMSIG_MOB_CLIENT_LOGIN, PROC_REF(show_to))
 		//Close watcher ui's
@@ -91,9 +96,9 @@
 		toggle_ooc(TRUE)
 
 /datum/cinematic/proc/show_to(mob/M, client/C)
-	if(!M.notransform)
+	if(!HAS_TRAIT_FROM(M, TRAIT_NO_TRANSFORM, CINEMATIC_SOURCE))
 		locked += M
-		M.notransform = TRUE //Should this be done for non-global cinematics or even at all ?
+		ADD_TRAIT(M, TRAIT_NO_TRANSFORM, CINEMATIC_SOURCE)
 	if(!C)
 		return
 	watching += C
@@ -128,7 +133,7 @@
 	flick("intro_nuke",screen)
 	sleep(35)
 	flick("station_explode_fade_red",screen)
-	cinematic_sound(sound('sound/effects/explosion_distant.ogg'))
+	cinematic_sound(sound('sound/effects/explosion/explosion_distant.ogg'))
 	special()
 	screen.icon_state = "summary_nukewin"
 
@@ -138,7 +143,7 @@
 /datum/cinematic/nuke_miss/content()
 	flick("intro_nuke",screen)
 	sleep(35)
-	cinematic_sound(sound('sound/effects/explosion_distant.ogg'))
+	cinematic_sound(sound('sound/effects/explosion/explosion_distant.ogg'))
 	special()
 	flick("station_intact_fade_red",screen)
 	screen.icon_state = "summary_nukefail"
@@ -151,7 +156,7 @@
 	flick("intro_nuke",screen)
 	sleep(35)
 	flick("station_explode_fade_red", screen)
-	cinematic_sound(sound('sound/effects/explosion_distant.ogg'))
+	cinematic_sound(sound('sound/effects/explosion/explosion_distant.ogg'))
 	special()
 	screen.icon_state = "summary_selfdes"
 
@@ -161,7 +166,7 @@
 /datum/cinematic/nuke_selfdestruct_miss/content()
 	flick("intro_nuke",screen)
 	sleep(35)
-	cinematic_sound(sound('sound/effects/explosion_distant.ogg'))
+	cinematic_sound(sound('sound/effects/explosion/explosion_distant.ogg'))
 	special()
 	screen.icon_state = "station_intact"
 
@@ -172,7 +177,7 @@
 	flick("intro_malf",screen)
 	sleep(76)
 	flick("station_explode_fade_red",screen)
-	cinematic_sound(sound('sound/effects/explosion_distant.ogg'))
+	cinematic_sound(sound('sound/effects/explosion/explosion_distant.ogg'))
 	special()
 	screen.icon_state = "summary_malf"
 
@@ -185,7 +190,7 @@
 	sleep(25)
 	cinematic_sound(sound('sound/magic/enter_blood.ogg'))
 	sleep(28)
-	cinematic_sound(sound('sound/machines/terminal_off.ogg'))
+	cinematic_sound(sound('sound/machines/terminal/terminal_off.ogg'))
 	sleep(20)
 	flick("station_corrupted",screen)
 	cinematic_sound(sound('sound/effects/ghost.ogg'))
@@ -199,7 +204,7 @@
 	flick("intro_nuke",screen)
 	sleep(35)
 	flick("station_explode_fade_red",screen)
-	cinematic_sound(sound('sound/effects/explosion_distant.ogg'))
+	cinematic_sound(sound('sound/effects/explosion/explosion_distant.ogg'))
 	special()
 	screen.icon_state = "summary_cult"
 
@@ -210,7 +215,7 @@
 	flick("intro_nuke",screen)
 	sleep(35)
 	flick("station_explode_fade_red",screen)
-	cinematic_sound(sound('sound/effects/explosion_distant.ogg'))
+	cinematic_sound(sound('sound/effects/explosion/explosion_distant.ogg'))
 	special()
 	screen.icon_state = "summary_totala"
 
@@ -233,7 +238,7 @@
 	flick("intro_nuke",screen)
 	sleep(35)
 	flick("station_intact",screen)
-	cinematic_sound(sound('sound/ambience/signal.ogg'))
+	cinematic_sound(sound('sound/ambience/misc/signal.ogg'))
 	sleep(100)
 
 /datum/cinematic/nuke_far
@@ -241,7 +246,7 @@
 	cleanup_time = 0
 
 /datum/cinematic/nuke_far/content()
-	cinematic_sound(sound('sound/effects/explosion_distant.ogg'))
+	cinematic_sound(sound('sound/effects/explosion/explosion_distant.ogg'))
 	special()
 
 /datum/cinematic/clownop
@@ -265,3 +270,5 @@ Nuke.Explosion()
 Narsie()
 	-> Cinematic(CULT,world)
 */
+
+#undef CINEMATIC_SOURCE

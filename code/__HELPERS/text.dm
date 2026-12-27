@@ -31,6 +31,23 @@
 			index = findtext(t, char)
 	return t
 
+/**
+ * Encodes text for the admin log viewers, which render it as HTML.
+ *
+ * Works on raw and already-encoded text alike. Afterwards only the exact formatting tags
+ * that log callers use are turned back into HTML. None of them take free attributes, so
+ * player text can at most produce bold or one of these colours.
+ */
+/proc/log_html_encode(text)
+	var/static/list/allowed_tags
+	if(!allowed_tags)
+		allowed_tags = list()
+		for(var/tag in list("<br>", "<b>", "</b>", "<strong>", "</strong>", "</font>", "</span>", "<span class='warning'>", "<span class='boldannounce'>", "<font color='red'>", "<font color='green'>", "<font color='cyan'>"))
+			allowed_tags[html_encode(tag)] = tag
+	. = html_encode(html_decode("[text]"))
+	for(var/encoded_tag, tag in allowed_tags)
+		. = replacetextEx(., encoded_tag, tag)
+
 /// Removes all characters in `repl_chars`
 /proc/sanitize_simple(t,list/repl_chars = list("\n"="#","\t"="#"))
 	for(var/char in repl_chars)
@@ -96,7 +113,8 @@
 		if(char_count > max_length)
 			return
 		switch(text2ascii(char))
-			if(62, 60, 92, 47) // <, >, \, /
+			// BYOND checks ranges before single values, so no range here can include 60 or 62
+			if(60, 62) // <, >
 				return
 			if(0 to 31)
 				return
@@ -106,19 +124,19 @@
 				else
 					non_whitespace = TRUE
 					continue
-			if(58 to 64)
+			if(58, 59, 61, 63, 64) // : ; = ? @
 				if(alphanumeric_only)
 					return
 				else
 					non_whitespace = TRUE
 					continue
-			if(91 to 94)
+			if(91 to 94) /* [ \ ] ^ */
 				if(alphanumeric_only)
 					return
 				else
 					non_whitespace = TRUE
 					continue
-			if(95)
+			if(95) // _
 				if(underscore_allowed)
 					non_whitespace = TRUE
 					continue
@@ -127,13 +145,13 @@
 				else
 					non_whitespace = TRUE
 					continue
-			if(96)
+			if(96) // `
 				if(alphanumeric_only)
 					return
 				else
 					non_whitespace = TRUE
 					continue
-			if(123 to 126)
+			if(123 to 126) // { | } ~
 				if(alphanumeric_only)
 					return
 				else
@@ -258,13 +276,14 @@
 	var/charcount = 0
 	var/char = ""
 
-
+	if(t_len > 3 * MAX_NAME_LEN)
+		return
 	for(var/i = 1, i <= t_len, i += length(char))
 		char = t_in[i]
 		switch(text2ascii(char))
 
 			// A  .. Z
-			if(65 to 90)			//Uppercase Letters
+			if(65 to 90) //Uppercase Letters
 				number_of_alphanumeric++
 				last_char_group = LETTERS_DETECTED
 
@@ -276,8 +295,8 @@
 				last_char_group = LETTERS_DETECTED
 
 			// 0  .. 9
-			if(48 to 57)			//Numbers
-				if(last_char_group == NO_CHARS_DETECTED || !allow_numbers) //suppress at start of string
+			if(48 to 57) //Numbers
+				if(!allow_numbers) //suppress numbers entirely if disallowed
 					if(strict)
 						return
 					continue
@@ -911,7 +930,7 @@ GLOBAL_LIST_INIT(alphabet, list("a","b","c","d","e","f","g","h","i","j","k","l",
 
 /// Replacement for the \th macro when you want the whole word output as text (first instead of 1st)
 /proc/thtotext(number)
-	if(!isnum_safe(number))
+	if(!IS_FINITE(number))
 		return
 	switch(number)
 		if(1)
@@ -941,6 +960,113 @@ GLOBAL_LIST_INIT(alphabet, list("a","b","c","d","e","f","g","h","i","j","k","l",
 		else
 			return "[number]\th"
 
+/**
+ * Takes a 1, 2 or 3 digit number and returns it in words. Don't call this directly, use convert_integer_to_words() instead.
+ *
+ * Arguments:
+ * * number - 1, 2 or 3 digit number to convert.
+ * * carried_string - Text to append after number is converted to words, e.g. "million", as in "eighty million".
+ * * capitalise - Whether the number it returns should be capitalised or not, e.g. "Eighty-Eight" vs. "eighty-eight".
+ */
+/proc/int_to_words(number, carried_string, capitalise = FALSE)
+	var/static/list/tens = list("", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")
+	var/static/list/ones = list("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen")
+	number = round(number)
+
+	if(number > 999)
+		return
+
+	if(number <= 0)
+		return
+
+	var/list/string = list()
+
+	if(number >= 100)
+		string += int_to_words(number / 100, "hundred")
+		number = round(number % 100)
+		if(!number)
+			return string + carried_string
+		string += "and"
+
+	//if number is more than 19, divide it
+	if(number > 19)
+		var/temp_num = tens[number / 10]
+		if(number % 10)
+			temp_num += "-"
+			if(capitalise)
+				temp_num += capitalize(ones[number % 10])
+			else
+				temp_num += ones[number % 10]
+		string += temp_num
+	else
+		string += ones[number]
+
+	if(carried_string)
+		string += carried_string
+
+	return string
+
+/**
+ * Takes an integer up to 999,999,999 and returns it in words. Works with negative numbers and 0.
+ *
+ * Arguments:
+ * * number - Integer up to 999,999,999 to convert.
+ * * capitalise - Whether the number it returns should be capitalised or not, e.g. "Eighty Million" vs. "eighty million".
+ */
+/proc/convert_integer_to_words(number, capitalise = FALSE)
+
+	if(!isnum(number))
+		return
+
+	var/negative = FALSE
+	if(number < 0)
+		number = abs(number)
+		negative = TRUE
+
+	number = round(number)
+
+	if(number > 999999999)
+		return negative ? -number : number
+
+	if(number == 0)
+		return capitalise ? "Zero" : "zero"
+
+	//stores word representation of given number
+	var/list/output = list()
+
+	//handles millions
+	var/millions = int_to_words(((number / 1000000) % 1000), "million", capitalise)
+	if(length(millions))
+		output += millions
+
+	///handles thousands
+	var/thousands = int_to_words(((number / 1000) % 1000), "thousand", capitalise)
+	if(length(thousands))
+		output += thousands
+
+	if(length(output) && number % 1000 && (number % 1000) < 100) //e.g. One Thousand And Ninety-Nine, instead of One Thousand Ninety-Nine
+		output += "and"
+
+	//handles digits at ones, tens and hundreds places (if any)
+	output += int_to_words((number % 1000), "", capitalise)
+
+	for(var/index in 1 to length(output))
+		if(isnull(output[index]))
+			output -= output[index]
+			continue
+		if(capitalise)
+			output[index] = capitalize(output[index])
+
+	if(!length(output))
+		return negative ? -number : number
+
+	var/number_in_words
+	if(negative)
+		number_in_words += capitalise ? "Negative " : "negative "
+
+	number_in_words += output.Join(" ")
+
+	return number_in_words
 
 /// Returns a random capital letter, like the uh, proc name kind of obviously suggests
 /proc/random_capital_letter()

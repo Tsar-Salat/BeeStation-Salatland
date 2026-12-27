@@ -59,7 +59,8 @@
 
 	if(loc == H || (in_range(src, H) && isturf(loc)))
 		H.set_machine(src)
-		if(href_list["school"])
+		var/static/list/valid_schools = list(APPRENTICE_DESTRUCTION, APPRENTICE_BLUESPACE, APPRENTICE_ROBELESS, APPRENTICE_HEALING, APPRENTICE_WILDMAGIC)
+		if(href_list["school"] in valid_schools)
 			if(currently_polling_ghosts)
 				to_chat(H, "Already requesting support!")
 				return
@@ -109,8 +110,8 @@
 		master_wizard.wiz_team.add_member(apprentice_body.mind)
 	apprentice_body.mind.add_antag_datum(new_apprentice, ruleset = master_wizard?.spawning_ruleset)
 
-	apprentice_body.mind.set_assigned_role("Apprentice")
-	apprentice_body.mind.special_role = "apprentice"
+	apprentice_body.mind.set_assigned_role(SSjob.get_job_type(/datum/job/wizard_apprentice))
+	apprentice_body.mind.special_role = ROLE_WIZARD_APPRENTICE
 
 	SEND_SOUND(apprentice_body, sound('sound/effects/magic.ogg'))
 
@@ -122,7 +123,7 @@
 	icon = 'icons/obj/device.dmi'
 	icon_state = "locator"
 	/// The name of the special role given to the recruit
-	var/special_role_name = ROLE_OPERATIVE
+	var/special_role_name = ROLE_NUCLEAR_OPERATIVE
 	/// The applied outfit
 	var/datum/outfit/syndicate/outfit = /datum/outfit/syndicate/no_crystals
 	/// The antag datum applied
@@ -158,7 +159,7 @@
 
 	currently_polling_ghosts = TRUE
 	var/datum/poll_config/config = new(
-		check_jobban = ROLE_OPERATIVE,
+		check_jobban = ROLE_NUCLEAR_OPERATIVE,
 		poll_time = 5 SECONDS,
 		jump_target = user,
 		role_name_text = "reinforcement [special_role_name]",
@@ -309,7 +310,7 @@
 	spawn_antag(candidate.client, get_turf(src), user.mind)
 	to_chat(user, shatter_msg)
 	to_chat(user, veil_msg)
-	playsound(user.loc, 'sound/effects/glassbr1.ogg', 100, TRUE)
+	playsound(user.loc, 'sound/effects/glass/glassbr1.ogg', 100, TRUE)
 	qdel(src)
 
 /obj/item/antag_spawner/slaughter_demon/spawn_antag(client/chosen_client, turf/forced_turf, datum/mind/user)
@@ -321,8 +322,8 @@
 			spawning_ruleset = antagonist.spawning_ruleset
 			break
 	demon.key = chosen_client.key
-	demon.mind.set_assigned_role(demon.name)
-	demon.mind.special_role = demon.name
+	demon.mind.set_assigned_role(SSjob.get_job_type(/datum/job/slaughter_demon))
+	demon.mind.special_role = ROLE_SLAUGHTER_DEMON
 	demon.mind.add_antag_datum(antag_type, ruleset = spawning_ruleset)
 	to_chat(demon, span_bold("You are currently not currently in the same plane of existence as the station. Use your Blood Crawl ability near a pool of blood to manifest and wreak havoc."))
 

@@ -29,22 +29,8 @@
 /obj/item/candydispenser/Initialize(mapload)
 	. = ..()
 	interaction_flags_item &= ~INTERACT_ITEM_ATTACK_HAND_PICKUP
+	AddElement(/datum/element/drag_pickup)
 	update_icon()
-
-/obj/item/candydispenser/MouseDrop(atom/over_object)
-	. = ..()
-	var/mob/living/M = usr
-	if(!istype(M) || M.incapacitated || !Adjacent(M))
-		return
-
-	if(over_object == M)
-		M.put_in_hands(src)
-
-	else if(istype(over_object, /atom/movable/screen/inventory/hand))
-		var/atom/movable/screen/inventory/hand/H = over_object
-		M.putItemFromInventoryInHandIfPossible(src, H.held_index)
-
-	add_fingerprint(M)
 
 /obj/item/candydispenser/attack_paw(mob/user)
 	return attack_hand(user)
@@ -71,7 +57,7 @@
 	if(danger)
 		var/dispense_count = rand(1,5)
 		playsound(src,'sound/machines/locktoggle.ogg',80,TRUE)
-		playsound(src,'sound/effects/glass_step.ogg',80,FALSE)
+		playsound(src,'sound/effects/footstep/glass_step.ogg',80,FALSE)
 		for(var/i in 1 to dispense_count)
 			if(total_candies >= 1)
 				total_candies--
@@ -128,7 +114,7 @@
 	. = ..()
 	dispense(danger = TRUE)
 
-/obj/item/candydispenser/attack_atom(atom/attacked_atom, mob/living/user, params)
+/obj/item/candydispenser/attack_atom(atom/attacked_atom, mob/living/user, list/modifiers)
 	. = ..()
 	dispense(danger = TRUE)
 

@@ -4,10 +4,7 @@
 /area/template_noop)
 "ab" = (
 /obj/structure/lattice,
-/obj/structure/fluff/broken_flooring{
-	icon_state = "singular";
-	dir = 1
-	},
+/obj/structure/broken_flooring/singular/directional/north,
 /turf/template_noop,
 /area/misc/space/nearstation)
 "ac" = (
@@ -20,10 +17,7 @@
 /turf/template_noop,
 /area/misc/space/nearstation)
 "af" = (
-/obj/structure/fluff/broken_flooring{
-	icon_state = "pile";
-	dir = 8
-	},
+/obj/structure/broken_flooring/pile/directional/west,
 /turf/template_noop,
 /area/template_noop)
 "ag" = (
@@ -33,23 +27,16 @@
 /turf/closed/wall,
 /area/ruin/unpowered)
 "aj" = (
-/obj/structure/fluff/broken_flooring{
-	icon_state = "pile";
-	dir = 4
-	},
+/obj/structure/broken_flooring/pile/directional/east,
 /turf/template_noop,
 /area/template_noop)
 "ak" = (
 /obj/item/stack/rods,
-/turf/open/floor/plating/airless{
-	broken = 1
-	},
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/plating/airless,
 /area/ruin/unpowered)
 "al" = (
-/obj/structure/fluff/broken_flooring{
-	icon_state = "singular";
-	dir = 4
-	},
+/obj/structure/broken_flooring/singular/directional/east,
 /obj/structure/lattice,
 /turf/template_noop,
 /area/misc/space/nearstation)
@@ -58,16 +45,13 @@
 /turf/open/floor/plating/airless,
 /area/ruin/unpowered)
 "an" = (
-/obj/machinery/light/broken{
-	dir = 8
-	},
+/obj/machinery/light/broken/directional/west,
 /turf/open/floor/iron/airless,
 /area/ruin/unpowered)
 "ao" = (
 /obj/structure/closet/emcloset,
-/turf/open/floor/plating/airless{
-	broken = 1
-	},
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/plating/airless,
 /area/ruin/unpowered)
 "ar" = (
 /obj/structure/girder,
@@ -75,9 +59,8 @@
 /area/ruin/unpowered)
 "as" = (
 /obj/item/stack/sheet/iron,
-/turf/open/floor/plating/airless{
-	broken = 1
-	},
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/plating/airless,
 /area/ruin/unpowered)
 "at" = (
 /obj/item/stack/rods,
@@ -97,28 +80,22 @@
 /area/ruin/unpowered)
 "ay" = (
 /obj/item/stack/tile/iron,
-/turf/open/floor/plating/airless{
-	broken = 1
-	},
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/plating/airless,
 /area/ruin/unpowered)
 "az" = (
-/obj/structure/fluff/broken_flooring{
-	name = "broken plating";
-	icon_state = "plating";
-	dir = 8
+/obj/structure/broken_flooring/plating/directional/west{
+	name = "broken plating"
 	},
 /obj/structure/lattice,
 /turf/template_noop,
 /area/ruin/unpowered)
 "aA" = (
-/obj/structure/fluff/broken_flooring{
-	icon_state = "pile";
-	dir = 1
-	},
+/obj/structure/broken_flooring/pile/directional/north,
 /turf/template_noop,
 /area/template_noop)
 "aC" = (
-/obj/machinery/light/broken,
+/obj/machinery/light/broken/directional/south,
 /turf/open/floor/iron/airless,
 /area/ruin/unpowered)
 "aE" = (
@@ -131,12 +108,9 @@
 /turf/open/floor/plating/airless,
 /area/ruin/unpowered)
 "aP" = (
-/obj/machinery/light/broken{
-	dir = 1
-	},
-/turf/open/floor/plating/airless{
-	broken = 1
-	},
+/obj/machinery/light/broken/directional/north,
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/plating/airless,
 /area/ruin/unpowered)
 "aQ" = (
 /obj/item/stack/tile/iron,
@@ -145,9 +119,8 @@
 "aU" = (
 /obj/structure/table/wood,
 /obj/item/shard,
-/turf/open/floor/plating/airless{
-	broken = 1
-	},
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/plating/airless,
 /area/ruin/unpowered)
 "aY" = (
 /obj/structure/lattice,
@@ -160,27 +133,23 @@
 /turf/template_noop,
 /area/misc/space/nearstation)
 "be" = (
-/turf/open/floor/plating/airless{
-	broken = 1
-	},
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/plating/airless,
 /area/ruin/unpowered)
 "bk" = (
 /obj/structure/table_frame/wood,
-/turf/open/floor/plating/airless{
-	broken = 1
-	},
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/plating/airless,
 /area/ruin/unpowered)
 "bl" = (
 /obj/structure/girder,
-/turf/open/floor/plating/airless{
-	broken = 1
-	},
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/plating/airless,
 /area/ruin/unpowered)
 "bm" = (
 /obj/item/chair,
-/turf/open/floor/plating/airless{
-	broken = 1
-	},
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/plating/airless,
 /area/ruin/unpowered)
 "bo" = (
 /obj/item/stack/rods,
@@ -189,114 +158,82 @@
 "bp" = (
 /obj/item/stack/sheet/iron,
 /obj/structure/girder,
-/turf/open/floor/plating/airless{
-	broken = 1
-	},
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/plating/airless,
 /area/ruin/unpowered)
 "br" = (
 /obj/structure/girder,
 /obj/item/stack/sheet/iron,
-/turf/open/floor/plating/airless{
-	broken = 1
-	},
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/plating/airless,
 /area/ruin/unpowered)
 "bt" = (
-/obj/structure/fluff/broken_flooring{
-	icon_state = "side";
-	dir = 1
-	},
+/obj/structure/broken_flooring/side/directional/north,
 /obj/structure/lattice,
 /turf/template_noop,
 /area/ruin/unpowered)
 "bu" = (
-/obj/structure/fluff/broken_flooring,
+/obj/structure/broken_flooring/corner/directional/south,
 /turf/template_noop,
 /area/ruin/unpowered)
 "bv" = (
-/obj/structure/fluff/broken_flooring{
-	icon_state = "pile"
-	},
+/obj/structure/broken_flooring/pile/directional/south,
 /turf/template_noop,
 /area/template_noop)
 "bw" = (
 /obj/structure/lattice,
-/obj/structure/fluff/broken_flooring{
-	name = "broken plating";
-	icon_state = "plating";
-	dir = 1
+/obj/structure/broken_flooring/plating/directional/north{
+	name = "broken plating"
 	},
 /turf/template_noop,
 /area/ruin/unpowered)
 "bx" = (
-/obj/structure/fluff/broken_flooring{
-	name = "broken plating";
-	icon_state = "plating";
-	dir = 4
+/obj/structure/broken_flooring/plating/directional/east{
+	name = "broken plating"
 	},
 /obj/structure/lattice,
 /turf/template_noop,
 /area/ruin/unpowered)
 "by" = (
-/obj/structure/fluff/broken_flooring{
-	icon_state = "pile";
-	dir = 4
-	},
+/obj/structure/broken_flooring/pile/directional/east,
 /turf/open/floor/iron/airless,
 /area/ruin/unpowered)
 "bz" = (
 /obj/structure/lattice,
-/obj/structure/fluff/broken_flooring{
-	name = "broken plating";
-	icon_state = "plating";
-	dir = 4
+/obj/structure/broken_flooring/plating/directional/east{
+	name = "broken plating"
 	},
 /turf/template_noop,
 /area/ruin/unpowered)
 "bA" = (
-/obj/structure/fluff/broken_flooring{
-	icon_state = "singular"
-	},
+/obj/structure/broken_flooring/singular/directional/south,
 /turf/template_noop,
 /area/template_noop)
 "bC" = (
 /obj/structure/lattice,
-/obj/structure/fluff/broken_flooring{
-	dir = 1
-	},
+/obj/structure/broken_flooring/corner/directional/north,
 /turf/template_noop,
 /area/ruin/unpowered)
 "bD" = (
-/obj/structure/fluff/broken_flooring{
-	icon_state = "singular";
-	dir = 4
-	},
+/obj/structure/broken_flooring/singular/directional/east,
 /turf/open/floor/iron/airless,
 /area/ruin/unpowered)
 "bE" = (
 /obj/structure/lattice,
-/obj/structure/fluff/broken_flooring{
-	dir = 8
-	},
+/obj/structure/broken_flooring/corner/directional/west,
 /turf/template_noop,
 /area/ruin/unpowered)
 "bF" = (
 /obj/structure/lattice,
-/obj/structure/fluff/broken_flooring{
-	icon_state = "side";
-	dir = 4
-	},
+/obj/structure/broken_flooring/side/directional/east,
 /turf/template_noop,
 /area/ruin/unpowered)
 "bG" = (
-/obj/structure/fluff/broken_flooring{
-	icon_state = "singular";
-	dir = 4
-	},
+/obj/structure/broken_flooring/singular/directional/east,
 /turf/template_noop,
 /area/template_noop)
 "bH" = (
-/obj/structure/fluff/broken_flooring{
-	icon_state = "plating";
+/obj/structure/broken_flooring/plating/directional/south{
 	name = "broken plating"
 	},
 /obj/structure/lattice,
@@ -304,19 +241,16 @@
 /area/ruin/unpowered)
 "bI" = (
 /obj/structure/lattice,
-/obj/structure/fluff/broken_flooring{
-	name = "broken plating";
-	icon_state = "plating";
-	dir = 8
+/obj/structure/broken_flooring/plating/directional/west{
+	name = "broken plating"
 	},
 /turf/template_noop,
 /area/ruin/unpowered)
 "cI" = (
 /obj/structure/table/wood,
 /obj/item/plate,
-/turf/open/floor/plating/airless{
-	broken = 1
-	},
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/plating/airless,
 /area/ruin/unpowered)
 "hu" = (
 /obj/structure/table_frame,
@@ -324,9 +258,7 @@
 /area/ruin/unpowered)
 "if" = (
 /obj/structure/closet/secure_closet/freezer/fridge/open,
-/obj/machinery/light/broken{
-	dir = 1
-	},
+/obj/machinery/light/broken/directional/north,
 /turf/open/floor/iron/cafeteria/airless,
 /area/ruin/unpowered)
 "ig" = (
@@ -346,9 +278,8 @@
 "mz" = (
 /obj/item/stack/sheet/iron,
 /obj/item/clothing/head/utility/chefhat,
-/turf/open/floor/plating/airless{
-	broken = 1
-	},
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/plating/airless,
 /area/ruin/unpowered)
 "nf" = (
 /obj/item/plate,
@@ -377,17 +308,14 @@
 "vS" = (
 /obj/item/stack/sheet/iron,
 /obj/effect/turf_decal/tile/bar/opposingcorners,
-/turf/open/floor/plating/airless{
-	broken = 1
-	},
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/plating/airless,
 /area/ruin/unpowered)
 "yC" = (
 /turf/open/floor/iron/cafeteria/airless,
 /area/ruin/unpowered)
 "GI" = (
-/obj/machinery/light/broken{
-	dir = 8
-	},
+/obj/machinery/light/broken/directional/west,
 /obj/structure/table_frame,
 /turf/open/floor/iron/cafeteria/airless,
 /area/ruin/unpowered)

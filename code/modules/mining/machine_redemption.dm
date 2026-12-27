@@ -21,26 +21,27 @@
 	/// Variable that holds a timer which is used for callbacks to `send_console_message()`. Used for preventing multiple calls to this proc while the ORM is eating a stack of ores.
 	var/console_notify_timer
 	var/datum/techweb/stored_research
-	var/obj/item/disk/design_disk/inserted_disk
 	var/datum/component/remote_materials/materials
 
 /obj/machinery/mineral/ore_redemption/Initialize(mapload)
 	. = ..()
-	stored_research = new /datum/techweb/specialized/autounlocking/smelter
+	GLOB.autounlock_techwebs[/datum/techweb/autounlocking/smelter] ||= new /datum/techweb/autounlocking/smelter()
+	stored_research = GLOB.autounlock_techwebs[/datum/techweb/autounlocking/smelter]
 	materials = AddComponent(/datum/component/remote_materials, "orm", mapload, mat_container_flags=BREAKDOWN_FLAGS_ORM)
 
 /obj/machinery/mineral/ore_redemption/Destroy()
-	QDEL_NULL(stored_research)
+	stored_research = null
 	custom_materials = null
 	return ..()
 
 /obj/machinery/mineral/ore_redemption/RefreshParts()
+	. = ..()
 	var/ore_multiplier_temp = 1
-	for(var/obj/item/stock_parts/matter_bin/B in component_parts)
-		ore_multiplier_temp = 0.65 + (0.35 * B.rating)
-	for(var/obj/item/stock_parts/micro_laser/L in component_parts)
-		ore_multiplier += (0.20 * L.rating)
-	ore_multiplier = round(ore_multiplier_temp, 0.01)
+	for(var/datum/stock_part/matter_bin/B in component_parts)
+		ore_multiplier_temp = 0.65 + (0.35 * B.tier)
+	for(var/datum/stock_part/micro_laser/L in component_parts)
+		ore_multiplier_temp += (0.25 * L.tier)
+	ore_multiplier = min(round(ore_multiplier_temp, 0.01), 3) // i dont want that stupid 0.05 in my text
 
 /obj/machinery/mineral/ore_redemption/examine(mob/user)
 	. = ..()
@@ -49,7 +50,7 @@
 	if(panel_open)
 		. += span_notice("Alt-click to rotate the input and output direction.")
 
-/obj/machinery/mineral/ore_redemption/proc/smelt_ore(obj/item/stack/ore/O)
+/obj/machinery/mineral/ore_redemption/proc/smelt_ore(obj/item/stack/ore/O, mob/user)
 	if(QDELETED(O))
 		return
 	var/datum/component/material_container/mat_container = materials.mat_container
@@ -72,28 +73,30 @@
 	else
 		if(O?.refined_type)
 			stored_points += O.points * O.amount
-		var/list/stack_mats = O.get_material_composition(BREAKDOWN_FLAGS_ORM)
-		var/mats = stack_mats & mat_container.materials
-		var/amount = O.amount
+		var/list/stack_materials = O.get_material_composition(BREAKDOWN_FLAGS_ORM)
+		var/input_ore_amount = O.amount
+		var/output_sheet_amount = input_ore_amount * ore_multiplier
+		var/list/materials_per_sheet = list()
+		for(var/datum/material/material as anything in stack_materials & mat_container.materials)
+			materials_per_sheet[material] = stack_materials[material] / input_ore_amount
 		mat_container.insert_item(O, ore_multiplier, breakdown_flags=BREAKDOWN_FLAGS_ORM) //insert it
-		materials.silo_log(src, "smelted", amount, "someone", mats)
+		materials.silo_log(src, "smelted", output_sheet_amount, "sheets", materials_per_sheet, user)
 		qdel(O)
 
 /obj/machinery/mineral/ore_redemption/proc/can_smelt_alloy(datum/design/D)
 	var/datum/component/material_container/mat_container = materials.mat_container
-	if(!mat_container || D.make_reagents.len)
+	if(!mat_container || D.make_reagent)
 		return FALSE
 
 	var/build_amount = 0
 
-	for(var/mat in D.materials)
-		var/amount = D.materials[mat]
+	for(var/mat, amount in D.materials)
 		var/datum/material/redemption_mat_amount = mat_container.materials[mat]
 
 		if(!amount || !redemption_mat_amount)
 			return FALSE
 
-		var/smeltable_sheets = FLOOR(redemption_mat_amount / amount, 1)
+		var/smeltable_sheets = floor(redemption_mat_amount / amount)
 
 		if(!smeltable_sheets)
 			return FALSE
@@ -105,9 +108,9 @@
 
 	return build_amount
 
-/obj/machinery/mineral/ore_redemption/proc/process_ores(list/ores_to_process)
+/obj/machinery/mineral/ore_redemption/proc/process_ores(list/ores_to_process, mob/user)
 	for(var/ore in ores_to_process)
-		smelt_ore(ore)
+		smelt_ore(ore, user)
 
 /obj/machinery/mineral/ore_redemption/proc/send_console_message()
 	var/datum/component/material_container/mat_container = materials.mat_container
@@ -148,11 +151,12 @@
 
 	if(istype(target, /obj/structure/ore_box))
 		var/obj/structure/ore_box/box = target
-		process_ores(box.contents)
+		process_ores(box.contents, box.pulledby)
 		box.ui_update()
 	else if(istype(target, /obj/item/stack/ore))
 		var/obj/item/stack/ore/O = target
-		smelt_ore(O)
+		var/mob/user = O.pulledby
+		smelt_ore(O, user)
 	else
 		return
 
@@ -169,7 +173,7 @@
 	else
 		unregister_input_turf() // someone just un-wrenched us, unregister the turf
 
-/obj/machinery/mineral/ore_redemption/attackby(obj/item/W, mob/user, params)
+/obj/machinery/mineral/ore_redemption/attackby(obj/item/W, mob/user, list/modifiers)
 	if(default_unfasten_wrench(user, W))
 		return
 	if(default_deconstruction_screwdriver(user, "ore_redemption-open", "ore_redemption", W))
@@ -179,31 +183,28 @@
 		return
 
 	if(!powered())
+		if(istype(W, /obj/item/stack/ore))
+			return COMPONENT_CANCEL_ATTACK_CHAIN
 		return ..()
-
-	if(istype(W, /obj/item/disk/design_disk))
-		if(user.transferItemToLoc(W, src))
-			inserted_disk = W
-			return TRUE
 
 	var/obj/item/stack/ore/O = W
 	if(istype(O))
-		if(O.refined_type == null)
+		if(isnull(O.refined_type))
 			to_chat(user, span_notice("[O] has already been refined!"))
 			return
-
+		smelt_ore(O, user)
+		return COMPONENT_CANCEL_ATTACK_CHAIN
 	return ..()
 
-/obj/machinery/mineral/ore_redemption/AltClick(mob/living/user)
-	if(!user.canUseTopic(src, BE_CLOSE))
-		return
-	if(panel_open)
-		input_dir = turn(input_dir, -90)
-		output_dir = turn(output_dir, -90)
-		to_chat(user, span_notice("You change [src]'s I/O settings, setting the input to [dir2text(input_dir)] and the output to [dir2text(output_dir)]."))
-		unregister_input_turf() // someone just rotated the input and output directions, unregister the old turf
-		register_input_turf() // register the new one
-		return TRUE
+/obj/machinery/mineral/ore_redemption/click_alt(mob/living/user)
+	if(!panel_open)
+		return CLICK_ACTION_BLOCKING
+	input_dir = turn(input_dir, -90)
+	output_dir = turn(output_dir, -90)
+	to_chat(user, span_notice("You change [src]'s I/O settings, setting the input to [dir2text(input_dir)] and the output to [dir2text(output_dir)]."))
+	unregister_input_turf() // someone just rotated the input and output directions, unregister the old turf
+	register_input_turf() // register the new one
+	return CLICK_ACTION_SUCCESS
 
 
 /obj/machinery/mineral/ore_redemption/ui_state(mob/user)
@@ -223,17 +224,24 @@
 	data["materials"] = list()
 	var/datum/component/material_container/mat_container = materials.mat_container
 	if (mat_container)
-		for(var/mat in mat_container.materials)
-			var/datum/material/M = mat
-			var/amount = mat_container.materials[M]
+		for(var/datum/material/material as anything in mat_container.materials)
+			var/amount = mat_container.materials[material]
 			var/sheet_amount = amount / MINERAL_MATERIAL_AMOUNT
-			var/ref = REF(M)
-			data["materials"] += list(list("name" = M.name, "id" = ref, "amount" = sheet_amount, "value" = ore_values[M.type]))
+			data["materials"] += list(list(
+				"name" = material.name,
+				"ref" = REF(material),
+				"amount" = sheet_amount,
+				"value" = ore_values[material.type],
+			))
 
 		data["alloys"] = list()
-		for(var/v in stored_research.researched_designs)
-			var/datum/design/D = SSresearch.techweb_design_by_id(v)
-			data["alloys"] += list(list("name" = D.name, "id" = D.id, "amount" = can_smelt_alloy(D)))
+		for(var/design_path in stored_research.researched_designs)
+			var/datum/design/alloy = SSresearch.techweb_designs[design_path]
+			data["alloys"] += list(list(
+				"name" = alloy.name,
+				"path" = design_path,
+				"amount" = can_smelt_alloy(alloy),
+			))
 	else
 		data["alloys"] = null // In case we lose mat_container while UI is open somehow
 
@@ -246,16 +254,6 @@
 	else
 		data["disconnected"] = null
 
-	data["diskDesigns"] = list()
-	data["hasDisk"] = FALSE
-	if(inserted_disk)
-		data["hasDisk"] = TRUE
-		if(inserted_disk.blueprints.len)
-			var/index = 1
-			for (var/datum/design/thisdesign in inserted_disk.blueprints)
-				if(thisdesign)
-					data["diskDesigns"] += list(list("name" = thisdesign.name, "index" = index, "canupload" = thisdesign.build_type&SMELTER))
-				index++
 	return data
 
 /obj/machinery/mineral/ore_redemption/ui_act(action, params)
@@ -283,13 +281,15 @@
 		if("Release")
 			if(!mat_container)
 				return
+			if(materials.silo && !materials.silo.can_user_access(usr))
+				return TRUE
 
 			if(materials.on_hold())
 				to_chat(usr, span_warning("Mineral access is on hold, please contact the quartermaster."))
 			else if(!allowed(usr)) //Check the ID inside, otherwise check the user
 				to_chat(usr, span_warning("Required access not found."))
 			else
-				var/datum/material/mat = locate(params["id"])
+				var/datum/material/mat = locate(params["ref"])
 
 				var/amount = mat_container.materials[mat]
 				if(!amount)
@@ -300,61 +300,36 @@
 				if(!stored_amount)
 					return
 
-				var/desired = 0
-				if (params["sheets"])
-					desired = text2num(params["sheets"])
-				else
-					desired = input("How many sheets?", "How many sheets would you like to smelt?", 1) as null|num
-
-				var/sheets_to_remove = round(min(desired,50,stored_amount))
+				var/desired = text2num(params["sheets"])
+				var/sheets_to_remove = round(min(desired, 50, stored_amount))
 
 				var/count = mat_container.retrieve_sheets(sheets_to_remove, mat, get_step(src, output_dir))
 				var/list/mats = list()
 				mats[mat] = MINERAL_MATERIAL_AMOUNT
-				materials.silo_log(src, "released", -count, "sheets", mats)
+				materials.silo_log(src, "released", -count, "sheets", mats, usr)
 				//Logging deleted for quick coding
-				. = TRUE
-		if("diskInsert")
-			var/obj/item/disk/design_disk/disk = usr.get_active_held_item()
-			if(istype(disk))
-				if(!usr.transferItemToLoc(disk,src))
-					return
-				inserted_disk = disk
-				. = TRUE
-			else
-				to_chat(usr, span_warning("Not a valid Design Disk!"))
-		if("diskEject")
-			if(inserted_disk)
-				usr.put_in_hands(inserted_disk)
-				inserted_disk = null
-				. = TRUE
-		if("diskUpload")
-			var/n = text2num(params["design"])
-			if(inserted_disk && inserted_disk.blueprints && inserted_disk.blueprints[n])
-				stored_research.add_design(inserted_disk.blueprints[n])
 				. = TRUE
 		if("Smelt")
 			if(!mat_container)
 				return
+			if(materials.silo && !materials.silo.can_user_access(usr))
+				return TRUE
 			if(materials.on_hold())
 				to_chat(usr, span_warning("Mineral access is on hold, please contact the quartermaster."))
 				return
-			var/alloy_id = params["id"]
-			var/datum/design/alloy = stored_research.isDesignResearchedID(alloy_id)
+			var/alloy_path = text2path(params["path"])
+			if(!stored_research.researched_designs[alloy_path])
+				return
+			var/datum/design/alloy = SSresearch.techweb_designs[alloy_path]
+
 			var/mob/living/user = usr
 			var/obj/item/card/id/user_id_card = user.get_idcard(TRUE)
 			if((check_access(user_id_card) || allowed(usr)) && alloy)
-				var/smelt_amount = can_smelt_alloy(alloy)
-				var/desired = 0
-				if (params["sheets"])
-					desired = text2num(params["sheets"])
-				else
-					desired = input("How many sheets?", "How many sheets would you like to smelt?", 1) as null|num
-				var/amount = round(min(desired,50,smelt_amount))
+				var/amount = round(min(text2num(params["sheets"]), 50, can_smelt_alloy(alloy)))
 				if(amount < 1) //no negative mats
 					return
 				mat_container.use_materials(alloy.materials, amount)
-				materials.silo_log(src, "released", -amount, "sheets", alloy.materials)
+				materials.silo_log(src, "released", -amount, "sheets", alloy.materials, usr)
 				var/output
 				if(ispath(alloy.build_path, /obj/item/stack/sheet))
 					output = new alloy.build_path(src, amount)

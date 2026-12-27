@@ -1,10 +1,18 @@
-import { binaryInsertWith, sortBy } from 'common/collections';
-import { createSearch } from 'common/string';
+import { binaryInsertWith } from 'common/collections';
+import { sortBy } from 'es-toolkit';
 import { ReactNode } from 'react';
-import { ButtonCheckbox } from 'tgui/components/Button';
+import {
+  Box,
+  Button,
+  Flex,
+  Icon,
+  Input,
+  Section,
+  Tooltip,
+} from 'tgui-core/components';
+import { createSearch } from 'tgui-core/string';
 
 import { useBackend, useLocalState } from '../../backend';
-import { Box, Flex, Icon, Input, Section, Tooltip } from '../../components';
 import { PreferencesMenuData } from './data';
 import features from './preferences/features';
 import { FeatureValueInput } from './preferences/features/base';
@@ -57,7 +65,7 @@ const binaryInsertPreference = (
 ) => binaryInsertWith(collection, value, (child) => child.name);
 
 const sortByName = (array: [string, PreferenceChild[]][]) =>
-  sortBy(array, ([name]) => name);
+  sortBy(array, [([name]) => name]);
 
 export const GamePreferencesPage = (props) => {
   const { act, data } = useBackend<PreferencesMenuData>();
@@ -159,7 +167,7 @@ export const GamePreferencesPage = (props) => {
   }
 
   const sortByName = (array: [string, PreferenceChild[]][]) =>
-    sortBy(array, ([name]) => name);
+    sortBy(array, [([name]) => name]);
 
   const sortByManual = (entries) => {
     let result: any[] = [];
@@ -223,7 +231,7 @@ export const GamePreferencesPage = (props) => {
 
   const sortByNameTyped = (
     array: [string, Record<string, PreferenceChild[]>][],
-  ) => sortBy(array, ([name]) => name);
+  ) => sortBy(array, [([name]) => name]);
 
   const search = createSearch(
     searchText,
@@ -301,18 +309,18 @@ export const GamePreferencesPage = (props) => {
             fluid
             placeholder="Search options"
             value={searchText}
-            onInput={(_, value) => setSearchText(value)}
+            onChange={(value) => setSearchText(value)}
           />
         </Flex.Item>
         <Flex.Item>
-          <ButtonCheckbox
+          <Button.Checkbox
             checked={advancedSettings}
             onClick={() => {
               setAdvancedSettings(!advancedSettings);
             }}
           >
             Show Advanced Settings
-          </ButtonCheckbox>
+          </Button.Checkbox>
         </Flex.Item>
       </Flex>
     </TabbedMenu>

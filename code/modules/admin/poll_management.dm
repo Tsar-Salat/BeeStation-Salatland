@@ -123,7 +123,7 @@ SELECT p.text, count(*)
 				qdel(query_get_poll_results)
 				return
 			while(query_get_poll_results.NextRow())
-				output += "<tr><td>[query_get_poll_results.item[1]]</td><td>[query_get_poll_results.item[2]]</td></tr>"
+				output += "<tr><td>[html_encode("[query_get_poll_results.item[1]]")]</td><td>[html_encode("[query_get_poll_results.item[2]]")]</td></tr>"
 			qdel(query_get_poll_results)
 		//Provide lists of ckeys and their answers
 		if (POLLTYPE_TEXT)
@@ -145,7 +145,7 @@ SELECT ckey, replytext
 				qdel(query_get_poll_results)
 				return
 			while(query_get_poll_results.NextRow())
-				output += "<tr><td>[query_get_poll_results.item[1]]</td><td>[query_get_poll_results.item[2]]</td></tr>"
+				output += "<tr><td>[html_encode("[query_get_poll_results.item[1]]")]</td><td>[html_encode("[query_get_poll_results.item[2]]")]</td></tr>"
 			qdel(query_get_poll_results)
 		//Show each option, how many times it was rated for each and then the average
 		if (POLLTYPE_RATING)
@@ -165,7 +165,7 @@ SELECT p.text, pv.rating, COUNT(*)
 				qdel(query_get_poll_results)
 				return
 			while(query_get_poll_results.NextRow())
-				output += "<tr><td>[query_get_poll_results.item[1]]</td><td>[query_get_poll_results.item[2]]</td><td>[query_get_poll_results.item[3]]</td></tr>"
+				output += "<tr><td>[html_encode("[query_get_poll_results.item[1]]")]</td><td>[html_encode("[query_get_poll_results.item[2]]")]</td><td>[html_encode("[query_get_poll_results.item[3]]")]</td></tr>"
 			qdel(query_get_poll_results)
 		if (POLLTYPE_IRV)
 			to_chat(usr, span_warning("View results for instant runoff voting is not currently supported."))
@@ -328,8 +328,7 @@ SELECT p.text, pv.rating, COUNT(*)
 					output += "<hr style='background:#000000; border:0; height:3px'>"
 	var/datum/browser/panel = new(usr, "pmpanel", "Poll Management Panel", 780, 640)
 	panel.add_stylesheet("admin_panelscss", 'html/admin/admin_panels.css')
-	if(usr.client.prefs.read_player_preference(/datum/preference/toggle/tgui_fancy)) //some browsers (IE8) have trouble with unsupported css3 elements that break the panel's functionality, so we won't load those if a user is in no frills tgui mode since that's for similar compatability support
-		panel.add_stylesheet("admin_panelscss3", 'html/admin/admin_panels_css3.css')
+	panel.add_stylesheet("admin_panelscss3", 'html/admin/admin_panels_css3.css')
 	panel.set_content(jointext(output, ""))
 	panel.open()
 
@@ -638,8 +637,7 @@ SELECT p.text, pv.rating, COUNT(*)
 		panel_height = 320
 	var/datum/browser/panel = new(usr, "popanel", "Poll Option Panel", 370, panel_height)
 	panel.add_stylesheet("admin_panelscss", 'html/admin/admin_panels.css')
-	if(usr.client.prefs.read_player_preference(/datum/preference/toggle/tgui_fancy)) //some browsers (IE8) have trouble with unsupported css3 elements that break the panel's functionality, so we won't load those if a user is in no frills tgui mode since that's for similar compatability support
-		panel.add_stylesheet("admin_panelscss3", 'html/admin/admin_panels_css3.css')
+	panel.add_stylesheet("admin_panelscss3", 'html/admin/admin_panels_css3.css')
 	panel.set_content(jointext(output, ""))
 	panel.open()
 

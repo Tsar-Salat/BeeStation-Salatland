@@ -21,12 +21,16 @@ GLOBAL_LIST_EMPTY(bodycontainers) //Let them act as spawnpoints for revenants an
 	density = TRUE
 	anchored = TRUE
 	max_integrity = 400
-
-	var/obj/structure/tray/connected = null
-	var/locked = FALSE
+	pass_flags_self = LETPASSTHROW | PASSSTRUCTURE
 	dir = SOUTH
+
+	///The morgue tray this container will open/close to put/take things in/out.
+	var/obj/structure/tray/connected
+	///Boolean on whether we're locked and will not allow the tray to be opened.
+	var/locked = FALSE
 	var/message_cooldown
 	var/breakout_time = 600
+	radiation_shield = TRUE   // Blocks external radiation when closed
 
 /obj/structure/bodycontainer/Initialize(mapload)
 	. = ..()
@@ -82,7 +86,7 @@ GLOBAL_LIST_EMPTY(bodycontainers) //Let them act as spawnpoints for revenants an
 		return
 	return attack_hand(user)
 
-/obj/structure/bodycontainer/attackby(obj/P, mob/user, params)
+/obj/structure/bodycontainer/attackby(obj/P, mob/user, list/modifiers)
 	add_fingerprint(user)
 	if(istype(P, /obj/item/pen))
 		if(!user.is_literate())
@@ -91,7 +95,7 @@ GLOBAL_LIST_EMPTY(bodycontainers) //Let them act as spawnpoints for revenants an
 		var/t = stripped_input(user, "What would you like the label to be?", "[name]", null)
 		if (user.get_active_held_item() != P)
 			return
-		if(!user.canUseTopic(src, BE_CLOSE))
+		if(!user.can_perform_action(src))
 			return
 		if (t)
 			name = "[initial(name)]- '[t]'"
@@ -155,9 +159,13 @@ GLOBAL_LIST_EMPTY(bodycontainers) //Let them act as spawnpoints for revenants an
 	desc = "Used to keep bodies in until someone fetches them. Now includes a high-tech alert system."
 	icon_state = "morgue1"
 	dir = EAST
+	interaction_flags_click = ALLOW_SILICON_REACH|ALLOW_RESTING
+
+	/// Whether or not this morgue beeps to alert parameds of revivable corpses.
 	var/beeper = TRUE
-	var/beep_cooldown = 50
-	var/next_beep = 0
+	/// The minimum time between beeps.
+	var/beep_cooldown = 5 SECONDS
+	COOLDOWN_DECLARE(beep_timer)
 
 /obj/structure/bodycontainer/morgue/Initialize(mapload)
 	. = ..()
@@ -168,35 +176,37 @@ GLOBAL_LIST_EMPTY(bodycontainers) //Let them act as spawnpoints for revenants an
 	. = ..()
 	. += span_notice("The speaker is [beeper ? "enabled" : "disabled"]. Alt-click to toggle it.")
 
-/obj/structure/bodycontainer/morgue/AltClick(mob/user)
-	if(!user.canUseTopic(src, !issilicon(user)))
-		return
+/obj/structure/bodycontainer/morgue/click_alt(mob/user)
 	beeper = !beeper
 	to_chat(user, span_notice("You turn the speaker function [beeper ? "on" : "off"]."))
+	return CLICK_ACTION_SUCCESS
 
 /obj/structure/bodycontainer/morgue/update_icon()
 	if (!connected || connected.loc != src) // Open or tray is gone.
 		icon_state = "morgue0"
-	else
-		if(contents.len == 1)  // Empty
-			icon_state = "morgue1"
-		else
-			icon_state = "morgue2" // Dead, brainded mob.
-			var/list/compiled = recursive_mob_check(src, 0, 0) // Search for mobs in all contents.
-			if(!length(compiled)) // No mobs?
-				icon_state = "morgue3"
-				return
+		return
 
-			for(var/mob/living/M in compiled)
-				var/mob/living/mob_occupant = get_mob_or_brainmob(M)
-				if(mob_occupant.client && !mob_occupant.suiciding && !HAS_TRAIT(mob_occupant, TRAIT_BADDNA))
-					icon_state = "morgue4" // Cloneable
-					if(mob_occupant.stat == DEAD && beeper)
-						if(world.time > next_beep)
-							playsound(src, 'sound/weapons/smg_empty_alarm.ogg', 50, 0) //Clone them you blind fucks
-							next_beep = world.time + beep_cooldown
-					break
+	if(length(contents) == 1) // Empty. 1 means the tray inside.
+		icon_state = "morgue1"
+		return
 
+	var/list/mob_list = recursive_mob_check(src, client_check=FALSE, sight_check=FALSE) // Search for mobs in all contents.
+	if(!length(mob_list)) // No mobs found
+		icon_state = "morgue3"
+		return
+
+	icon_state = "morgue2" // Mobs found, but client-less
+	for(var/each_mob in mob_list)
+		var/mob/living/mob_occupant = isliving(each_mob) ? each_mob : get_brainmob(each_mob, finds_mmi = TRUE)
+		if(isnull(mob_occupant))
+			continue
+		if(!mob_occupant.client || mob_occupant.suiciding || HAS_TRAIT(mob_occupant, TRAIT_BADDNA))
+			continue
+		icon_state = "morgue4" // Living mobs are there
+		if(mob_occupant.stat == DEAD && beeper && COOLDOWN_FINISHED(src, beep_timer))
+			playsound(src, 'sound/weapons/gun/general/empty_alarm.ogg', 50, 0) //Clone them you blind fucks
+			COOLDOWN_START(src, beep_timer, beep_cooldown)
+			return
 
 /obj/item/paper/guides/jobs/medical/morgue
 	name = "morgue memo"
@@ -321,10 +331,13 @@ GLOBAL_LIST_EMPTY(crematoriums)
 	icon = 'icons/obj/stationobjs.dmi'
 	density = TRUE
 	layer = BELOW_OBJ_LAYER
-	var/obj/structure/bodycontainer/connected = null
 	anchored = TRUE
-	pass_flags_self = LETPASSTHROW
+	pass_flags_self = PASSTABLE | LETPASSTHROW
+
 	max_integrity = 350
+
+	///The bodycontainer we are a tray to.
+	var/obj/structure/bodycontainer/connected
 
 /obj/structure/tray/Destroy()
 	if(connected)
@@ -337,8 +350,8 @@ GLOBAL_LIST_EMPTY(crematoriums)
 	new /obj/item/stack/sheet/iron (loc, 2)
 	qdel(src)
 
-/obj/structure/tray/attack_paw(mob/user)
-	return attack_hand(user)
+/obj/structure/tray/attack_paw(mob/user, list/modifiers)
+	return attack_hand(user, modifiers)
 
 /obj/structure/tray/attack_robot(mob/user, list/modifiers)
 	return attack_hand(user, modifiers)
@@ -347,18 +360,13 @@ GLOBAL_LIST_EMPTY(crematoriums)
 	. = ..()
 	if(.)
 		return
-	if (src.connected)
+	if (connected)
 		connected.close()
 		add_fingerprint(user)
 	else
 		to_chat(user, span_warning("That's not connected to anything!"))
 
-/obj/structure/tray/attack_robot(mob/user)
-	if(!user.Adjacent(src))
-		return
-	return attack_hand(user)
-
-/obj/structure/tray/attackby(obj/P, mob/user, params)
+/obj/structure/tray/attackby(obj/P, mob/user, list/modifiers)
 	if(!istype(P, /obj/item/riding_offhand))
 		return ..()
 
@@ -367,11 +375,15 @@ GLOBAL_LIST_EMPTY(crematoriums)
 	if(carried_mob == user) //Piggyback user.
 		return
 	user.unbuckle_mob(carried_mob)
-	MouseDrop_T(carried_mob, user)
+	mouse_drop_receive(carried_mob, user)
 
-/obj/structure/tray/MouseDrop_T(atom/movable/O as mob|obj, mob/user)
-	if(!ismovable(O) || O.anchored || !Adjacent(user) || !user.Adjacent(O) || O.loc == user)
+/obj/structure/tray/mouse_drop_receive(atom/movable/O as mob|obj, mob/user, params)
+	if(!ismovable(O) || O.anchored || O.loc == user)
 		return
+	if(isliving(user))
+		var/mob/living/living_user = user
+		if(living_user.body_position == LYING_DOWN)
+			return
 	if(!ismob(O))
 		if(!istype(O, /obj/structure/closet/body_bag))
 			return
@@ -379,16 +391,9 @@ GLOBAL_LIST_EMPTY(crematoriums)
 		var/mob/M = O
 		if(M.buckled)
 			return
-	if(!ismob(user) || user.incapacitated)
-		return
-	if(isliving(user))
-		var/mob/living/L = user
-		if(L.body_position == LYING_DOWN)
-			return
 	O.forceMove(src.loc)
 	if (user != O)
 		visible_message(span_warning("[user] stuffs [O] into [src]."))
-	return
 
 /*
  * Crematorium tray
@@ -409,7 +414,7 @@ GLOBAL_LIST_EMPTY(crematoriums)
 	name = "morgue tray"
 	desc = "Apply corpse before closing."
 	icon_state = "morguet"
-	pass_flags_self = PASSTABLE|LETPASSTHROW
+	pass_flags_self = PASSTABLE | LETPASSTHROW
 
 /obj/structure/tray/m_tray/CanAllowThrough(atom/movable/mover, border_dir)
 	. = ..()
@@ -417,3 +422,14 @@ GLOBAL_LIST_EMPTY(crematoriums)
 		return
 	if(locate(/obj/structure/table) in get_turf(mover))
 		return TRUE
+
+// Helper proc to check if a mob is inside any shielded structure (morgue, etc.)
+/mob/living/proc/is_in_shielded_bodycontainer()
+	var/atom/current = src.loc
+	while(current && !isturf(current))
+		if(istype(current, /obj/structure))
+			var/obj/structure/S = current
+			if(S.radiation_shield)
+				return TRUE
+		current = current.loc
+	return FALSE

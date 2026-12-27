@@ -72,7 +72,10 @@
 		var/mob/new_character = generate_ruleset_body(chosen_candidate)
 		finish_setup(new_character)
 
-		notify_ghosts("[chosen_candidate] has been picked for the [src] ruleset!", source = new_character, action = NOTIFY_ORBIT, header = "Something Interesting!")
+		notify_ghosts(
+			"[chosen_candidate] has been picked for the [src] ruleset!",
+			source = new_character,
+		)
 
 	return DYNAMIC_EXECUTE_SUCCESS
 
@@ -117,6 +120,8 @@
 		return
 
 	poll = null
+	if(SSdynamic.midround_waiting_ruleset == src)
+		SSdynamic.midround_waiting_ruleset = null
 	source.end_poll()
 
 	// Pick our candidates
@@ -128,7 +133,10 @@
 		var/mob/new_character = generate_ruleset_body(chosen_candidate)
 		finish_setup(new_character)
 
-		notify_ghosts("[chosen_candidate] has been picked for the [src] ruleset!", source = new_character, action = NOTIFY_ORBIT, header = "Something Interesting!")
+		notify_ghosts(
+			"[chosen_candidate] has been picked for the [src] ruleset!",
+			source = new_character,
+		)
 
 
 /**
@@ -188,15 +196,13 @@
 	antag_datum = /datum/antagonist/wizard
 	points_cost = 50
 	weight = 4
+	minimum_players_required = 20
 
 /datum/dynamic_ruleset/midround/ghost/wizard/get_poll_icon()
 	return /obj/item/clothing/head/wizard
 
 /datum/dynamic_ruleset/midround/ghost/wizard/get_spawn_locations()
 	spawn_locations = GLOB.wizardstart
-	for(var/obj/effect/landmark/start/wizard/spawnpoint in GLOB.wizardstart)
-		if(isturf(spawnpoint.loc))
-			spawn_locations += spawnpoint.loc
 
 /datum/dynamic_ruleset/midround/ghost/wizard/finish_setup(mob/new_character)
 	. = ..()
@@ -225,8 +231,8 @@
 	return /obj/machinery/nuclearbomb
 
 /datum/dynamic_ruleset/midround/ghost/nuclear_assault/finish_setup(mob/new_character)
-	new_character.mind.special_role = ROLE_OPERATIVE
-	new_character.mind.set_assigned_role(ROLE_OPERATIVE)
+	new_character.mind.set_assigned_role(SSjob.get_job_type(/datum/job/nuclear_operative))
+	new_character.mind.special_role = ROLE_NUCLEAR_OPERATIVE
 
 	if(has_made_leader)
 		return ..()
@@ -248,7 +254,7 @@
 	severity = DYNAMIC_MIDROUND_HEAVY
 	antag_datum = /datum/antagonist/blob
 	points_cost = 50
-	minimum_players_required = 13
+	minimum_players_required = 20
 	weight = 4
 	use_spawn_locations = FALSE
 
@@ -279,29 +285,24 @@
 	return /mob/living/carbon/alien/larva
 
 /datum/dynamic_ruleset/midround/ghost/xenomorph_infestation/generate_ruleset_body(mob/dead/observer/chosen_mob)
-	var/mob/living/carbon/alien/larva/new_xeno = new()
-	new_xeno.move_into_vent(pick_n_take(spawn_locations))
+	var/obj/machinery/atmospherics/components/unary/vent_pump/chosen_vent = pick_n_take(spawn_locations)
+	var/mob/living/carbon/alien/larva/new_xeno = new(chosen_vent)
+	new_xeno.move_into_vent(chosen_vent)
 
 	new_xeno.key = chosen_mob.key
 
 	return new_xeno
 
 /datum/dynamic_ruleset/midround/ghost/xenomorph_infestation/get_spawn_locations()
-	for(var/obj/machinery/atmospherics/components/unary/vent_pump/vent in GLOB.machines)
-		if(QDELETED(vent))
+	for(var/obj/machinery/atmospherics/components/unary/vent_pump/vent as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/atmospherics/components/unary/vent_pump))
+		if(!is_station_level(vent.loc.z) || vent.welded)
 			continue
 
-		if(is_station_level(vent.loc.z) && !vent.welded)
-			var/datum/pipenet/vent_parent = vent.parents[1]
-
-			// Nothing is connected to the vent
-			if(!vent_parent)
-				continue
-			// Stop xenos from getting stuck in small networks
-			if(length(vent_parent.other_atmos_machines) < 20)
-				continue
-
-			spawn_locations += vent
+		var/datum/pipenet/vent_parent = vent.parents[1]
+		// Stop xenos from getting stuck in small networks
+		if(length(vent_parent?.other_atmos_machines) < 20)
+			continue
+		spawn_locations += vent
 
 //////////////////////////////////////////////
 //                                          //
@@ -315,7 +316,7 @@
 	antag_datum = /datum/antagonist/space_dragon
 	points_cost = 40
 	weight = 4
-	minimum_players_required = 10
+	minimum_players_required = 20
 
 /datum/dynamic_ruleset/midround/ghost/space_dragon/get_poll_icon()
 	return /mob/living/simple_animal/hostile/space_dragon
@@ -405,7 +406,6 @@
 
 /datum/dynamic_ruleset/midround/ghost/abductors/finish_setup(mob/new_character)
 	new_character.mind.special_role = ROLE_ABDUCTOR
-	new_character.mind.set_assigned_role(ROLE_ABDUCTOR)
 
 	if(!has_made_leader)
 		has_made_leader = TRUE
@@ -436,7 +436,6 @@
 
 /datum/dynamic_ruleset/midround/ghost/lone_abductor/finish_setup(mob/new_character)
 	new_character.mind.special_role = ROLE_ABDUCTOR
-	new_character.mind.set_assigned_role(ROLE_ABDUCTOR)
 
 	team = new
 	new_character.mind.add_antag_datum(antag_datum, team, ruleset = src)
@@ -495,6 +494,7 @@
 	drafted_players_amount = 2
 	points_cost = 40
 	weight = 4
+	minimum_players_required = 10
 
 	var/datum/team/spiders/team
 
@@ -502,8 +502,9 @@
 	return /mob/living/simple_animal/hostile/poison/giant_spider/broodmother
 
 /datum/dynamic_ruleset/midround/ghost/spiders/generate_ruleset_body(mob/dead/observer/chosen_mob)
-	var/mob/living/simple_animal/hostile/poison/giant_spider/broodmother/broodmother_body = new()
-	broodmother_body.move_into_vent(pick_n_take(spawn_locations))
+	var/obj/machinery/atmospherics/components/unary/vent_pump/chosen_vent = pick_n_take(spawn_locations)
+	var/mob/living/simple_animal/hostile/poison/giant_spider/broodmother/broodmother_body = new(chosen_vent)
+	broodmother_body.move_into_vent(chosen_vent)
 
 	broodmother_body.fed += 3
 	broodmother_body.lay_eggs.update_buttons()
@@ -522,21 +523,15 @@
 	spider_antag.set_spider_team(team)
 
 /datum/dynamic_ruleset/midround/ghost/spiders/get_spawn_locations()
-	for(var/obj/machinery/atmospherics/components/unary/vent_pump/vent in GLOB.machines)
-		if(QDELETED(vent))
+	for(var/obj/machinery/atmospherics/components/unary/vent_pump/vent as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/atmospherics/components/unary/vent_pump))
+		if(!is_station_level(vent.loc.z) || vent.welded)
 			continue
 
-		if(is_station_level(vent.loc.z) && !vent.welded)
-			var/datum/pipenet/vent_parent = vent.parents[1]
-
-			// Nothing is connected to the vent
-			if(!vent_parent)
-				continue
-			// Stop xenos from getting stuck in small networks
-			if(length(vent_parent.other_atmos_machines) < 20)
-				continue
-
-			spawn_locations += vent
+		var/datum/pipenet/vent_parent = vent.parents[1]
+		// Stop xenos from getting stuck in small networks
+		if(length(vent_parent?.other_atmos_machines) < 20)
+			continue
+		spawn_locations += vent
 
 //////////////////////////////////////////////
 //                                          //
@@ -592,12 +587,44 @@
 	var/mob/living/simple_animal/hostile/morph/morph_body = new(pick(spawn_locations))
 	morph_body.key = chosen_mob.key
 
-	SEND_SOUND(morph_body, sound('sound/magic/mutate.ogg'))
+	morph_body.playsound_local(null, 'sound/magic/mutate.ogg', 100)
 
 	return morph_body
 
 /datum/dynamic_ruleset/midround/ghost/morph/get_spawn_locations()
 	spawn_locations = GLOB.xeno_spawn
+
+//////////////////////////////////////////////
+//                                          //
+//        SPACE CHANGELING (MEDIUM)         //
+//                                          //
+//////////////////////////////////////////////
+
+/datum/dynamic_ruleset/midround/ghost/space_changeling
+	name = "Space Changeling"
+	severity = DYNAMIC_MIDROUND_MEDIUM
+	antag_datum = /datum/antagonist/changeling/space
+	points_cost = 30
+	weight = 4
+
+/datum/dynamic_ruleset/midround/ghost/space_changeling/get_poll_icon()
+	return /obj/effect/meteor/meaty/changeling
+
+/datum/dynamic_ruleset/midround/ghost/space_changeling/finish_setup(mob/new_character)
+	. = ..()
+	var/obj/effect/meteor/meaty/changeling/changeling_meteor = new(pick(spawn_locations), get_random_station_turf())
+	new_character.forceMove(changeling_meteor)
+
+	new_character.playsound_local(null, 'sound/magic/mutate.ogg', 100)
+
+/datum/dynamic_ruleset/midround/ghost/space_changeling/get_spawn_locations()
+	if (SSmapping.is_planetary())
+		return ..() // carp spawn
+
+	// Yes, spawn_locations will only contain one element, but I don't care since it's randomly generated.
+	var/start_z = pick(SSmapping.levels_by_trait(ZTRAIT_STATION))
+	var/start_side = pick(GLOB.cardinals)
+	spawn_locations += spaceDebrisStartLoc(start_side, start_z)
 
 //////////////////////////////////////////////
 //                                          //
@@ -616,7 +643,7 @@
 	return /obj/item/card/id/prisoner
 
 /datum/dynamic_ruleset/midround/ghost/prisoners/get_spawn_locations()
-	for(var/obj/effect/landmark/prisonspawn/spawnpoint in GLOB.landmarks_list)
+	for(var/obj/effect/landmark/start/prisoner/spawnpoint in GLOB.start_landmarks_list)
 		if(isturf(spawnpoint.loc))
 			spawn_locations += spawnpoint.loc
 

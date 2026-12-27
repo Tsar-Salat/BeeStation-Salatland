@@ -7,13 +7,11 @@
 	smoothing_groups = list(SMOOTH_GROUP_COMPUTERS)
 	canSmoothWith = list(SMOOTH_GROUP_COMPUTERS)
 	density = TRUE
-	use_power = IDLE_POWER_USE
-	idle_power_usage = 50 WATT
-	active_power_usage = 300 WATT	// Code does not care for this at all yet
 	max_integrity = 200
 	integrity_failure = 0.5
 	armor_type = /datum/armor/machinery_computer
-	clicksound = "keyboard"
+	clicksound = /datum/sound_effect/keyboard_clicks
+	clickvol = 10
 	light_system = STATIC_LIGHT
 	light_range = 1
 	light_power = 0.5
@@ -25,9 +23,6 @@
 	var/time_to_screwdrive = 20
 	var/authenticated = FALSE
 
-	///Should the [icon_state]_broken overlay be shown as an emissive or regular overlay?
-	var/broken_overlay_emissive = FALSE
-
 /datum/armor/machinery_computer
 	fire = 40
 	acid = 20
@@ -38,10 +33,9 @@
 	QUEUE_SMOOTH_NEIGHBORS(src)
 	power_change()
 
-/obj/machinery/computer/MouseDrop_T(atom/dropping, mob/user, params)
+/obj/machinery/computer/mouse_drop_receive(mob/living/dropping, mob/user, params)
 	. = ..()
-
-	//Adds the component only once. We do it here & not in Initialize() because there are tons of windows & we don't want to add to their init times
+	// We add the component only once here & not in Initialize() because there are tons of computers & we don't want to add to their init times
 	LoadComponent(/datum/component/leanable, dropping)
 
 /obj/machinery/computer/Destroy()
@@ -59,7 +53,6 @@
 		icon_screen = "ratvar[rand(1, 3)]"
 		icon_keyboard = "ratvar_key[rand(1, 2)]"
 		icon_state = "ratvarcomputer"
-		broken_overlay_emissive = TRUE
 		smoothing_groups = null
 		QUEUE_SMOOTH_NEIGHBORS(src)
 		smoothing_flags = NONE
@@ -70,7 +63,6 @@
 		clockwork = FALSE
 		icon_screen = initial(icon_screen)
 		icon_keyboard = initial(icon_keyboard)
-		broken_overlay_emissive = initial(broken_overlay_emissive)
 		smoothing_flags = initial(smoothing_flags)
 		smoothing_groups = list(SMOOTH_GROUP_COMPUTERS)
 		canSmoothWith = list(SMOOTH_GROUP_COMPUTERS)
@@ -111,8 +103,6 @@
 		set_light(TRUE)
 
 /obj/machinery/computer/screwdriver_act(mob/living/user, obj/item/I)
-	if(..())
-		return TRUE
 	if(circuit && !(flags_1&NODECONSTRUCT_1))
 		to_chat(user, span_notice("You start to disconnect the monitor..."))
 		if(I.use_tool(src, user, time_to_screwdrive, volume=50))
@@ -125,7 +115,7 @@
 			if(machine_stat & BROKEN)
 				playsound(src.loc, 'sound/effects/hit_on_shattered_glass.ogg', 70, 1)
 			else
-				playsound(src.loc, 'sound/effects/glasshit.ogg', 75, 1)
+				playsound(src.loc, 'sound/effects/glass/glasshit.ogg', 75, 1)
 		if(BURN)
 			playsound(src.loc, 'sound/items/welder.ogg', 100, 1)
 
@@ -134,7 +124,7 @@
 		return
 	. = ..()
 	if(.)
-		playsound(loc, 'sound/effects/glassbr3.ogg', 100, TRUE)
+		playsound(loc, 'sound/effects/glass/glassbr3.ogg', 100, TRUE)
 		set_light(0)
 
 /obj/machinery/computer/emp_act(severity)
@@ -179,5 +169,15 @@
 /obj/machinery/computer/add_context_self(datum/screentip_context/context, mob/user, obj/item/item)
 	context.use_cache()
 	context.add_attack_hand_action("Interact")
-	if(circuit && !(flags_1&NODECONSTRUCT_1))
+	if(circuit && !(flags_1 & NODECONSTRUCT_1))
 		context.add_left_click_tool_action("Deconstruct", TOOL_SCREWDRIVER)
+
+/obj/machinery/computer/ui_interact(mob/user, datum/tgui/ui)
+	SHOULD_CALL_PARENT(TRUE)
+	. = ..()
+	update_use_power(ACTIVE_POWER_USE)
+
+/obj/machinery/computer/ui_close(mob/user)
+	SHOULD_CALL_PARENT(TRUE)
+	. = ..()
+	update_use_power(IDLE_POWER_USE)

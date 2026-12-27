@@ -1,22 +1,33 @@
+/// Checks if z is allowed(or not) by list/allowed_z. If the list has zero length, we regard that as allowed
+#define IS_Z_ALLOWED(comp, my_z) (!length(comp.allowed_z) || (my_z in comp.allowed_z))
+
 /obj/machinery/computer/camera_advanced
 	name = "advanced camera console"
 	desc = "Used to access the various cameras on the station."
 	icon_screen = "cameras"
 	icon_keyboard = "security_key"
-	var/list/z_lock = list() // Lock use to these z levels
+	var/list/allowed_z = list() // Lock use to these z levels
 	var/lock_override = NONE
 	var/mob/camera/ai_eye/remote/eyeobj
 	var/mob/living/current_user = null
-	var/list/networks = list("ss13")
-	var/datum/action/innate/camera_off/off_action = new
-	var/datum/action/innate/camera_jump/jump_action = new
-	///Camera action button to move up a Z level
-	var/datum/action/innate/camera_multiz_up/move_up_action = new
-	///Camera action button to move down a Z level
-	var/datum/action/innate/camera_multiz_down/move_down_action = new
+	var/list/compatible_camera_networks = list(CAMERA_NETWORK_STATION)
+	var/create_camera_mob_on_computer = FALSE // Xenobio console needs this
+
+	/// Typepath of the action button we use as "off"
+	/// It's a typepath so subtypes can give it fun new names
+	var/datum/action/innate/camera_off/off_action = /datum/action/innate/camera_off
+	/// Typepath for jumping
+	var/datum/action/innate/camera_jump/jump_action = /datum/action/innate/camera_jump
+	/// Typepath of the move up action
+	var/datum/action/innate/camera_multiz_up/move_up_action = /datum/action/innate/camera_multiz_up
+	/// Typepath of the move down action
+	var/datum/action/innate/camera_multiz_down/move_down_action = /datum/action/innate/camera_multiz_down
+
+	/// List of all actions to give to a user when they're well, granted actions
 	var/list/actions = list()
+
 	///Should we supress any view changes?
-	var/should_supress_view_changes  = TRUE
+	var/should_supress_view_changes = TRUE
 	light_color = LIGHT_COLOR_RED
 
 	/// if TRUE, this will be visible to ghosts and player user, and automatically transfer ghost orbits to camera eye when used.
@@ -33,16 +44,31 @@
 
 /obj/machinery/computer/camera_advanced/Initialize(mapload)
 	. = ..()
-	for(var/i in networks)
-		networks -= i
-		networks += LOWER_TEXT(i)
 	if(lock_override)
 		if(lock_override & CAMERA_LOCK_STATION)
-			z_lock |= SSmapping.levels_by_trait(ZTRAIT_STATION)
+			allowed_z |= SSmapping.levels_by_trait(ZTRAIT_STATION)
 		if(lock_override & CAMERA_LOCK_MINING)
-			z_lock |= SSmapping.levels_by_trait(ZTRAIT_MINING)
+			allowed_z |= SSmapping.levels_by_trait(ZTRAIT_MINING)
 		if(lock_override & CAMERA_LOCK_CENTCOM)
-			z_lock |= SSmapping.levels_by_trait(ZTRAIT_CENTCOM)
+			allowed_z |= SSmapping.levels_by_trait(ZTRAIT_CENTCOM)
+
+	if(off_action)
+		actions += new off_action(src)
+	if(jump_action)
+		actions += new jump_action(src)
+	if(move_up_action)
+		actions += new move_up_action(src)
+	if(move_down_action)
+		actions += new move_down_action(src)
+
+/obj/machinery/computer/camera_advanced/Destroy()
+	if(current_user)
+		remove_eye_control(current_user)
+		current_user = null
+	ConcealCameraMob()
+	QDEL_NULL(eyeobj)
+	QDEL_LIST(actions)
+	return ..()
 
 /obj/machinery/computer/camera_advanced/attack_ghost(mob/dead/observer/ghost)
 	. = ..()
@@ -75,36 +101,29 @@
 	RevealCameraMob()
 
 /obj/machinery/computer/camera_advanced/proc/RevealCameraMob()
-	if(reveal_camera_mob && eyeobj)
+	if(!eyeobj)
+		return
+
+	if(reveal_camera_mob)
 		eyeobj.visible_icon = TRUE
 		eyeobj.invisibility = INVISIBILITY_OBSERVER
 		if(current_user) // indent is correct: do not transfer ghosts unless it's revealed
 			current_user.transfer_observers_to(eyeobj, temporary = TRUE)
 
 /obj/machinery/computer/camera_advanced/proc/ConcealCameraMob()
-	if(reveal_camera_mob && eyeobj)
+	if(!eyeobj)
+		return
+
+	if(reveal_camera_mob)
 		eyeobj.visible_icon = FALSE
 		eyeobj.invisibility = INVISIBILITY_ABSTRACT
-	if(current_user && eyeobj) // indent is correct: transfer ghosts when nobody uses
+	if(current_user) // indent is correct: transfer ghosts when nobody uses
 		eyeobj.send_observers_back_to_original_orbit() // send ghosts back to their original orbit
 		eyeobj.transfer_observers_to(current_user) // if a ghost started observing an eye at first, the return proc won't work.
 
 /obj/machinery/computer/camera_advanced/proc/GrantActions(mob/living/user)
-	if(off_action)
-		off_action.Grant(user)
-		actions += off_action
-
-	if(jump_action)
-		jump_action.Grant(user)
-		actions += jump_action
-
-	if(move_up_action)
-		move_up_action.Grant(user)
-		actions += move_up_action
-
-	if(move_down_action)
-		move_down_action.Grant(user)
-		actions += move_down_action
+	for(var/datum/action/to_grant as anything in actions)
+		to_grant.Grant(user)
 
 /obj/machinery/proc/remove_eye_control(mob/living/user)
 	SIGNAL_HANDLER // this should be stated at parent
@@ -113,10 +132,10 @@
 /obj/machinery/computer/camera_advanced/remove_eye_control(mob/living/user)
 	if(!user)
 		return
-	for(var/V in actions)
-		var/datum/action/A = V
-		A.Remove(user)
-	actions.Cut()
+
+	for(var/datum/action/to_remove as anything in actions)
+		to_remove.Remove(user)
+
 	for(var/datum/camerachunk/camerachunk as anything in eyeobj.visibleCameraChunks)
 		camerachunk.remove(eyeobj)
 	user.set_mob_eye_to(MOB_EYE_SELF)
@@ -133,21 +152,11 @@
 	user.remote_control = null
 	current_user = null
 	user.unset_machine()
-	playsound(src, 'sound/machines/terminal_off.ogg', 25, FALSE)
+	playsound(src, 'sound/machines/terminal/terminal_off.ogg', 25, FALSE)
 
 /obj/machinery/computer/camera_advanced/check_eye(mob/user)
 	if( (machine_stat & (NOPOWER|BROKEN)) || (!Adjacent(user) && !user.has_unlimited_silicon_privilege) || user.is_blind() || user.incapacitated )
 		user.unset_machine()
-
-/obj/machinery/computer/camera_advanced/Destroy()
-	if(current_user)
-		remove_eye_control(current_user)
-		current_user = null
-	ConcealCameraMob()
-	if(eyeobj)
-		QDEL_NULL(eyeobj)
-	QDEL_LIST(actions)
-	return ..()
 
 /obj/machinery/computer/camera_advanced/on_unset_machine(mob/M)
 	if(M == current_user)
@@ -158,6 +167,13 @@
 
 /obj/machinery/computer/camera_advanced/abductor/can_use(mob/user)
 	if(!isabductor(user))
+		return FALSE
+	return ..()
+
+/obj/machinery/computer/camera_advanced/xenobio/can_use(mob/user)
+	var/area/myarea = get_area(src)
+	if(myarea.area_flags & XENOBIOLOGY_CONSOLE_DISALLOWED)
+		to_chat(user, span_warning("[myarea.name] is not allowed for the Xenobiology. Please rebuild the console at somewhere else."))
 		return FALSE
 	return ..()
 
@@ -180,26 +196,37 @@ SCREENTIP_ATTACK_HAND(/obj/machinery/computer/camera_advanced, "Use")
 		CreateEye()
 
 	if(!eyeobj.eye_initialized)
-		var/turf/camera_location
 		var/turf/myturf = get_turf(src)
-		if(eyeobj.use_static) // I don't honestly get what this code means. Feel free to nuke....
-			if((!z_lock.len || (myturf.z in z_lock)) && GLOB.cameranet.checkTurfVis(myturf))
-				camera_location = myturf
-			else
-				for(var/obj/machinery/camera/C in GLOB.cameranet.cameras)
-					if(!C.can_use() || z_lock.len && !(C.z in z_lock))
-						continue
-					var/list/network_overlap = networks & C.network
-					if(network_overlap.len)
-						camera_location = get_turf(C)
-						break
-		else
-			camera_location = myturf
-			if(z_lock.len && !(myturf.z in z_lock))
-				camera_location = locate(round(world.maxx/2), round(world.maxy/2), z_lock[1])
+		var/turf/camera_location = myturf
 
+		if(create_camera_mob_on_computer) // ignore the logic below that calculates the camera location
+			pass()
+		else if(!eyeobj.use_static && !IS_Z_ALLOWED(src, myturf.z))
+			camera_location = locate(round(world.maxx/2), round(world.maxy/2), allowed_z[1])
+
+		else if(eyeobj.use_static)
+			for(var/obj/machinery/camera/each_camera as anything in GLOB.cameranet.cameras)
+				// Putthing these in a condition line makes it hard to read.
+				var/result = \
+					(!IS_Z_ALLOWED(src, each_camera.z) || \
+					!length(each_camera.network) || \
+					!length(each_camera.network & compatible_camera_networks) || \
+					!each_camera.can_use() || \
+					!eyeobj.is_valid_area(get_area(each_camera)))
+				if(result)
+					continue
+				camera_location = get_turf(each_camera)
+				break
 
 		if(isturf(camera_location))
+			var/area/myarea = get_area(camera_location)
+			if(!eyeobj.is_valid_area(get_area(camera_location)))
+				stack_trace("The camera console([src]) wants to create the camera eye at improper area: [myarea.name]. Redirecting to the camera console loc.")
+				camera_location = myturf
+				if(get_area(camera_location) == myarea)
+					stack_trace("Camera eye (of [src]) is created at the improper area despite the code tried to redirect its spawn turf.")
+			if(!IS_Z_ALLOWED(src, camera_location.z))
+				stack_trace("Camera eye (of [src]) is created at a not-allowed z.")
 			eyeobj.eye_initialized = TRUE
 			eyeobj.abstract_move(camera_location)
 
@@ -237,12 +264,13 @@ SCREENTIP_ATTACK_HAND(/obj/machinery/computer/camera_advanced, "Use")
 
 	camera_observers -= user
 	user.set_mob_eye_to(MOB_EYE_SELF)
-	if(user.client)
+	var/client/user_client = user.canon_client
+	if(user_client)
 		for(var/datum/camerachunk/camerachunk as anything in eyeobj.visibleCameraChunks)
-			camerachunk.single_remove(eyeobj, user.client)
-		user.client.view_size.unsupress()
+			camerachunk.single_remove(eyeobj, user_client)
+		user_client.view_size.unsupress()
 		if(camera_sprite_for_observers)
-			user.client.images -= camera_sprite_for_observers
+			user_client.images -= camera_sprite_for_observers
 		eyeobj.send_observers_back_to_original_orbit(user) // return my ghosts back, leaving others there.
 	UnregisterSignal(user, list(COMSIG_MOB_LOGOUT, COMSIG_MOVABLE_MOVED))
 
@@ -302,7 +330,7 @@ SCREENTIP_ATTACK_HAND(/obj/machinery/computer/camera_advanced, "Use")
 		return eye_user.client
 	return null
 
-/mob/camera/ai_eye/remote/setLoc(destination)
+/mob/camera/ai_eye/remote/setLoc(turf/destination, force_update = FALSE)
 	if(eye_user)
 		destination = get_turf(destination)
 		if (destination)
@@ -313,7 +341,7 @@ SCREENTIP_ATTACK_HAND(/obj/machinery/computer/camera_advanced, "Use")
 		update_ai_detect_hud()
 
 		if(use_static)
-			GLOB.cameranet.visibility(src, GetViewerClient(), null, use_static)
+			GLOB.cameranet.update_camera_visibility(src, GetViewerClient(), null, use_static)
 
 		if(visible_icon)
 			if(!user_image)
@@ -367,8 +395,8 @@ SCREENTIP_ATTACK_HAND(/obj/machinery/computer/camera_advanced, "Use")
 
 	var/list/L = list()
 
-	for (var/obj/machinery/camera/cam in GLOB.cameranet.cameras)
-		if(origin.z_lock.len && !(cam.z in origin.z_lock))
+	for (var/obj/machinery/camera/cam as anything in GLOB.cameranet.cameras)
+		if(!IS_Z_ALLOWED(origin, cam.z) || !remote_eye.is_valid_area(get_area(cam)))
 			continue
 		L.Add(cam)
 
@@ -377,27 +405,27 @@ SCREENTIP_ATTACK_HAND(/obj/machinery/computer/camera_advanced, "Use")
 	var/list/T = list()
 
 	for (var/obj/machinery/camera/netcam in L)
-		var/list/tempnetwork = netcam.network & origin.networks
+		var/list/tempnetwork = netcam.network & origin.compatible_camera_networks
 		if (length(tempnetwork))
 			if(!netcam.c_tag)
 				continue
 			T["[netcam.c_tag][netcam.can_use() ? null : " (Deactivated)"]"] = netcam
 
-	playsound(origin, 'sound/machines/terminal_prompt.ogg', 25, FALSE)
+	playsound(origin, 'sound/machines/terminal/terminal_prompt.ogg', 25, FALSE)
 	var/camera = tgui_input_list(usr, "Camera to view", "Cameras", T)
 	if(isnull(camera))
 		return
 	if(isnull(T[camera]))
 		return
 	var/obj/machinery/camera/final = T[camera]
-	playsound(src, "terminal_type", 25, 0)
+	playsound(src, /datum/sound_effect/terminal_type, 25, FALSE)
 	if(final)
-		playsound(origin, 'sound/machines/terminal_prompt_confirm.ogg', 25, FALSE)
+		playsound(origin, 'sound/machines/terminal/terminal_prompt_confirm.ogg', 25, FALSE)
 		remote_eye.setLoc(get_turf(final))
 		owner.overlay_fullscreen("flash", /atom/movable/screen/fullscreen/flash/static)
 		owner.clear_fullscreen("flash", 3) //Shorter flash than normal since it's an ~~advanced~~ console!
 	else
-		playsound(origin, 'sound/machines/terminal_prompt_deny.ogg', 25, FALSE)
+		playsound(origin, 'sound/machines/terminal/terminal_prompt_deny.ogg', 25, FALSE)
 
 /datum/action/innate/camera_multiz_up
 	name = "Move up a floor"
@@ -427,3 +455,5 @@ SCREENTIP_ATTACK_HAND(/obj/machinery/computer/camera_advanced, "Use")
 		to_chat(owner, span_notice("You move downwards."))
 	else
 		to_chat(owner, span_notice("You couldn't move downwards!"))
+
+#undef IS_Z_ALLOWED

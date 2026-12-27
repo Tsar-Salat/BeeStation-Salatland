@@ -29,8 +29,22 @@
 /obj/item/computer_hardware/hard_drive/on_remove(obj/item/modular_computer/remove_from, mob/user)
 	. = ..()
 	remove_from.shutdown_computer()
+	unlink_programs(remove_from)
+
+/// Closes any of our programs that are still running on the computer we were removed from, and makes them all forget it
+/obj/item/computer_hardware/hard_drive/proc/unlink_programs(obj/item/modular_computer/remove_from)
+	for(var/datum/computer_file/program/program in stored_files)
+		if(program == remove_from.active_program || (program in remove_from.idle_threads))
+			remove_from.idle_threads -= program
+			if(program == remove_from.active_program)
+				remove_from.active_program = null
+			if(program.program_state != PROGRAM_STATE_KILLED)
+				program.kill_program(forced = TRUE)
+		program.set_computer(null)
 
 /obj/item/computer_hardware/hard_drive/on_install(obj/item/modular_computer/install_into, mob/living/user)
+	for(var/datum/computer_file/program/program in stored_files)
+		program.set_computer(install_into)
 	// We don't want to install again if they remove the drive
 	if(has_been_installed)
 		return
@@ -68,11 +82,11 @@
 /obj/item/computer_hardware/hard_drive/update_overclocking(mob/living/user, obj/item/tool)
 	if(hacked)
 		virus_lethality = 1
-		balloon_alert(user, "<font color='#e06eb1'>Update:</font> // Patch installed // <font color='#00ff73'>VXPatch.dll</font>")
+		balloon_alert(user, "<font color='#e06eb1'>Update:</font> // Patch installed // <font color='#00ff73'>VXPatch.dll</font>", show_in_chat = FALSE)
 		to_chat(user, "<span class='cfc_magenta'>Update:</span> // Patch installed // <span class='cfc_bluegreen'>VXPatch.dll</span>")
 	else
 		virus_lethality = 0
-		balloon_alert(user, "<font color='#e06eb1'>Update:</font> // Traces of <font color='#00ff73'>VXPatch.dll</font> erased.")
+		balloon_alert(user, "<font color='#e06eb1'>Update:</font> // Traces of <font color='#00ff73'>VXPatch.dll</font> erased.", show_in_chat = FALSE)
 		to_chat(user, "<span class='cfc_magenta'>Update:</span> // Traces of <span class='cfc_bluegreen'>VXPatch.dll</span> erased.")
 
 // Use this proc to add file to the drive. Returns 1 on success and 0 on failure. Contains necessary sanity checks.
@@ -167,6 +181,10 @@
 	return null
 
 /obj/item/computer_hardware/hard_drive/Destroy()
+	var/obj/item/modular_computer/old_computer = holder
+	if(old_computer)
+		old_computer.forget_component(src) // Virus programs delete the disk they're on when closed, don't let them find us again
+		unlink_programs(old_computer)
 	QDEL_LIST(stored_files)
 	return ..()
 
@@ -235,6 +253,11 @@
 	store_file(new /datum/computer_file/program/borg_self_monitor(src))
 	store_file(new /datum/computer_file/program/computerconfig(src)) // Computer configuration utility, allows hardware control and displays more info than status bar
 	store_file(new /datum/computer_file/program/filemanager(src)) // File manager, allows text editor functions and basic file manipulation.
+
+/obj/item/computer_hardware/hard_drive/small/pda/ipc/install_default_programs()
+	store_file(new /datum/computer_file/program/ipc_self_monitor(src))
+	store_file(new /datum/computer_file/program/computerconfig(src))
+	store_file(new /datum/computer_file/program/filemanager(src))
 
 // Syndicate variant - very slight better
 /obj/item/computer_hardware/hard_drive/small/syndicate

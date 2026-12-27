@@ -34,7 +34,7 @@
 	pushed_mob.forceMove(loc)
 	return ..()
 
-/obj/structure/altar_of_gods/attackby(obj/item/I, mob/living/user, params)
+/obj/structure/altar_of_gods/attackby(obj/item/I, mob/living/user, list/modifiers)
 	if(istype(I, /obj/item/nullrod))
 		if(user.mind?.holy_role == NONE)
 			to_chat(user, span_warning("Only the faithful may control the disposition of [src]!"))
@@ -65,4 +65,4 @@
 	icon = 'icons/obj/religion.dmi'
 	light_power = 2
 	var/cooldowntime = 0
-	break_sound = 'sound/effects/glassbr2.ogg'
+	break_sound = 'sound/effects/glass/glassbr2.ogg'

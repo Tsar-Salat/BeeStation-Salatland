@@ -5,7 +5,6 @@
 	icon_screen = "shuttle"
 	icon_keyboard = "tech_key"
 	light_color = LIGHT_COLOR_CYAN
-	req_access = list( )
 	possible_destinations = "whiteship_home"
 
 	var/datum/weakref/designator_ref = null
@@ -94,7 +93,7 @@
 	calculated_engine_count = 0
 	calculated_consumption = 0
 	//Consume fuel
-	for(var/obj/machinery/shuttle/engine/E as() in shuttle_engines)
+	for(var/obj/machinery/shuttle/engine/E as anything in shuttle_engines)
 		var/valid_thruster = FALSE
 		//Void thrusters don't need heaters
 		if(E.needs_heater)
@@ -146,7 +145,7 @@
 
 /obj/machinery/computer/shuttle_flight/custom_shuttle/proc/get_fuel()
 	var/amount = 0
-	for(var/obj/machinery/shuttle/engine/E as() in shuttle_engines)
+	for(var/obj/machinery/shuttle/engine/E as anything in shuttle_engines)
 		var/obj/machinery/atmospherics/components/unary/shuttle/heater/shuttle_heater = E.attached_heater?.resolve()
 		if(!shuttle_heater)
 			continue
@@ -198,20 +197,19 @@
 	if(port && (shuttleId == initial(shuttleId) || override))
 		linkShuttle(port.id)
 
-/obj/machinery/computer/shuttle_flight/custom_shuttle/attackby(obj/item/I, mob/living/user, params)
+/obj/machinery/computer/shuttle_flight/custom_shuttle/attackby(obj/item/I, mob/living/user, list/modifiers)
 	. = ..()
 	if(istype(I, /obj/item/shuttle_creator) && !designator_ref)
 		if(!user.transferItemToLoc(I,src))
 			return
 		designator_ref = WEAKREF(I)
-		playsound(src, 'sound/machines/terminal_insert_disc.ogg', 50, 0)
+		playsound(src, 'sound/machines/terminal/terminal_insert_disc.ogg', 50, 0)
 
-/obj/machinery/computer/shuttle_flight/custom_shuttle/AltClick(mob/user)
-	if(!user.canUseTopic(src, BE_CLOSE))
-		return
+/obj/machinery/computer/shuttle_flight/custom_shuttle/click_alt(mob/user)
 	var/obj/item/shuttle_creator/designator = designator_ref?.resolve()
 	if(!designator)
-		return
-	if(!istype(user) || !Adjacent(user) || !user.put_in_active_hand(designator))
+		return NONE
+	if(!Adjacent(user) || !user.put_in_active_hand(designator))
 		designator.forceMove(drop_location())
 	designator_ref = null
+	return CLICK_ACTION_SUCCESS

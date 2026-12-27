@@ -51,12 +51,13 @@
 		return
 	edit_emitter(user)
 
-/obj/effect/sound_emitter/AltClick(mob/user)
-	if(!user.canUseTopic(src))
-		return
-	if(check_rights_for(user.client, R_SOUND))
-		activate(user)
-		to_chat(user, span_notice("Sound emitter activated."))
+/obj/effect/sound_emitter/click_alt(mob/user)
+	if(!check_rights_for(user.client, R_SOUND))
+		return CLICK_ACTION_BLOCKING
+
+	activate(user)
+	to_chat(user, span_notice("Sound emitter activated."))
+	return CLICK_ACTION_SUCCESS
 
 /obj/effect/sound_emitter/proc/edit_emitter(mob/user)
 	var/dat = ""
@@ -126,27 +127,33 @@
 	edit_emitter(user) //Refresh the UI to see our changes
 
 /obj/effect/sound_emitter/proc/activate(mob/user)
-	var/list/hearing_mobs = list()
 	if(motus_operandi == SOUND_EMITTER_LOCAL)
 		playsound(src, sound_file, sound_volume, FALSE)
 		return
-	switch(emitter_range)
-		if(SOUND_EMITTER_RADIUS)
-			for(var/mob/M in GLOB.player_list)
-				if(get_dist(src, M) <= play_radius)
-					hearing_mobs += M
-		if(SOUND_EMITTER_ZLEVEL)
-			for(var/mob/M in GLOB.player_list)
-				if(M.get_virtual_z_level() == get_virtual_z_level())
-					hearing_mobs += M
-		if(SOUND_EMITTER_GLOBAL)
-			hearing_mobs = GLOB.player_list.Copy()
-	for(var/mob/M in hearing_mobs)
-		if(M.client.prefs.read_player_preference(/datum/preference/toggle/sound_midi))
-			M.playsound_local(M, sound_file, sound_volume, FALSE, channel = CHANNEL_ADMIN, pressure_affected = FALSE)
+
+	var/list/mob/hearing_mobs = list()
+	for(var/mob/player_mob as anything in GLOB.player_list)
+		if(emitter_range == SOUND_EMITTER_RADIUS && get_dist(src, player_mob) > play_radius)
+			continue
+		if(emitter_range == SOUND_EMITTER_ZLEVEL && player_mob.get_virtual_z_level() != get_virtual_z_level())
+			continue
+		hearing_mobs += player_mob
+
+	var/turf/our_turf = get_turf(src)
+	for(var/mob/hearing_mob as anything in hearing_mobs)
+		hearing_mob.playsound_local(
+			turf_source = our_turf,
+			soundin = sound_file,
+			vol = sound_volume,
+			vary = FALSE,
+			channel = CHANNEL_ADMIN,
+			pressure_affected = FALSE,
+			volume_preference = /datum/preference/numeric/volume/sound_midi_volume,
+		)
+
 	if(user)
 		log_admin("[ADMIN_LOOKUPFLW(user)] activated a sound emitter with file \"[sound_file]\" at [AREACOORD(src)]")
-	flick("shield1", src)
+	z_flick("shield1", src)
 
 #undef SOUND_EMITTER_LOCAL
 #undef SOUND_EMITTER_DIRECT

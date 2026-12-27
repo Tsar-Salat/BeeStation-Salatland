@@ -70,7 +70,7 @@
 					race = "Humanoid"
 
 				// NT knows a lot about slimes, but not aliens. Can identify slimes
-				else if(ispath(mobtype, /mob/living/simple_animal/slime))
+				else if(ispath(mobtype, /mob/living/basic/slime))
 					race = "Slime"
 
 				// sometimes M gets deleted prematurely for AIs... just check the job
@@ -158,6 +158,7 @@
 	return FALSE
 
 /obj/machinery/computer/telecomms/server/ui_interact(mob/user, datum/tgui/ui)
+	. = ..()
 	ui = SStgui.try_update_ui(user, src, ui)
 	if (!ui)
 		ui = new(user, src, "ServerMonitor", name)

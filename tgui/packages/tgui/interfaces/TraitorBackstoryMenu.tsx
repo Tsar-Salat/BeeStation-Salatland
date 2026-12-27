@@ -1,4 +1,3 @@
-import { useBackend, useLocalState } from '../backend';
 import {
   Box,
   Button,
@@ -9,16 +8,12 @@ import {
   Stack,
   Tabs,
   Tooltip,
-} from '../components';
+} from 'tgui-core/components';
+
+import { useBackend, useLocalState } from '../backend';
 import { Window } from '../layouts';
 import { AntagInfoTraitorContent } from './AntagInfoTraitor';
-
-type Objective = {
-  count: number;
-  name: string;
-  explanation: string;
-  complete: boolean;
-};
+import { Objective } from './common/Objectives';
 
 type Backstory = {
   name: string;
@@ -186,13 +181,13 @@ const BackstoryInfo = ({ data, titleColor }) => {
         {data?.name}
       </Stack.Item>
       {data?.description?.split('\n').map((value, index) => (
-        <Stack.Item
-          key={'desc-' + index}
-          maxWidth="70vw"
-          dangerouslySetInnerHTML={{
-            __html: value,
-          }}
-        />
+        <Stack.Item key={'desc-' + index} maxWidth="70vw">
+          <Box
+            dangerouslySetInnerHTML={{
+              __html: value,
+            }}
+          />
+        </Stack.Item>
       ))}
     </>
   );
@@ -327,7 +322,7 @@ const SelectBackstoryMenu = ({
               className="Section Section-fill"
               style={{
                 padding: '0.66em 0.5em',
-                'overflow-y': 'scroll',
+                overflowY: 'scroll',
                 direction: 'rtl',
               }}
             >

@@ -11,7 +11,7 @@
 	viable_mobtypes = list(/mob/living/carbon/human)
 	desc = "Subject is possessed by the vengeful spirit of a parrot. Call the priest."
 	danger = DISEASE_MEDIUM
-	infectable_biotypes = MOB_ORGANIC | MOB_UNDEAD |  MOB_INORGANIC |  MOB_ROBOTIC
+	infectable_biotypes = MOB_ORGANIC | MOB_UNDEAD |  MOB_MINERAL |  MOB_ROBOTIC
 	bypasses_immunity = TRUE //2spook
 	var/mob/living/simple_animal/parrot/Poly/ghost/parrot
 
@@ -28,7 +28,7 @@
 	if(length(parrot.speech_buffer) && DT_PROB(parrot.speak_chance, delta_time)) // I'm not going to dive into polycode trying to adjust that probability. Enjoy doubled ghost parrot speach
 		affected_mob.say(pick(parrot.speech_buffer), forced = "parrot possession")
 
-/datum/disease/parrot_possession/cure()
+/datum/disease/parrot_possession/cure(add_resistance = FALSE)
 	if(parrot && parrot.loc == affected_mob)
 		parrot.forceMove(affected_mob.drop_location())
 		affected_mob.visible_message(span_danger("[parrot] is violently driven out of [affected_mob]!"), span_userdanger("[parrot] bursts out of your chest!"))

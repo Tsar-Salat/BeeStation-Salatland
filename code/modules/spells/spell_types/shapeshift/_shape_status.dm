@@ -32,7 +32,7 @@
 /datum/status_effect/shapechange_mob/on_apply()
 	caster_mob.mind?.transfer_to(owner)
 	caster_mob.forceMove(owner)
-	caster_mob.notransform = TRUE
+	ADD_TRAIT(caster_mob, TRAIT_NO_TRANSFORM, REF(src))
 	caster_mob.apply_status_effect(/datum/status_effect/grouped/stasis, STASIS_SHAPECHANGE_EFFECT)
 
 	RegisterSignal(owner, COMSIG_LIVING_PRE_WABBAJACKED, PROC_REF(on_pre_wabbajack))
@@ -86,7 +86,7 @@
 	UnregisterSignal(owner, list(COMSIG_LIVING_PRE_WABBAJACKED, COMSIG_LIVING_DEATH))
 	UnregisterSignal(caster_mob, list(COMSIG_QDELETING, COMSIG_LIVING_DEATH))
 
-	caster_mob.notransform = FALSE
+	REMOVE_TRAIT(caster_mob, TRAIT_NO_TRANSFORM, REF(src))
 	caster_mob.remove_status_effect(/datum/status_effect/grouped/stasis, STASIS_SHAPECHANGE_EFFECT)
 
 	var/atom/former_loc = owner.loc
@@ -175,8 +175,8 @@
 
 			owner.apply_damage(damage_to_apply, source_spell.convert_damage_type, forced = TRUE, spread_damage = TRUE)
 			// Only transfer blood if both mobs are supposed to have a blood volume
-			if (initial(owner.blood_volume) > 0 && initial(caster_mob.blood_volume) > 0 && !HAS_TRAIT(owner, TRAIT_NO_BLOOD) && !HAS_TRAIT(caster_mob, TRAIT_NO_BLOOD))
-				owner.blood_volume = caster_mob.blood_volume
+			if (CAN_HAVE_BLOOD(owner) && CAN_HAVE_BLOOD(caster_mob))
+				owner.set_blood_volume(caster_mob.get_blood_volume())
 
 	for(var/datum/action/bodybound_action as anything in caster_mob.actions)
 		if(bodybound_action.get_master() != caster_mob)
@@ -209,8 +209,8 @@
 	var/damage_to_apply = caster_mob.maxHealth * (owner.get_total_damage() / owner.maxHealth)
 	caster_mob.apply_damage(damage_to_apply, source_spell.convert_damage_type, forced = TRUE, spread_damage = TRUE)
 	// Only transfer blood if both mobs are supposed to have a blood volume
-	if (initial(owner.blood_volume) > 0 && initial(caster_mob.blood_volume) > 0 && !HAS_TRAIT(owner, TRAIT_NO_BLOOD) && !HAS_TRAIT(caster_mob, TRAIT_NO_BLOOD))
-		caster_mob.blood_volume = owner.blood_volume
+	if (CAN_HAVE_BLOOD(owner) && CAN_HAVE_BLOOD(caster_mob))
+		caster_mob.set_blood_volume(owner.get_blood_volume())
 
 /datum/status_effect/shapechange_mob/from_spell/on_shape_death(datum/source, gibbed)
 	var/datum/action/spell/shapeshift/source_spell = source_weakref.resolve()

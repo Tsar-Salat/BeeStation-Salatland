@@ -1,7 +1,4 @@
-import { sortBy } from 'common/collections';
-import { BooleanLike } from 'common/react';
-
-import { useBackend, useLocalState } from '../backend';
+import { sortBy } from 'es-toolkit';
 import {
   BlockQuote,
   Button,
@@ -12,7 +9,11 @@ import {
   Section,
   Stack,
   Tabs,
-} from '../components';
+} from 'tgui-core/components';
+import { clamp } from 'tgui-core/math';
+import { BooleanLike } from 'tgui-core/react';
+
+import { useBackend, useLocalState } from '../backend';
 import { Window } from '../layouts';
 
 type Data = {
@@ -67,7 +68,7 @@ export const WarrantConsole = (props) => {
 const RecordList = (props) => {
   const { act, data } = useBackend<Data>();
   const { records = [] } = data;
-  const sorted = sortBy(records, (record) => record.crew_name);
+  const sorted = sortBy(records, [(record) => record.crew_name]);
 
   const [selectedRecord, setSelectedRecord] = useLocalState<
     WarrantRecord | undefined
@@ -180,7 +181,7 @@ const CitationManager = (props) => {
             <RestrictedInput
               maxValue={fine}
               minValue={5}
-              onEnter={(event, value) => setPaying(value)}
+              onEnter={(value) => setPaying(clamp(value, 5, fine))}
               value={paying}
             />
             <Button.Confirm

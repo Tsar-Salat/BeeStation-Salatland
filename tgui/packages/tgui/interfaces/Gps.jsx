@@ -1,10 +1,18 @@
-import { map, sortBy } from 'common/collections';
-import { flow } from 'common/fp';
-import { clamp } from 'common/math';
-import { vecLength, vecSubtract } from 'common/vector';
+import { sortBy } from 'es-toolkit';
+import { map } from 'es-toolkit/compat';
+import {
+  Box,
+  Button,
+  Icon,
+  LabeledList,
+  Section,
+  Table,
+} from 'tgui-core/components';
+import { flow } from 'tgui-core/fp';
+import { clamp } from 'tgui-core/math';
+import { vecLength, vecSubtract } from 'tgui-core/vector';
 
 import { useBackend } from '../backend';
-import { Box, Button, Icon, LabeledList, Section, Table } from '../components';
 import { Window } from '../layouts';
 
 const coordsToVec = (coords) => map(coords.split(', '), parseFloat);
@@ -30,13 +38,12 @@ export const Gps = (props) => {
         return { ...signal, dist, index };
       }),
     (signals) =>
-      sortBy(
-        signals,
+      sortBy(signals, [
         // Signals with distance metric go first
         (signal) => signal.dist === undefined,
         // Sort alphabetically
         (signal) => signal.entrytag,
-      ),
+      ]),
   ])(data.signals || []);
   return (
     <Window width={470} height={clamp(325 + signals.length * 14, 325, 700)}>
@@ -88,9 +95,9 @@ export const Gps = (props) => {
             <Section title="Detected Signals">
               <Table>
                 <Table.Row bold>
-                  <Table.Cell content="Name" />
-                  <Table.Cell collapsing content="Direction" />
-                  <Table.Cell collapsing content="Coordinates" />
+                  <Table.Cell>Name</Table.Cell>
+                  <Table.Cell collapsing>Direction</Table.Cell>
+                  <Table.Cell collapsing>Coordinates</Table.Cell>
                 </Table.Row>
                 {signals.map((signal) => (
                   <Table.Row

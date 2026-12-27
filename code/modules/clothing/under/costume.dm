@@ -82,7 +82,17 @@
 	inhand_icon_state = "kilt"
 	body_parts_covered = CHEST|GROIN|LEGS|FEET
 	female_sprite_flags = FEMALE_UNIFORM_TOP_ONLY
-	can_adjust = FALSE
+	can_adjust = TRUE
+	dying_key = DYE_REGISTRY_JUMPSKIRT
+
+/obj/item/clothing/under/costume/kilt_great
+	name = "great kilt"
+	desc = "For the true Scotsman. Includes shoes and plaid."
+	icon_state = "kilt_great"
+	inhand_icon_state = "kilt_great"
+	body_parts_covered = CHEST|GROIN|LEGS|FEET
+	female_sprite_flags = FEMALE_UNIFORM_TOP_ONLY
+	can_adjust = TRUE
 	dying_key = DYE_REGISTRY_JUMPSKIRT
 
 /obj/item/clothing/under/costume/kilt/highlander
@@ -90,7 +100,7 @@
 
 /obj/item/clothing/under/costume/kilt/highlander/Initialize(mapload)
 	. = ..()
-	ADD_TRAIT(src, TRAIT_NODROP, HIGHLANDER)
+	ADD_TRAIT(src, TRAIT_NODROP, HIGHLANDER_TRAIT)
 
 /obj/item/clothing/under/costume/gladiator
 	name = "gladiator uniform"
@@ -118,8 +128,7 @@
 
 /obj/item/clothing/under/costume/maid/Initialize(mapload)
 	. = ..()
-	var/obj/item/clothing/accessory/maidapron/A = new (src)
-	attach_accessory(A)
+	attach_accessory(new /obj/item/clothing/accessory/maidapron())
 
 /obj/item/clothing/under/costume/geisha
 	name = "geisha suit"

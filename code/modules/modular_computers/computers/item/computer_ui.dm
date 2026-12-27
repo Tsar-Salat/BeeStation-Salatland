@@ -27,6 +27,9 @@
 			ui.close()
 		return FALSE
 
+	if(!user.can_read(src, check_for_light = FALSE))
+		return
+
 	// We are still here, that means there is no program loaded. Load the BIOS/ROM/OS/whatever you want to call it.
 	// This screen simply lists available programs and user may select them.
 	var/obj/item/computer_hardware/hard_drive/hard_drive = all_components[MC_HDD]
@@ -159,8 +162,19 @@
 
 // Handles user's GUI input
 /obj/item/modular_computer/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
-	if(..())
+	SHOULD_CALL_PARENT(TRUE)
+	. = ..()
+	if(.)
 		return
+
+	if(ishuman(usr) && !allow_chunky)
+		var/mob/living/carbon/human/human_user = usr
+		if(human_user.check_chunky_fingers())
+			balloon_alert(human_user, "fingers are too big!")
+			return TRUE
+
+	if(!issilicon(ui.user))
+		playsound(src, /datum/sound_effect/keyboard_clicks, 10, TRUE, FALSE)
 	if(device_theme == THEME_THINKTRONIC)
 		send_select_sound()
 	var/obj/item/computer_hardware/hard_drive/hard_drive = all_components[MC_HDD]
@@ -235,48 +249,47 @@
 					if(!portable_drive)
 						return
 					if(uninstall_component(portable_drive, usr, TRUE))
-						playsound(src, 'sound/machines/terminal_insert_disc.ogg', 50)
+						playsound(src, 'sound/machines/terminal/terminal_insert_disc.ogg', 50)
 					return TRUE
 				if("job disk")
 					var/obj/item/computer_hardware/hard_drive/role/ssd = all_components[MC_HDD_JOB]
 					if(!ssd)
 						return
 					if(uninstall_component(ssd, usr, TRUE))
-						playsound(src, 'sound/machines/terminal_insert_disc.ogg', 50)
+						playsound(src, 'sound/machines/terminal/terminal_insert_disc.ogg', 50)
 					return TRUE
 				if("intelliCard")
 					var/obj/item/computer_hardware/ai_slot/intelliholder = all_components[MC_AI]
 					if(!intelliholder)
 						return
 					if(intelliholder.try_eject(user))
-						playsound(src, 'sound/machines/terminal_insert_disc.ogg', 50)
+						playsound(src, 'sound/machines/terminal/terminal_insert_disc.ogg', 50)
 					return TRUE
 				if("ID")
 					var/obj/item/computer_hardware/card_slot/cardholder = all_components[MC_CARD]
 					if(!cardholder)
 						return
 					if(cardholder.try_eject(user))
-						playsound(src, 'sound/machines/terminal_insert_disc.ogg', 50)
+						playsound(src, 'sound/machines/terminal/terminal_insert_disc.ogg', 50)
 					return TRUE
 				if("secondary RFID card")
 					var/obj/item/computer_hardware/card_slot/cardholder = all_components[MC_CARD2]
 					if(!cardholder)
 						return
 					if(cardholder.try_eject(user))
-						playsound(src, 'sound/machines/terminal_insert_disc.ogg', 50)
+						playsound(src, 'sound/machines/terminal/terminal_insert_disc.ogg', 50)
 					return TRUE
 		if("PC_Imprint_ID")
 			var/obj/item/computer_hardware/card_slot/cardholder = all_components[MC_CARD]
 			if(!cardholder || !can_save_id)
 				return TRUE
 
-			saved_identification = cardholder.current_identification
-			saved_job = cardholder.current_job
+			imprint_id()
 
 			update_id_display()
 
-			playsound(src, 'sound/machines/terminal_processing.ogg', 15, TRUE)
-			addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(playsound), src, 'sound/machines/terminal_success.ogg', 15, TRUE), 1.3 SECONDS)
+			playsound(src, 'sound/machines/terminal/terminal_processing.ogg', 15, TRUE)
+			addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(playsound), src, 'sound/machines/terminal/terminal_success.ogg', 15, TRUE), 1.3 SECONDS)
 			return TRUE
 		if("PC_Toggle_Auto_Imprint")
 			saved_auto_imprint = !saved_auto_imprint

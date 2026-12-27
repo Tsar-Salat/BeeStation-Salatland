@@ -135,7 +135,7 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 	if(href_list["seeker_port"])
 		winshow(src, "login", FALSE) // make sure this thing is hidden
 		var/port_num = text2num(href_list["seeker_port"])
-		if(isnum_safe(port_num))
+		if(IS_FINITE(port_num))
 			seeker_port = port_num
 		if(!logged_in) // the login handler is ready now
 			src?.send_saved_session_token()
@@ -149,6 +149,8 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 			hsrc = mob
 		if("vars")
 			return view_var_Topic(href,href_list,hsrc)
+		if(VV_HK_VIEW_ICON) // "_src_=vars" will be extremely complicating, so I decided making another route. vv needs some refactor, honestly.
+			return send_vv_icon_to_user(usr, href, href_list)
 
 	switch(href_list["action"])
 		if("openLink")
@@ -282,6 +284,11 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 		mob_logout = TRUE
 		GLOB.disconnected_mobs[src.ckey] = my_mob // now we know on login that we've signed out from this mob and can reassociate.
 	if(!gc_destroyed)
+		gc_destroyed = world.time
+		if (!QDELING(src))
+			stack_trace("Client does not purport to be QDELING, this is going to cause bugs in other places!")
+
+		SEND_SIGNAL(src, COMSIG_QDELETING, TRUE)
 		Destroy() //Clean up signals and timers.
 	if(mob_logout)
 		// Destroy() has to run first because it cleans up our references on the mob
@@ -290,6 +297,9 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 	return ..()
 
 /client/Destroy()
+	if(mob)
+		mob.become_uncliented()
+
 	GLOB.clients_unsafe -= src
 	GLOB.directory -= ckey
 	GLOB.clients -= src
@@ -310,6 +320,7 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 		LAZYREMOVE(eye_thing.eye_users, src)
 
 	SSambience.remove_ambience_client(src)
+	QDEL_NULL(eye_parallax)
 	Master.UpdateTickRate()
 	..() //Even though we're going to be hard deleted there are still some things that want to know the destroy is happening
 	return QDEL_HINT_HARDDEL_NOW
@@ -440,6 +451,11 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 		ip_intel = res.intel
 
 /client/Click(atom/object, atom/location, control, params)
+	if(click_intercept_time)
+		if(click_intercept_time >= world.time)
+			click_intercept_time = 0 //Reset and return. Next click should work, but not this one.
+			return
+		click_intercept_time = 0 //Just reset. Let's not keep re-checking forever.
 	var/ab = FALSE
 	var/list/modifiers = params2list(params)
 
@@ -497,22 +513,6 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 
 	..()
 
-/// USE "mob.set_mob_eye_to(MOB_EYE_SELF)" - YOU HAVE NO REASON TO USE THIS.
-/// BeeStation eye system is different. You always use 'set_mob_eye_to(MOB_EYE_SELF)' proc.
-/// This proc still exists to warn coders.
-/client/proc/set_eye(atom/new_eye)
-	PRIVATE_PROC(TRUE) // NO. DO NOT USE THIS. Check below:
-/* 		Instruction of porting:
-------------------------------------
-/mob/proc/something(mob/target)
-	client.set_eye(target) => this is wrong
-	client.mob.set_mob_eye_to(target) => this is half-alright (will be broken if there's no client)
-	client.set_client_eye_to(target) => you shouldn't use this too
-
-	set_mob_eye_to(target) => this is correct
-	src.set_mob_eye_to(target) => same thing
------------------------------------- */
-
 /// Sets a client eye into given new eye. This is intended not to be used. You should use 'set_mob_eye_to(thing)'
 /client/proc/set_client_eye_to(atom/new_eye)
 	_on_setting_client_eye(new_eye, src?.eye_weakref?.resolve() || CLIENT_OLD_EYE_NULL)
@@ -533,6 +533,9 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 
 	if(isatom(new_eye))
 		LAZYADD(new_eye.eye_users, src)
+
+	create_parallax()
+	eye_parallax.set_perspective(eye)
 
 	// SEND_SIGNAL(src, COMSIG_CLIENT_SET_EYE, old_eye, new_eye) // use this when you want a thing from TG //This is from planecube pr, dragon, we most certainly dont want from that pr //EvilDragon: Hey man, this is not related with plane cube. Plane cube may use this, but this signal is not meant to be used only by plane cube...
 	// EvilDragon: Actually, I strongly recommend not using this signal.
@@ -636,6 +639,7 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 		CRASH("change_view called without argument.")
 
 	view = new_size
+	SEND_SIGNAL(src, COMSIG_VIEW_SET, new_size)
 	apply_clickcatcher()
 	mob.reload_fullscreen()
 	if (isliving(mob))
@@ -652,6 +656,16 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 	generate_clickcatcher()
 	var/list/actualview = getviewsize(view)
 	void.UpdateGreed(actualview[1],actualview[2])
+
+/client/proc/apply_parallax()
+	if(eye_parallax?.displaying_layers)
+		screen |= eye_parallax
+
+/// Creates our parallax holder if we do not already have one
+/client/proc/create_parallax()
+	if(isnull(eye_parallax))
+		eye_parallax = new /atom/movable/screen/parallax_home(null, null, src)
+	return eye_parallax
 
 /client/proc/AnnouncePR(announcement)
 	if(prefs && prefs.read_player_preference(/datum/preference/toggle/chat_pullr))

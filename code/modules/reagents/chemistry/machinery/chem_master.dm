@@ -5,15 +5,15 @@
   * Contains logic for both ChemMaster and CondiMaster, switched by "condi".
   */
 /obj/machinery/chem_master
-	name = "ChemMaster 3000"
+	name = "\improper ChemMaster 3000"
 	desc = "Used to separate chemicals and distribute them in a variety of forms."
-	density = TRUE
-	layer = BELOW_OBJ_LAYER
 	icon = 'icons/obj/chemical.dmi'
 	icon_state = "mixer0"
 	base_icon_state = "mixer"
-	use_power = IDLE_POWER_USE
-	idle_power_usage = 20
+	density = TRUE
+	layer = BELOW_OBJ_LAYER
+	idle_power_usage = BASE_MACHINE_IDLE_CONSUMPTION * 0.2
+	active_power_usage = BASE_MACHINE_ACTIVE_CONSUMPTION * 0.2
 	resistance_flags = FIRE_PROOF | ACID_PROOF
 	circuit = /obj/item/circuitboard/machine/chem_master
 
@@ -21,8 +21,8 @@
 	var/obj/item/reagent_containers/beaker
 	/// Pill bottle for newly created pills
 	var/obj/item/storage/pill_bottle/bottle
-	/// Whether separated reagents should be moved back to container or destroyed. 1 - move, 0 - destroy
-	var/mode = 1
+	/// Whether separated reagents should be moved back to container or destroyed.
+	var/is_transfering = TRUE
 	/// Decides what UI to show. If TRUE shows UI of CondiMaster, if FALSE - ChemMaster
 	var/condi = FALSE
 	/// Currently selected pill style
@@ -77,6 +77,7 @@
 	return ..()
 
 /obj/machinery/chem_master/RefreshParts()
+	. = ..()
 	reagents.maximum_volume = 0
 	for(var/obj/item/reagent_containers/cup/beaker/B in component_parts)
 		reagents.maximum_volume += B.reagents.maximum_volume
@@ -128,7 +129,7 @@
 	if (prob(50))
 		qdel(src)
 
-/obj/machinery/chem_master/attackby(obj/item/I, mob/user, params)
+/obj/machinery/chem_master/attackby(obj/item/I, mob/user, list/modifiers)
 	if(default_deconstruction_screwdriver(user, "mixer0_nopower", "mixer0", I))
 		return
 
@@ -166,7 +167,7 @@
 	. = ..()
 	if(. == SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN)
 		return
-	if(!can_interact(user) || !user.canUseTopic(src, !issilicon(user), FALSE, NO_TK))
+	if(!can_interact(user) || !user.can_perform_action(src, ALLOW_SILICON_REACH | FORBID_TELEKINESIS_REACH))
 		return
 	replace_beaker(user)
 	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
@@ -229,7 +230,7 @@
 	data["beakerMaxVolume"] = beaker ? beaker.volume : null
 	data["machineCurrentVolume"] = reagents.total_volume
 	data["machineMaxVolume"] = reagents.maximum_volume
-	data["mode"] = mode
+	data["mode"] = is_transfering
 	data["condi"] = condi
 	data["screen"] = screen
 	data["saved_name"] = saved_name
@@ -264,7 +265,7 @@
 	data["condiStyles"] = condi_styles
 	return data
 
-/obj/machinery/chem_master/ui_act(action, params)
+/obj/machinery/chem_master/ui_act(action, params, datum/tgui/ui)
 	if(..())
 		return
 
@@ -305,31 +306,40 @@
 			adjust_item_drop_location(bottle)
 			bottle = null
 			. = TRUE
+
 		if("transfer")
 			if(!beaker)
 				return
 			var/reagent = GLOB.name2reagent[params["id"]]
-			var/amount = text2num(params["amount"])
-			var/to_container = params["to"]
-			// Custom amount
-			if (amount == -1)
-				amount = text2num(input(
-					"Enter the amount you want to transfer:",
-					name, ""))
-			if (amount == null || amount <= 0)
-				return
-			if (to_container == "buffer")
-				beaker.reagents.trans_id_to(src, reagent, amount)
-				. = TRUE
-			else if (to_container == "beaker" && mode)
-				reagents.trans_id_to(beaker, reagent, amount)
-				. = TRUE
-			else if (to_container == "beaker" && !mode)
-				reagents.remove_reagent(reagent, amount)
-				. = TRUE
+			var/amount = params["amount"]
+			var/target = params["to"]
+
+			if(amount == -1) // Set custom amount
+				var/mob/user = ui.user
+				amount = tgui_input_number(user, "Enter amount to transfer", "Transfer amount")
+				if(!amount)
+					return FALSE
+
+			var/should_transfer = is_transfering || (target == "buffer") // we should always transfer if target is the buffer
+			if(should_transfer && isnull(beaker)) // if there's no beaker, we cannot transfer
+				say("No reagent container is inserted.")
+				return FALSE
+
+			var/reagents_from
+			var/reagents_to = null
+			if (target == "buffer")
+				reagents_from = beaker.reagents
+				reagents_to = reagents // buffer
+			else if (target == "beaker")
+				reagents_from = reagents // buffer
+				if(should_transfer)
+					reagents_to = beaker.reagents
+			return transfer_reagent(reagents_from, reagents_to, reagent, amount, should_transfer)
+
 		if("toggleMode")
-			mode = !mode
+			is_transfering = !is_transfering
 			. = TRUE
+
 		if("pillStyle")
 			chosen_pill_style = "[params["id"]]"
 			. = TRUE
@@ -403,7 +413,8 @@
 				if (style && style["name"] && !style["generate_name"])
 					name_default = style["name"]
 				else
-					name_default = reagents.get_master_reagent_name()
+					var/datum/reagent/master_reagent = reagents.get_master_reagent()
+					name_default = master_reagent?.name
 				if (name_has_units)
 					name_default += " ([vol_each]u)"
 				name = stripped_input(usr,
@@ -411,12 +422,12 @@
 					"Give it a name!",
 					name_default,
 					MAX_NAME_LEN)
-			if(!name || !reagents.total_volume || !src || QDELETED(src) || !usr.canUseTopic(src, !issilicon(usr)))
+			if(!name || !reagents.total_volume || !src || QDELETED(src) || !usr.can_perform_action(src, ALLOW_SILICON_REACH))
 				return
 			// Start filling
 			switch(item_type)
 				if("pill")
-					var/obj/item/reagent_containers/pill/P
+					var/obj/item/reagent_containers/applicator/pill/P
 					var/target_loc = drop_location()
 					var/drop_threshold = INFINITY
 					if(bottle)
@@ -425,9 +436,9 @@
 							target_loc = bottle
 					for(var/i in 1 to amount)
 						if(i-1 < drop_threshold)
-							P = new/obj/item/reagent_containers/pill(target_loc)
+							P = new/obj/item/reagent_containers/applicator/pill(target_loc)
 						else
-							P = new/obj/item/reagent_containers/pill(drop_location())
+							P = new/obj/item/reagent_containers/applicator/pill(drop_location())
 						P.name = trim("[name] pill")
 						P.label_name = trim(name)
 						if(chosen_pill_style == "pill_random_dummy")
@@ -437,17 +448,17 @@
 						if(P.icon_state == "pill_shape_capsule_bloodred")
 							P.desc = "A tablet or capsule, but not just any, a red one, one taken by the ones not scared of knowledge, freedom, uncertainty and the brutal truths of reality."
 						adjust_item_drop_location(P)
-						reagents.trans_to(P, vol_each, transfered_by = usr)
+						reagents.trans_to(P, vol_each, transferred_by = usr)
 					. = TRUE
 				if("patch")
-					var/obj/item/reagent_containers/pill/patch/P
+					var/obj/item/reagent_containers/applicator/patch/P
 					for(var/i in 1 to amount)
-						P = new/obj/item/reagent_containers/pill/patch(drop_location())
+						P = new/obj/item/reagent_containers/applicator/patch(drop_location())
 						P.name = trim("[name] patch")
 						P.label_name = trim(name)
 						P.icon_state = chosen_patch_style
 						adjust_item_drop_location(P)
-						reagents.trans_to(P, vol_each, transfered_by = usr)
+						reagents.trans_to(P, vol_each, transferred_by = usr)
 					. = TRUE
 				if("bottle")
 					var/obj/item/reagent_containers/cup/bottle/P
@@ -456,7 +467,7 @@
 						P.name = trim("[name] bottle")
 						P.label_name = trim(name)
 						adjust_item_drop_location(P)
-						reagents.trans_to(P, vol_each, transfered_by = usr)
+						reagents.trans_to(P, vol_each, transferred_by = usr)
 					. = TRUE
 				if("bag")
 					var/obj/item/reagent_containers/chem_bag/P
@@ -465,7 +476,7 @@
 						P.name = trim("[name] chemical bag")
 						P.label_name = trim(name)
 						adjust_item_drop_location(P)
-						reagents.trans_to(P, vol_each, transfered_by = usr)
+						reagents.trans_to(P, vol_each, transferred_by = usr)
 					. = TRUE
 				if("condimentPack")
 					var/obj/item/reagent_containers/condiment/pack/P
@@ -475,7 +486,7 @@
 						P.name = trim("[name] pack")
 						P.label_name = trim(name)
 						P.desc = "A small condiment pack. The label says it contains [name]."
-						reagents.trans_to(P, vol_each, transfered_by = usr)
+						reagents.trans_to(P, vol_each, transferred_by = usr)
 					. = TRUE
 				if("condimentBottle")
 					var/obj/item/reagent_containers/condiment/P
@@ -485,7 +496,7 @@
 							apply_condi_style(P, style)
 						P.renamedByPlayer = TRUE
 						P.name = name
-						reagents.trans_to(P, vol_each, transfered_by = usr)
+						reagents.trans_to(P, vol_each, transferred_by = usr)
 					. = TRUE
 		if("analyze")
 			var/datum/reagent/R = GLOB.name2reagent[params["id"]]
@@ -511,6 +522,41 @@
 		if("goScreen")
 			screen = params["screen"]
 			. = TRUE
+
+/**
+ * Transfers a single reagent between buffer & beaker
+ * Arguments
+ *
+ * * datum/reagents/source - the holder we are transferring from
+ * * datum/reagents/target - the holder we are transferring to
+ * * datum/reagent/path - the reagent typepath we are transfering
+ * * amount - volume to transfer
+ * * do_transfer - transfer the reagents else destroy them
+ */
+/obj/machinery/chem_master/proc/transfer_reagent(datum/reagents/source, datum/reagents/target, datum/reagent/path, amount, do_transfer)
+	PRIVATE_PROC(TRUE)
+
+	//sanity checks for transfer amount
+	if(isnull(amount) || amount <= 0)
+		return FALSE
+	//sanity checks for reagent path
+	var/datum/reagent/reagent = path
+	if(!ispath(reagent, /datum/reagent))
+		return FALSE
+
+	//use energy
+	if(!use_power(active_power_usage))
+		return FALSE
+
+	//do the operation
+	. = FALSE
+	if(do_transfer)
+		if(source.trans_to(target, amount, target_id = reagent))
+			. = TRUE
+	else if(source.remove_reagent(reagent, amount))
+		. = TRUE
+	if(. && !QDELETED(src)) //transferring volatile reagents can cause a explosion & destory us
+		update_appearance(UPDATE_OVERLAYS)
 
 /obj/machinery/chem_master/adjust_item_drop_location(atom/movable/AM) // Special version for chemmasters and condimasters
 	if (AM == beaker)
@@ -578,7 +624,7 @@
 /obj/machinery/chem_master/proc/get_condi_styles()
 	var/list/styles = typelist("condi_styles")
 	if (!styles.len)
-		//Possible_states has the reagent type as key and a list of, in order, the icon_state, the name and the desc as values. Was used in the condiment/on_reagent_change(changetype) to change names, descs and sprites.
+		//Possible_states has the reagent type as key and a list of, in order, the icon_state, the name and the desc as values. Was used in the condiment/on_reagent_change() to change names, descs and sprites.
 		styles += list(
 			CONDIMASTER_STYLE_FALLBACK = list("icon_state" = "bottle", "icon_empty" = "", "name" = "bottle", "desc" = "Just your average condiment bottle.", "fill_icon_thresholds" = list(1, 20, 40, 60, 80, 100), "generate_name" = TRUE),
 
@@ -625,7 +671,8 @@
 /obj/machinery/chem_master/proc/guess_condi_style(datum/reagents/reagents)
 	var/list/styles = get_condi_styles()
 	if (reagents.reagent_list.len > 0)
-		var/main_reagent = reagents.get_master_reagent_id()
+		var/datum/reagent/master_reagent = reagents.get_master_reagent()
+		var/main_reagent = master_reagent?.type
 		if (main_reagent)
 			var/list/path = splittext("[main_reagent]", "/")
 			main_reagent = path[path.len]

@@ -31,15 +31,13 @@ I am begging someone to remake this to be more like the paper UI, it's so bad.
 	var/mob/living/carbon/human/H = user
 	var/obj/W = new /obj/item/reagent_containers/cup/glass/bottle/whiskey(H.loc)
 	playsound(H.loc, 'sound/items/drink.ogg', rand(10,50), TRUE)
-	W.reagents.trans_to(H, W.reagents.total_volume, transfered_by = user)
+	W.reagents.trans_to(H, W.reagents.total_volume, transferred_by = user)
 	user.visible_message(span_suicide("[user] downs the contents of [W.name] in one gulp! Shoulda stuck to sudoku!"))
 	return TOXLOSS
 
 /obj/item/newspaper/attack_self(mob/user)
-	if(!ishuman(user))
-		to_chat(user, span_warning("The paper is full of unintelligible symbols!"))
+	if(!istype(user) || !user.can_read(src))
 		return
-	var/mob/living/carbon/human/human_user = user
 	var/dat
 	pages = 0
 	switch(screen)
@@ -60,16 +58,16 @@ I am begging someone to remake this to be more like the paper UI, it's so bad.
 				var/temp_page=0
 				for(var/datum/feed_channel/NP in news_content)
 					temp_page++
-					dat+="<B>[NP.channel_name]</B> <FONT SIZE=2>\[page [temp_page+1]\]</FONT><BR>"
+					dat+="<B>[html_encode(NP.channel_name)]</B> <FONT SIZE=2>\[page [temp_page+1]\]</FONT><BR>"
 				dat+="</ul>"
 			if(scribble_page==curr_page)
 				dat+="<BR><I>There is a small scribble near the end of this page... It reads: \"[scribble]\"</I>"
-			dat+= "<HR><DIV STYLE='float:right;'><A href='byond://?src=[REF(src)];next_page=1'>Next Page</A></DIV> <div style='float:left;'><A href='byond://?src=[REF(human_user)];mach_close=newspaper_main'>Done reading</A></DIV>"
+			dat+= "<HR><DIV STYLE='float:right;'><A href='byond://?src=[REF(src)];next_page=1'>Next Page</A></DIV> <div style='float:left;'><A href='byond://?src=[REF(user)];mach_close=newspaper_main'>Done reading</A></DIV>"
 		if(1) // X channel pages inbetween.
 			for(var/datum/feed_channel/NP in news_content)
 				pages++
 			var/datum/feed_channel/C = news_content[curr_page]
-			dat += "<FONT SIZE=4><B>[C.channel_name]</B></FONT><FONT SIZE=1> \[created by: <FONT COLOR='maroon'>[C.return_author(notContent(C.author_censor_time))]</FONT>\]</FONT><BR><BR>"
+			dat += "<FONT SIZE=4><B>[html_encode(C.channel_name)]</B></FONT><FONT SIZE=1> \[created by: <FONT COLOR='maroon'>[C.return_author(notContent(C.author_censor_time))]</FONT>\]</FONT><BR><BR>"
 			if(notContent(C.D_class_censor_time))
 				dat+="This channel was deemed dangerous to the general welfare of the station and therefore marked with a <B><FONT COLOR='red'>D-Notice</B></FONT>. Its contents were not transferred to the newspaper at the time of printing."
 			else
@@ -113,8 +111,8 @@ I am begging someone to remake this to be more like the paper UI, it's so bad.
 				dat+="<BR><I>There is a small scribble near the end of this page... It reads: \"[scribble]\"</I>"
 			dat+= "<HR><DIV STYLE='float:left;'><A href='byond://?src=[REF(src)];prev_page=1'>Previous Page</A></DIV>"
 	dat+="<BR><HR><div align='center'>[curr_page+1]</div>"
-	human_user << browse(HTML_SKELETON(dat), "window=newspaper_main;size=300x400")
-	onclose(human_user, "newspaper_main")
+	user << browse(HTML_SKELETON(dat), "window=newspaper_main;size=300x400")
+	onclose(user, "newspaper_main")
 
 /obj/item/newspaper/proc/notContent(list/L)
 	if(!L.len)
@@ -144,7 +142,7 @@ I am begging someone to remake this to be more like the paper UI, it's so bad.
 				if(curr_page == 0) //We're at the start, get to the middle
 					screen=1
 			curr_page++
-			playsound(loc, "pageturn", 50, TRUE)
+			playsound(loc, /datum/sound_effect/page_turn, 50, TRUE)
 		else if(href_list["prev_page"])
 			if(curr_page == 0)
 				return
@@ -154,26 +152,26 @@ I am begging someone to remake this to be more like the paper UI, it's so bad.
 				if(curr_page == pages+1) //we're at the end, let's go back to the middle.
 					screen = 1
 			curr_page--
-			playsound(loc, "pageturn", 50, TRUE)
+			playsound(loc, /datum/sound_effect/page_turn, 50, TRUE)
 		if(ismob(loc))
 			attack_self(loc)
 
-/obj/item/newspaper/attackby(obj/item/W, mob/living/user, params)
+/obj/item/newspaper/attackby(obj/item/W, mob/living/user, list/modifiers)
 	if(burn_paper_product_attackby_check(W, user))
 		return
 
 	if(istype(W, /obj/item/pen))
-		if(!user.is_literate())
-			to_chat(user, span_notice("You scribble illegibly on [src]!"))
+		if(!user.can_write(W))
 			return
 		if(scribble_page == curr_page)
 			to_chat(user, span_warning("There's already a scribble in this page... You wouldn't want to make things too cluttered, would you?"))
 		else
-			var/s = stripped_input(user, "Write something", "Newspaper")
+			var/s = tgui_input_text(user, "Write something", "Newspaper")
 			if (!s)
 				return
-			if(!user.canUseTopic(src, BE_CLOSE))
+			if(!user.can_perform_action(src))
 				return
+			playsound(src, /datum/sound_effect/writing_pen, 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE, SOUND_FALLOFF_EXPONENT + 3, ignore_walls = FALSE)
 			scribble_page = curr_page
 			scribble = s
 			attack_self(user)

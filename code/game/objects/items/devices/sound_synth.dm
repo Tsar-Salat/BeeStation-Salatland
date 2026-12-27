@@ -31,14 +31,14 @@
 		"Rimshot" = "selected_sound=sound/effects/rimshot.ogg&shiftpitch=1&volume=65",
 		"Trombone" = "selected_sound=sound/misc/sadtrombone.ogg&shiftpitch=1&volume=50",
 		"Airhorn" = "selected_sound=sound/items/airhorn.ogg&shiftpitch=1&volume=50",
-		"Hiss" = "selected_sound=sound/voice/hiss4.ogg&shiftpitch=0&volume=80",
+		"Hiss" = "selected_sound=sound/mobs/non-humanoids/hiss/hiss4.ogg&shiftpitch=0&volume=80",
 		"Tick" = "selected_sound=sound/items/timer.ogg&shiftpitch=0&volume=80",
 		"Primed" = "selected_sound=sound/weapons/armbomb.ogg&shiftpitch=0&volume=80",
-		"Terminal" = "selected_sound=sound/machines/terminal_alert.ogg&shiftpitch=0&volume=80",
+		"Terminal" = "selected_sound=sound/machines/terminal/terminal_alert.ogg&shiftpitch=0&volume=80",
 		"Delam" = "selected_sound=sound/machines/engine_alert2.ogg&shiftpitch=0&volume=80",
 		"Alert" = "selected_sound=sound/effects/alert.ogg&shiftpitch=1&volume=50",
-		"Boom" = "selected_sound=sound/effects/explosion1.ogg&shiftpitch=1&volume=50",
-		"Boom from Afar" = "selected_sound=sound/effects/explosionfar.ogg&shiftpitch=1&volume=50",
+		"Boom" = "selected_sound=sound/effects/explosion/explosion1.ogg&shiftpitch=1&volume=50",
+		"Boom from Afar" = "selected_sound=sound/effects/explosion/explosionfar.ogg&shiftpitch=1&volume=50",
 		"Bubbles" = "selected_sound=sound/effects/bubbles.ogg&shiftpitch=1&volume=50",
 		"Countdown" = "selected_sound=sound/ambience/countdown.ogg&shiftpitch=0&volume=55",
 		"Creepy Whisper" = "selected_sound=sound/hallucinations/turn_around1.ogg&shiftpitch=1&volume=50",
@@ -96,10 +96,9 @@
 	if(has_cooldown)
 		COOLDOWN_START(src, play_cooldown, added_cooldown + get_sound_length(user))
 
-/obj/item/soundsynth/AltClick(mob/living/carbon/user)
-	if(!user.canUseTopic(src, BE_CLOSE))
-		return
+/obj/item/soundsynth/click_alt(mob/user)
 	pick_sound()
+	return CLICK_ACTION_SUCCESS
 
 /obj/item/soundsynth/attack(mob/living/target, mob/living/user, def_zone)
 	if(target == user)
@@ -124,13 +123,13 @@
 	if(sound_lengths[selected_sound_name])
 		return sound_lengths[selected_sound_name]
 	var/list/sound/sounds = hearer.client.SoundQuery()
-	for(var/sound/sound as() in sounds)
+	for(var/sound/sound as anything in sounds)
 		var/list/sound_name = sound_filenames[sound.file]
 		if(sound_name)
 			// Just in case something goes fucky wucky, don't cache a bad result.
-			if(!isnum_safe(sound.len) || sound.len <= 0)
+			if(!IS_FINITE(sound.len) || sound.len <= 0)
 				continue
-			var/sound_len = CEILING(sound.len * 10, 1)
+			var/sound_len = ceil(sound.len * 10)
 			sound_lengths[sound_name] = sound_len
 			if(sound_name == selected_sound_name)
 				. = sound_len

@@ -88,7 +88,7 @@
 	last_pipe = null
 
 //failsafe in the case the holder is somehow forcemoved somewhere that's not a disposal pipe. Otherwise the above loop breaks.
-/obj/structure/disposalholder/Moved(atom/oldLoc, dir)
+/obj/structure/disposalholder/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change = TRUE)
 	. = ..()
 	var/static/list/pipes_typecache = typecacheof(/obj/structure/disposalpipe)
 	//Moved to nullspace gang
@@ -136,7 +136,7 @@
 /obj/structure/disposalholder/relaymove(mob/living/user, direction)
 	if(user.incapacitated)
 		return
-	for(var/mob/M as() in hearers(5, get_turf(src)))
+	for(var/mob/M as anything in hearers(5, get_turf(src)))
 		M.show_message("<FONT size=[max(0, 5 - get_dist(src, M))]>CLONG, clong!</FONT>", MSG_AUDIBLE)
 	var/obj/structure/disposalpipe/pipe = loc
 	pipe.take_damage(10)

@@ -204,7 +204,7 @@
 		show_message=handle_ores_in_turf(tile, user, box)
 
 	if(show_message)
-		playsound(user, "rustle", 50, TRUE)
+		playsound(user, /datum/sound_effect/rustle, 50, TRUE)
 		if(!COOLDOWN_FINISHED(src, ore_bag_balloon_cooldown))
 			return
 
@@ -394,6 +394,8 @@
 	obj_flags = CONDUCTS_ELECTRICITY
 	slot_flags = ITEM_SLOT_BELT
 	custom_materials = list(/datum/material/iron=3000)
+	pickup_sound = /datum/sound_effect/tray_pickup
+	drop_sound = /datum/sound_effect/tray_drop
 
 /obj/item/storage/bag/tray/Initialize(mapload)
 	. = ..()
@@ -480,17 +482,15 @@
 	. = ..()
 	atom_storage.max_total_storage = 200
 	atom_storage.max_slots = 50
-	atom_storage.set_holdable(
-		list(
-			/obj/item/reagent_containers/pill,
-			/obj/item/reagent_containers/cup/beaker,
-			/obj/item/reagent_containers/cup/bottle,
-			/obj/item/reagent_containers/medspray,
-			/obj/item/reagent_containers/syringe,
-			/obj/item/reagent_containers/dropper,
-			/obj/item/reagent_containers/cup/glass/waterbottle
-			)
-		)
+	atom_storage.set_holdable(list(
+		/obj/item/reagent_containers/applicator,
+		/obj/item/reagent_containers/cup/beaker,
+		/obj/item/reagent_containers/cup/bottle,
+		/obj/item/reagent_containers/medspray,
+		/obj/item/reagent_containers/syringe,
+		/obj/item/reagent_containers/dropper,
+		/obj/item/reagent_containers/cup/glass/waterbottle,
+	))
 
 /*
  *  Biowaste bag (mostly for xenobiologists)
@@ -525,7 +525,7 @@
 			)
 		)
 
-/obj/item/storage/bag/bio/pre_attack(atom/A, mob/living/user, params)
+/obj/item/storage/bag/bio/pre_attack(atom/A, mob/living/user, list/modifiers)
 	if(istype(A, /obj/item/slimecross/reproductive))
 		return TRUE
 	return ..()

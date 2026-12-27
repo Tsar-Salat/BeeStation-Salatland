@@ -8,7 +8,7 @@ SUBSYSTEM_DEF(explosions)
 	name = "Explosions"
 	priority = FIRE_PRIORITY_EXPLOSIONS
 	wait = 1
-	flags = SS_TICKER|SS_NO_INIT
+	ss_flags = SS_TICKER|SS_NO_INIT
 	runlevels = RUNLEVEL_GAME | RUNLEVEL_POSTGAME
 
 	var/cost_lowturf = 0
@@ -122,7 +122,7 @@ SUBSYSTEM_DEF(explosions)
 	var/x0 = epicenter.x
 	var/y0 = epicenter.y
 	var/list/wipe_colours = list()
-	for(var/turf/T as() in spiral_range_turfs(max_range, epicenter))
+	for(var/turf/T as anything in spiral_range_turfs(max_range, epicenter))
 		wipe_colours += T
 		var/dist = cheap_hypotenuse(T.x, T.y, x0, y0)
 
@@ -173,7 +173,7 @@ SUBSYSTEM_DEF(explosions)
 // 5 explosion power is a (0, 1, 3) explosion.
 // 1 explosion power is a (0, 0, 1) explosion.
 
-/proc/explosion(atom/epicenter, devastation_range, heavy_impact_range, light_impact_range, flash_range, adminlog = TRUE, ignorecap = FALSE, flame_range = 0, silent = FALSE, explosion_type = /datum/effect_system/explosion, magic = FALSE, holy = FALSE, cap_modifier = 1)
+/proc/explosion(atom/epicenter, devastation_range = 0, heavy_impact_range = 0, light_impact_range = 0, flash_range = 0, adminlog = TRUE, ignorecap = FALSE, flame_range = 0, silent = FALSE, explosion_type = /datum/effect_system/explosion, magic = FALSE, holy = FALSE, cap_modifier = 1)
 	. = SSexplosions.explode(arglist(args))
 
 #define CREAK_DELAY 5 SECONDS //Time taken for the creak to play after explosion, if applicable.
@@ -249,11 +249,11 @@ SUBSYSTEM_DEF(explosions)
 
 	if(!silent)
 		var/frequency = get_rand_frequency()
-		var/sound/explosion_sound = sound(get_sfx("explosion"))
-		var/sound/far_explosion_sound = sound('sound/effects/explosionfar.ogg')
-		var/sound/creaking_explosion_sound = sound(get_sfx("explosion_creaking"))
-		var/sound/hull_creaking_sound = sound(get_sfx("hull_creaking"))
-		var/sound/explosion_echo_sound = sound('sound/effects/explosion_distant.ogg')
+		var/sound/explosion_sound = sound(get_sfx(/datum/sound_effect/explosion))
+		var/sound/far_explosion_sound = sound('sound/effects/explosion/explosionfar.ogg')
+		var/sound/creaking_explosion_sound = sound(get_sfx(/datum/sound_effect/explosion_creaking))
+		var/sound/hull_creaking_sound = sound(get_sfx(/datum/sound_effect/hull_creaking))
+		var/sound/explosion_echo_sound = sound('sound/effects/explosion/explosion_distant.ogg')
 		var/on_station = SSmapping.level_trait(epicenter.z, ZTRAIT_STATION)
 		var/creaking_explosion = FALSE
 
@@ -273,18 +273,18 @@ SUBSYSTEM_DEF(explosions)
 					baseshakeamount = sqrt((orig_max_distance - dist)*0.1)
 				// If inside the blast radius + world.view (x) - 2
 				if(dist <= round(max_range + getviewsize(world.view)[1] - 2, 1))
-					M.playsound_local(epicenter, null, 100, 1, frequency, falloff_exponent = 5, S = explosion_sound)
+					M.playsound_local(epicenter, null, 100, 1, frequency, falloff_exponent = 5, sound_to_use = explosion_sound)
 					if(baseshakeamount > 0)
 						shake_camera(M, 25, clamp(baseshakeamount, 0, 10))
 				// You hear a far explosion if you're outside the blast radius. Small bombs shouldn't be heard all over the station.
 				else if(dist <= far_dist)
 					var/far_volume = clamp(far_dist/2, FAR_LOWER, FAR_UPPER) // Volume is based on explosion size and dist
 					if(creaking_explosion)
-						M.playsound_local(epicenter, null, far_volume, 1, frequency, S = creaking_explosion_sound, distance_multiplier = 0)
+						M.playsound_local(epicenter, null, far_volume, 1, frequency, sound_to_use = creaking_explosion_sound, distance_multiplier = 0)
 					else if(prob(PROB_SOUND)) // Sound variety during meteor storm/tesloose/other bad event
-						M.playsound_local(epicenter, null, far_volume, 1, frequency, S = far_explosion_sound, distance_multiplier = 0) // Far sound
+						M.playsound_local(epicenter, null, far_volume, 1, frequency, sound_to_use = far_explosion_sound, distance_multiplier = 0) // Far sound
 					else
-						M.playsound_local(epicenter, null, far_volume, 1, frequency, S = explosion_echo_sound, distance_multiplier = 0) // Echo sound
+						M.playsound_local(epicenter, null, far_volume, 1, frequency, sound_to_use = explosion_echo_sound, distance_multiplier = 0) // Echo sound
 
 					if(baseshakeamount > 0 || devastation_range)
 						if(!baseshakeamount) // Devastating explosions rock the station and ground
@@ -296,7 +296,7 @@ SUBSYSTEM_DEF(explosions)
 						baseshakeamount = devastation_range
 						shake_camera(M, 10, clamp(baseshakeamount*0.25, 0, SHAKE_CLAMP))
 						echo_volume = 60
-					M.playsound_local(epicenter, null, echo_volume, 1, frequency, S = explosion_echo_sound, distance_multiplier = 0)
+					M.playsound_local(epicenter, null, echo_volume, 1, frequency, sound_to_use = explosion_echo_sound, distance_multiplier = 0)
 				if(creaking_explosion) // 5 seconds after the bang, the station begins to creak
 					addtimer(CALLBACK(M, TYPE_PROC_REF(/mob, playsound_local), epicenter, null, rand(FREQ_LOWER, FREQ_UPPER), 1, frequency, null, null, TRUE, hull_creaking_sound, 0), CREAK_DELAY)
 
@@ -544,8 +544,7 @@ SUBSYSTEM_DEF(explosions)
 		timer = TICK_USAGE_REAL
 		var/list/low_turf = lowturf
 		lowturf = list()
-		for(var/thing in low_turf)
-			var/turf/turf_thing = thing
+		for(var/turf/turf_thing as anything in low_turf)
 			turf_thing.explosion_level = max(turf_thing.explosion_level, EXPLODE_LIGHT)
 			EX_ACT(turf_thing, EXPLODE_LIGHT)
 			lowturf -= turf_thing
@@ -554,8 +553,7 @@ SUBSYSTEM_DEF(explosions)
 		timer = TICK_USAGE_REAL
 		var/list/med_turf = medturf
 		medturf = list()
-		for(var/thing in med_turf)
-			var/turf/turf_thing = thing
+		for(var/turf/turf_thing as anything in med_turf)
 			turf_thing.explosion_level = max(turf_thing.explosion_level, EXPLODE_HEAVY)
 			EX_ACT(turf_thing, EXPLODE_HEAVY)
 			medturf -= turf_thing
@@ -564,8 +562,7 @@ SUBSYSTEM_DEF(explosions)
 		timer = TICK_USAGE_REAL
 		var/list/high_turf = highturf
 		highturf = list()
-		for(var/thing in high_turf)
-			var/turf/turf_thing = thing
+		for(var/turf/turf_thing as anything in high_turf)
 			turf_thing.explosion_level = max(turf_thing.explosion_level, EXPLODE_DEVASTATE)
 			EX_ACT(turf_thing, EXPLODE_DEVASTATE)
 			highturf -= turf_thing
@@ -574,9 +571,8 @@ SUBSYSTEM_DEF(explosions)
 		timer = TICK_USAGE_REAL
 		var/list/flame_turf = flameturf
 		flameturf = list()
-		for(var/thing in flame_turf)
-			if(thing)
-				var/turf/T = thing
+		for(var/turf/T as anything in flame_turf)
+			if(T)
 				new /obj/effect/hotspot(T) //Mostly for ambience!
 		cost_flameturf = MC_AVERAGE(cost_flameturf, TICK_DELTA_TO_MS(TICK_USAGE_REAL - timer))
 
@@ -586,8 +582,7 @@ SUBSYSTEM_DEF(explosions)
 		timer = TICK_USAGE_REAL
 		var/list/local_high_mov_atom = high_mov_atom
 		high_mov_atom = list()
-		for(var/thing in local_high_mov_atom)
-			var/atom/movable/movable_thing = thing
+		for(var/atom/movable/movable_thing as anything in local_high_mov_atom)
 			if(QDELETED(movable_thing))
 				continue
 			EX_ACT(movable_thing, EXPLODE_DEVASTATE)
@@ -597,8 +592,7 @@ SUBSYSTEM_DEF(explosions)
 		timer = TICK_USAGE_REAL
 		var/list/local_med_mov_atom = med_mov_atom
 		med_mov_atom = list()
-		for(var/thing in local_med_mov_atom)
-			var/atom/movable/movable_thing = thing
+		for(var/atom/movable/movable_thing as anything in local_med_mov_atom)
 			if(QDELETED(movable_thing))
 				continue
 			EX_ACT(movable_thing, EXPLODE_HEAVY)
@@ -608,8 +602,7 @@ SUBSYSTEM_DEF(explosions)
 		timer = TICK_USAGE_REAL
 		var/list/local_low_mov_atom = low_mov_atom
 		low_mov_atom = list()
-		for(var/thing in local_low_mov_atom)
-			var/atom/movable/movable_thing = thing
+		for(var/atom/movable/movable_thing as anything in local_low_mov_atom)
 			if(QDELETED(movable_thing))
 				continue
 			EX_ACT(movable_thing, EXPLODE_LIGHT)
@@ -622,10 +615,9 @@ SUBSYSTEM_DEF(explosions)
 		timer = TICK_USAGE_REAL
 		var/list/throw_turf = throwturf
 		throwturf = list()
-		for (var/thing in throw_turf)
-			if (!thing)
+		for (var/turf/T as anything in throw_turf)
+			if (!T)
 				continue
-			var/turf/T = thing
 			var/list/L = T.explosion_throw_details
 			T.explosion_throw_details = null
 			if (length(L) != 3)
@@ -633,7 +625,7 @@ SUBSYSTEM_DEF(explosions)
 			var/throw_range = L[1]
 			var/throw_dir = L[2]
 			var/max_range = L[3]
-			for(var/atom/movable/A in T)
+			for(var/atom/movable/A as anything in T)
 				if(!A.anchored && A.move_resist != INFINITY)
 					var/atom_throw_range = rand(throw_range, max_range)
 					var/turf/throw_at = get_ranged_target_turf(A, throw_dir, atom_throw_range)

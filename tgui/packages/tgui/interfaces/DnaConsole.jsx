@@ -1,23 +1,24 @@
-import { filter, uniqBy } from 'common/collections';
-import { classes } from 'common/react';
-import { capitalize } from 'common/string';
-import { Dropdown } from 'tgui-core/components';
-
-import { resolveAsset } from '../assets';
-import { useBackend } from '../backend';
+import { uniqBy } from 'es-toolkit';
+import { filter } from 'es-toolkit/compat';
 import {
   Box,
   Button,
   Collapsible,
   Dimmer,
   Divider,
+  Dropdown,
   Flex,
   Icon,
   LabeledList,
   NumberInput,
   ProgressBar,
   Section,
-} from '../components';
+} from 'tgui-core/components';
+import { classes } from 'tgui-core/react';
+import { capitalize } from 'tgui-core/string';
+
+import { resolveAsset } from '../assets';
+import { useBackend } from '../backend';
 import { Window } from '../layouts';
 
 const SUBJECT_CONSCIOUS = 0;
@@ -85,7 +86,7 @@ export const DnaConsole = (props) => {
   const { isPulsing, timeToPulse, subjectUNI, subjectUF } = data;
   const { consoleMode } = data.view;
   return (
-    <Window title="DNA Console" width={539} height={710} resizable>
+    <Window title="DNA Console" width={565} height={700} resizable>
       {!!isPulsing && (
         <Dimmer fontSize="14px" textAlign="center">
           <Icon mr={1} name="spinner" spin />
@@ -1150,7 +1151,8 @@ const RadiationEmitterSettings = (props) => {
             minValue={1}
             maxValue={RADIATION_STRENGTH_MAX}
             step={1}
-            onDrag={(value) =>
+            tickWhileDragging
+            onChange={(value) =>
               act('set_pulse_strength', {
                 val: value,
               })
@@ -1166,7 +1168,8 @@ const RadiationEmitterSettings = (props) => {
             minValue={1}
             maxValue={RADIATION_DURATION_MAX}
             step={1}
-            onDrag={(value) =>
+            tickWhileDragging
+            onChange={(value) =>
               act('set_pulse_duration', {
                 val: value,
               })
@@ -1474,9 +1477,9 @@ const DnaConsoleAdvancedInjectors = (props) => {
       <Box mt={2}>
         <Button.Input
           minWidth="200px"
-          content="Create new injector"
+          buttonText="Create new injector"
           disabled={advInjectors.length >= maxAdvInjectors}
-          onCommit={(e, value) =>
+          onCommit={(value) =>
             act('new_adv_inj', {
               name: value,
             })

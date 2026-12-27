@@ -1,6 +1,3 @@
-import { toTitleCase } from 'common/string';
-
-import { useBackend, useLocalState } from '../backend';
 import {
   BlockQuote,
   Box,
@@ -8,12 +5,15 @@ import {
   NumberInput,
   Section,
   Table,
-} from '../components';
+} from 'tgui-core/components';
+import { toTitleCase } from 'tgui-core/string';
+
+import { useBackend, useLocalState } from '../backend';
 import { Window } from '../layouts';
 
 export const OreRedemptionMachine = (props) => {
   const { act, data } = useBackend();
-  const { unclaimedPoints, materials, alloys, diskDesigns, hasDisk } = data;
+  const { unclaimedPoints, materials, alloys } = data;
   return (
     <Window width={440} height={550}>
       <Window.Content scrollable>
@@ -36,54 +36,15 @@ export const OreRedemptionMachine = (props) => {
             />
           </Box>
         </Section>
-        <Section>
-          {(hasDisk && (
-            <>
-              <Box mb={1}>
-                <Button
-                  icon="eject"
-                  content="Eject design disk"
-                  onClick={() => act('diskEject')}
-                />
-              </Box>
-              <Table>
-                {diskDesigns.map((design) => (
-                  <Table.Row key={design.index}>
-                    <Table.Cell>
-                      File {design.index}: {design.name}
-                    </Table.Cell>
-                    <Table.Cell collapsing>
-                      <Button
-                        disabled={!design.canupload}
-                        content="Upload"
-                        onClick={() =>
-                          act('diskUpload', {
-                            design: design.index,
-                          })
-                        }
-                      />
-                    </Table.Cell>
-                  </Table.Row>
-                ))}
-              </Table>
-            </>
-          )) || (
-            <Button
-              icon="save"
-              content="Insert design disk"
-              onClick={() => act('diskInsert')}
-            />
-          )}
-        </Section>
         <Section title="Materials">
           <Table>
             {materials.map((material) => (
               <MaterialRow
-                key={material.id}
+                key={material.ref}
                 material={material}
                 onRelease={(amount) =>
                   act('Release', {
-                    id: material.id,
+                    ref: material.ref,
                     sheets: amount,
                   })
                 }
@@ -93,13 +54,13 @@ export const OreRedemptionMachine = (props) => {
         </Section>
         <Section title="Alloys">
           <Table>
-            {alloys.map((material) => (
+            {alloys.map((alloy) => (
               <MaterialRow
-                key={material.id}
-                material={material}
+                key={alloy.path}
+                material={alloy}
                 onRelease={(amount) =>
                   act('Smelt', {
-                    id: material.id,
+                    path: alloy.path,
                     sheets: amount,
                   })
                 }

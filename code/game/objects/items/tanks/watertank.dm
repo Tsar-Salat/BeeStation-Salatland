@@ -16,6 +16,7 @@
 	max_integrity = 200
 	armor_type = /datum/armor/item_watertank
 	resistance_flags = FIRE_PROOF
+	interaction_flags_mouse_drop = ALLOW_RESTING
 	custom_price = 50
 
 	var/obj/item/noz = /obj/item/reagent_containers/spray/mister
@@ -33,7 +34,12 @@
 	. = ..()
 	create_reagents(volume, OPENCONTAINER)
 	noz = make_noz()
+	AddElement(/datum/element/drag_pickup)
 	update_icon()
+
+/obj/item/watertank/Destroy()
+	QDEL_NULL(noz)
+	return ..()
 
 /obj/item/watertank/ui_action_click(mob/user)
 	toggle_mister(user)
@@ -42,7 +48,7 @@
 	if(slot == user.getBackSlot())
 		return 1
 
-/obj/item/watertank/on_reagent_change(changetype)
+/obj/item/watertank/on_reagent_change()
 	. = ..()
 	update_icon()
 	if (!QDELETED(noz))
@@ -139,25 +145,13 @@
 		noz.forceMove(src)
 		update_icon()
 
-/obj/item/watertank/Destroy()
-	QDEL_NULL(noz)
-	return ..()
-
 /obj/item/watertank/attack_hand(mob/user, list/modifiers)
 	if (user.get_item_by_slot(user.getBackSlot()) == src)
 		toggle_mister(user)
 	else
 		return ..()
 
-/obj/item/watertank/MouseDrop(obj/over_object)
-	var/mob/M = loc
-	if(istype(M) && istype(over_object, /atom/movable/screen/inventory/hand))
-		var/atom/movable/screen/inventory/hand/H = over_object
-		M.putItemFromInventoryInHandIfPossible(src, H.held_index)
-		update_icon()
-	return ..()
-
-/obj/item/watertank/attackby(obj/item/attacking_item, mob/user, params)
+/obj/item/watertank/attackby(obj/item/attacking_item, mob/user, list/modifiers)
 	if(attacking_item == noz)
 		remove_noz()
 		return TRUE
@@ -254,7 +248,7 @@
 	reagents.add_reagent(/datum/reagent/water, 200)
 	update_icon()
 
-/obj/item/watertank/atmos/attackby(obj/item/W, mob/user, params)
+/obj/item/watertank/atmos/attackby(obj/item/W, mob/user, list/modifiers)
 	if(istype(W, /obj/item/atmostank_upgrade))
 		if (QDELETED(noz))
 			noz = make_noz()
@@ -354,6 +348,7 @@
 	item_flags = ABSTRACT | ISWEAPON  // don't put in storage
 	// destroyed only when the backpack is
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF
+	chem = null //holds no chems of its own, it takes from the tank.
 	var/atom/tank
 	var/nozzle_mode = EXTINGUISHER
 	var/upgrade_flags = NONE
@@ -372,6 +367,11 @@
 		return INITIALIZE_HINT_QDEL
 	reagents = loc.reagents
 	max_water = reagents.maximum_volume
+
+/obj/item/extinguisher/mini/nozzle/Destroy()
+	reagents = null //This is a borrowed reference from the tank.
+	tank = null
+	return ..()
 
 /obj/item/extinguisher/mini/nozzle/examine(mob/user)
 	. = ..()
@@ -419,21 +419,18 @@
 		. += "handle_overlay"
 
 
-/obj/item/extinguisher/mini/nozzle/AltClick(mob/user)
-	if((upgrade_flags & FIREPACK_UPGRADE_SMARTFOAM) && user.canUseTopic(src, BE_CLOSE))
-		toggled = !toggled
-		balloon_alert(user, "[toggled ? "Advanced" : "Normal"] foam mode")
-		playsound(src, 'sound/machines/click.ogg', 50)
-		update_icon()
-		if (istype(tank.loc, /mob/living/carbon))
-			tank.update_icon()
-			var/mob/living/carbon/wearer = tank.loc
-			wearer.update_worn_back()
-
-/obj/item/extinguisher/mini/nozzle/Destroy()
-	reagents = null
-	tank = null
-	return ..()
+/obj/item/extinguisher/mini/nozzle/click_alt(mob/user)
+	if(!(upgrade_flags & FIREPACK_UPGRADE_SMARTFOAM))
+		return NONE
+	toggled = !toggled
+	balloon_alert(user, "[toggled ? "Advanced" : "Normal"] foam mode")
+	playsound(src, 'sound/machines/click.ogg', 50)
+	update_icon()
+	if (istype(tank.loc, /mob/living/carbon))
+		tank.update_icon()
+		var/mob/living/carbon/wearer = tank.loc
+		wearer.update_worn_back()
+	return CLICK_ACTION_SUCCESS
 
 /obj/item/extinguisher/mini/nozzle/attack_self(mob/user)
 	var/uses_pack = istype(tank, /obj/item/watertank/atmos)
@@ -498,7 +495,7 @@
 				balloon_alert(user, "Recharging")
 				return
 			COOLDOWN_START(src, resin_cooldown, nozzle_cooldown)
-			R.remove_any(resin_cost)
+			R.remove_all(resin_cost)
 			var/resin_projectile = new /obj/effect/resin_container(get_turf(src))
 			if(toggled)
 				QDEL_NULL(resin_projectile)
@@ -573,7 +570,8 @@
 	playsound(src,'sound/effects/bamf.ogg',100,1)
 	qdel(src)
 
-/obj/effect/resin_container/newtonian_move(direction, instant = FALSE) // Please don't spacedrift thanks
+// Please don't spacedrift thanks
+/obj/effect/resin_container/newtonian_move(direction, instant = FALSE, start_delay = 0)
 	return TRUE
 
 /obj/effect/resin_container/chainreact
@@ -619,8 +617,7 @@
 	/// How much to inject per second
 	var/injection_amount = 0.5
 	amount_per_transfer_from_this = 5
-	reagent_flags = OPENCONTAINER
-	spillable = FALSE
+	initial_reagent_flags = TRANSPARENT
 	possible_transfer_amounts = list(5,10,15)
 	fill_icon_thresholds = list(0, 15, 60)
 	fill_icon_state = "backpack"

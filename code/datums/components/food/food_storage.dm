@@ -29,7 +29,7 @@
 	bad_chance_of_discovery = _bad_chance
 	good_chance_of_discovery = _good_chance
 
-/datum/component/food_storage/Destroy(force, silent)
+/datum/component/food_storage/Destroy(force)
 	if(stored_item)
 		stored_item.forceMove(stored_item.drop_location())
 		stored_item.dropped()
@@ -44,7 +44,7 @@
   *	inserted_item - the item being placed into the food
   *	user - the person inserting the item
   */
-/datum/component/food_storage/proc/try_inserting_item(datum/source, obj/item/inserted_item, mob/living/user, params)
+/datum/component/food_storage/proc/try_inserting_item(datum/source, obj/item/inserted_item, mob/living/user, list/modifiers)
 	SIGNAL_HANDLER
 
 	// No matryoshka-ing food storage
@@ -86,16 +86,16 @@
 	var/atom/food = parent
 
 	if(QDELETED(stored_item))
-		return
+		return CLICK_ACTION_BLOCKING
 
 	if(!food.can_interact(user))
-		return
+		return CLICK_ACTION_BLOCKING
 
 	user.visible_message(span_notice("[user.name] begins tearing at \the [parent]."), \
 					span_notice("You start to rip into \the [parent]."))
 
 	INVOKE_ASYNC(src, PROC_REF(begin_remove_item), user)
-	return COMPONENT_CANCEL_ATTACK_CHAIN
+	return CLICK_ACTION_SUCCESS
 
 /** Inserts the item into the food, after a do_after.
   *

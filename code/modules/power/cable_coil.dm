@@ -18,9 +18,14 @@
 
 	w_class = WEIGHT_CLASS_SMALL
 	full_w_class = WEIGHT_CLASS_SMALL
+
 	throwforce = 0
 	throw_speed = 3
 	throw_range = 5
+	stamina_damage = 5
+	stamina_cost = 5
+	stamina_critical_chance = 10
+
 	attack_verb_continuous = list("whips", "lashes", "disciplines", "flogs")
 	attack_verb_simple = list("whip", "lash", "discipline", "flog")
 
@@ -135,7 +140,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/cable_coil)
 	place_on_turf(T, user)
 	return TRUE
 
-/obj/item/stack/cable_coil/pre_attack_secondary(atom/target, mob/living/user, params)
+/obj/item/stack/cable_coil/pre_attack_secondary(atom/target, mob/living/user, list/modifiers)
 	place_on_turf(get_turf(target), user)
 	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
@@ -218,3 +223,6 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/cable_coil)
 /obj/item/stack/cable_coil/one
 	icon_state = "omni-coil1"
 	amount = 1
+
+/obj/item/stack/cable_coil/five
+	amount = 5

@@ -28,9 +28,10 @@ Bonus
 	base_message_chance = 5
 	symptom_delay_min = 1
 	symptom_delay_max = 1
+	required_organ = ORGAN_SLOT_LUNGS
 	prefixes = list("Breathless ", "Anaerobic ")
-	var/regenerate_blood = FALSE
 	threshold_desc = "<b>Resistance 8:</b> Additionally regenerates lost blood.<br>"
+	var/regenerate_blood = FALSE
 
 /datum/symptom/oxygen/Start(datum/disease/advance/A)
 	if(!..())
@@ -46,8 +47,8 @@ Bonus
 		if(4, 5)
 			M.losebreath = max(0, M.losebreath - 4)
 			M.adjustOxyLoss(-7)
-			if(regenerate_blood && M.blood_volume < BLOOD_VOLUME_NORMAL)
-				M.blood_volume += 1
+			if(regenerate_blood)
+				M.adjust_blood_volume(1, maximum = BLOOD_VOLUME_NORMAL)
 		else
 			if(prob(base_message_chance) && M.stat != DEAD)
 				to_chat(M, span_notice("[pick("Your lungs feel great.", "You realize you haven't been breathing.", "You don't feel the need to breathe.", "Something smells rotten.", "You feel peckish.")]"))

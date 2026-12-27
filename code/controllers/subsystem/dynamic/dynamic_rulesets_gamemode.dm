@@ -5,10 +5,7 @@
 	ruleset_flags = SHOULD_USE_ANTAG_REP
 	// Sorry, but if you are going to be THE antagonist, you can't be leaving the station and making
 	// the round boring for everyone else.
-	protected_roles = list(JOB_NAME_SECURITYOFFICER, JOB_NAME_DETECTIVE, JOB_NAME_WARDEN, JOB_NAME_HEADOFSECURITY, JOB_NAME_CAPTAIN, JOB_NAME_PRISONER, JOB_NAME_SHAFTMINER, JOB_NAME_EXPLORATIONCREW)
-	/// Default minimum players required so that there is some mystery involved.
-	/// Disabled for now, since traitor works fine on 0 pop
-	minimum_players_required = 3
+	protected_roles = list(JOB_NAME_SECURITYOFFICER, JOB_NAME_DETECTIVE, JOB_NAME_WARDEN, JOB_NAME_HEADOFSECURITY, JOB_NAME_CAPTAIN, JOB_NAME_SHAFTMINER, JOB_NAME_EXPLORATIONCREW)
 	/// The number of rounds that it takes before this gamemode reaches full weight after it has been executed.
 	/// The first round after execution will use a weight of 1 (still possible but rare).
 	/// A value of 1 means that it will instantly recover
@@ -53,7 +50,7 @@
 			continue
 
 		// Compatible job?
-		if(candidate.mind.assigned_role && (candidate.mind.assigned_role in restricted_roles))
+		if(candidate.mind.assigned_role.title in restricted_roles)
 			candidates -= candidate
 			continue
 
@@ -92,6 +89,7 @@
 	antag_datum = /datum/antagonist/traitor
 	weight = 16
 	recent_weight_recovery_linear = 1
+	restricted_roles = list(JOB_NAME_AI, JOB_NAME_CYBORG)
 
 /datum/dynamic_ruleset/gamemode/traitor/security_report()
 	return "Intercepted communications between neighboring orbital stations suggest that Syndicate activity, as always, remains a potential threat."
@@ -125,7 +123,7 @@
 	role_preference = /datum/role_preference/roundstart/heretic
 	antag_datum = /datum/antagonist/heretic
 	weight = 8
-	ruleset_flags = SHOULD_USE_ANTAG_REP | REQUIRED_POP_ALLOW_UNREADY
+	restricted_roles = list(JOB_NAME_PRISONER)
 	minimum_players_required = 14
 
 /datum/dynamic_ruleset/gamemode/heretic/security_report()
@@ -150,7 +148,7 @@
 
 /datum/dynamic_ruleset/gamemode/malf/trim_candidates()
 	. = ..()
-	var/datum/job/ai/ai_job = SSjob.GetJob(JOB_NAME_AI)
+	var/datum/job/ai/ai_job = SSjob.get_job_type(/datum/job/ai)
 	for(var/mob/candidate in candidates)
 		// Must have enough hours to play AI
 		if(ai_job.required_playtime_remaining(candidate.client))
@@ -160,7 +158,7 @@
 /datum/dynamic_ruleset/gamemode/malf/choose_candidates()
 	. = ..()
 	for(var/datum/mind/chosen_mind in chosen_candidates)
-		SSjob.AssignRole(chosen_mind.current, JOB_NAME_AI)
+		SSjob.assign_role(chosen_mind.current, SSjob.get_job_type(/datum/job/ai))
 
 /datum/dynamic_ruleset/gamemode/malf/security_report()
 	return "The proximity to multiple stars leads to a risk of ion storms born from constructive wave interference. This has been identified \
@@ -189,13 +187,13 @@
 /datum/dynamic_ruleset/gamemode/wizard/choose_candidates()
 	. = ..()
 	for(var/datum/mind/chosen_mind in chosen_candidates)
-		chosen_mind.set_assigned_role(initial(antag_datum.banning_key))
+		chosen_mind.set_assigned_role(SSjob.get_job_type(/datum/job/space_wizard))
 
 /datum/dynamic_ruleset/gamemode/wizard/execute()
 	. = ..()
 	for(var/datum/mind/chosen_mind in chosen_candidates)
 		chosen_mind.current.forceMove(pick(GLOB.wizardstart))
-		chosen_mind.set_assigned_role(initial(antag_datum.banning_key))
+		chosen_mind.set_assigned_role(SSjob.get_job_type(/datum/job/space_wizard))
 
 /datum/dynamic_ruleset/gamemode/wizard/security_report()
 	return "Unconfirmed rumours suggest that a series of powerful artifacts that possess intricate control over space-time are in the hands \
@@ -212,7 +210,7 @@
 	name = "Blood Cult"
 	role_preference = /datum/role_preference/roundstart/blood_cultist
 	antag_datum = /datum/antagonist/cult
-	restricted_roles = list(JOB_NAME_AI, JOB_NAME_CYBORG, JOB_NAME_SECURITYOFFICER, JOB_NAME_WARDEN, JOB_NAME_DETECTIVE, JOB_NAME_HEADOFSECURITY, JOB_NAME_CAPTAIN, JOB_NAME_CHAPLAIN, JOB_NAME_HEADOFPERSONNEL)
+	restricted_roles = list(JOB_NAME_AI, JOB_NAME_CYBORG, JOB_NAME_SECURITYOFFICER, JOB_NAME_WARDEN, JOB_NAME_DETECTIVE, JOB_NAME_HEADOFSECURITY, JOB_NAME_CAPTAIN, JOB_NAME_CHAPLAIN, JOB_NAME_HEADOFPERSONNEL, JOB_NAME_PRISONER)
 	drafted_players_amount = 2
 	weight = 8
 	minimum_players_required = 24
@@ -224,7 +222,7 @@
 	var/datum/team/cult/team
 
 /datum/dynamic_ruleset/gamemode/bloodcult/set_drafted_players_amount()
-	drafted_players_amount = max(CEILING(length(SSdynamic.roundstart_candidates) / 9, 1), 2)
+	drafted_players_amount = max(ceil(length(SSdynamic.roundstart_candidates) / 9), 2)
 
 /datum/dynamic_ruleset/gamemode/bloodcult/execute()
 	team = new
@@ -271,7 +269,7 @@
 
 /datum/dynamic_ruleset/gamemode/vampires/set_drafted_players_amount()
 	// Start with 3 at 14 pop. Every three players above that, a vampire gets added.
-	var/extra = max(FLOOR((length(SSdynamic.roundstart_candidates) - 14) / 3, 1), 0)
+	var/extra = max(floor((length(SSdynamic.roundstart_candidates) - 14) / 3), 0)
 	drafted_players_amount = 3 + extra
 
 /datum/dynamic_ruleset/gamemode/vampires/security_report()
@@ -288,7 +286,7 @@
 	name = "Clockwork Cult"
 	role_preference = /datum/role_preference/roundstart/clock_cultist
 	antag_datum = /datum/antagonist/servant_of_ratvar
-	restricted_roles = list(JOB_NAME_AI, JOB_NAME_CYBORG, JOB_NAME_SECURITYOFFICER, JOB_NAME_WARDEN, JOB_NAME_DETECTIVE,JOB_NAME_HEADOFSECURITY, JOB_NAME_CAPTAIN, JOB_NAME_CHAPLAIN, JOB_NAME_HEADOFPERSONNEL)
+	restricted_roles = list(JOB_NAME_AI, JOB_NAME_CYBORG, JOB_NAME_SECURITYOFFICER, JOB_NAME_WARDEN, JOB_NAME_DETECTIVE,JOB_NAME_HEADOFSECURITY, JOB_NAME_CAPTAIN, JOB_NAME_CHAPLAIN, JOB_NAME_HEADOFPERSONNEL, JOB_NAME_PRISONER)
 	drafted_players_amount = 4
 	weight = 8
 	minimum_players_required = 30
@@ -300,7 +298,7 @@
 	var/datum/team/clock_cult/main_cult
 
 /datum/dynamic_ruleset/roundstart/clockcult/set_drafted_players_amount()
-	drafted_players_amount = max(CEILING(length(SSdynamic.roundstart_candidates) / 7, 1), 3)
+	drafted_players_amount = max(ceil(length(SSdynamic.roundstart_candidates) / 7), 3)
 
 /datum/dynamic_ruleset/gamemode/clockcult/choose_candidates()
 	. = ..()
@@ -308,7 +306,7 @@
 	generate_clockcult_scriptures()
 
 	for(var/datum/mind/chosen_mind in chosen_candidates)
-		chosen_mind.set_assigned_role(initial(antag_datum.banning_key))
+		chosen_mind.set_assigned_role(SSjob.get_job_type(/datum/job/clockcultist))
 
 /datum/dynamic_ruleset/gamemode/clockcult/execute()
 	main_cult = new()
@@ -364,12 +362,13 @@
 	var/datum/team/nuclear/nuke_team
 
 /datum/dynamic_ruleset/gamemode/nuclear/set_drafted_players_amount()
-	drafted_players_amount = max(FLOOR(length(SSdynamic.roundstart_candidates) / 7, 1), 2)
+	drafted_players_amount = max(floor(length(SSdynamic.roundstart_candidates) / 7), 2)
 
 /datum/dynamic_ruleset/gamemode/nuclear/choose_candidates()
 	. = ..()
+	var/job_type = ispath(antag_datum, /datum/antagonist/nukeop/clownop) ? /datum/job/clown_operative : /datum/job/nuclear_operative
 	for(var/datum/mind/chosen_mind in chosen_candidates)
-		chosen_mind.set_assigned_role(initial(antag_datum.banning_key))
+		chosen_mind.set_assigned_role(SSjob.get_job_type(job_type))
 
 /datum/dynamic_ruleset/gamemode/nuclear/execute()
 	var/has_made_leader = FALSE
@@ -439,7 +438,7 @@
 
 /datum/dynamic_ruleset/gamemode/nuclear/clown_ops/execute()
 	. = ..()
-	for(var/obj/machinery/nuclearbomb/syndicate/nuke in GLOB.nuke_list)
+	for(var/obj/machinery/nuclearbomb/syndicate/nuke as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/nuclearbomb/syndicate))
 		var/turf/turf = get_turf(nuke)
 		if(turf)
 			var/obj/machinery/nuclearbomb/syndicate/bananium/new_nuke = new(turf)
@@ -461,7 +460,7 @@
 	name = "Revolution"
 	role_preference = /datum/role_preference/roundstart/revolutionary
 	antag_datum = /datum/antagonist/rev/head
-	restricted_roles = list(JOB_NAME_AI, JOB_NAME_CYBORG, JOB_NAME_SECURITYOFFICER, JOB_NAME_WARDEN, JOB_NAME_DETECTIVE, JOB_NAME_HEADOFSECURITY, JOB_NAME_CAPTAIN, JOB_NAME_HEADOFPERSONNEL, JOB_NAME_CHIEFENGINEER, JOB_NAME_CHIEFMEDICALOFFICER, JOB_NAME_RESEARCHDIRECTOR)
+	restricted_roles = list(JOB_NAME_AI, JOB_NAME_CYBORG, JOB_NAME_SECURITYOFFICER, JOB_NAME_WARDEN, JOB_NAME_DETECTIVE, JOB_NAME_HEADOFSECURITY, JOB_NAME_CAPTAIN, JOB_NAME_HEADOFPERSONNEL, JOB_NAME_CHIEFENGINEER, JOB_NAME_CHIEFMEDICALOFFICER, JOB_NAME_RESEARCHDIRECTOR, JOB_NAME_PRISONER)
 	drafted_players_amount = 3
 	weight = 0	// Temporarily disabled: We need to refactor this so that it executes after round-start, and rolls into a different gamemode if it fails to execute.
 	minimum_players_required = 24

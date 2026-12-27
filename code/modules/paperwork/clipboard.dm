@@ -71,15 +71,16 @@
 	pen = null
 	update_icon()
 
-/obj/item/clipboard/AltClick(mob/user)
-	..()
-	if(!user.canUseTopic(src, BE_CLOSE))
-		return
-	if(pen)
-		if(integrated_pen)
-			to_chat(user, span_warning("You can't seem to find a way to remove [src]'s [pen]."))
-		else
-			remove_pen(user)
+/obj/item/clipboard/click_alt(mob/user)
+	if(isnull(pen))
+		return CLICK_ACTION_BLOCKING
+
+	if(integrated_pen)
+		to_chat(user, span_warning("You can't seem to find a way to remove [src]'s [pen]."))
+		return CLICK_ACTION_BLOCKING
+
+	remove_pen(user)
+	return CLICK_ACTION_SUCCESS
 
 /obj/item/clipboard/update_icon()
 	cut_overlays()
@@ -93,7 +94,7 @@
 	dat += "clipboard_over"
 	add_overlay(dat)
 
-/obj/item/clipboard/attackby(obj/item/weapon, mob/user, params)
+/obj/item/clipboard/attackby(obj/item/weapon, mob/user, list/modifiers)
 	var/obj/item/paper/toppaper = toppaper_ref?.resolve()
 	if(istype(weapon, /obj/item/paper))
 		//Add paper into the clipboard

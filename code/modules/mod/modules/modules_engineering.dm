@@ -107,7 +107,7 @@
 /obj/item/mod/module/tether/used()
 	if(mod.wearer.has_gravity(get_turf(src)))
 		balloon_alert(mod.wearer, "too much gravity!")
-		playsound(src, 'sound/weapons/gun_dry_fire.ogg', 25, TRUE)
+		playsound(src, 'sound/weapons/gun/general/dry_fire.ogg', 25, TRUE)
 		return FALSE
 	return ..()
 
@@ -118,7 +118,7 @@
 	var/obj/projectile/tether = new /obj/projectile/tether(mod.wearer.loc)
 	tether.preparePixelProjectile(target, mod.wearer)
 	tether.firer = mod.wearer
-	playsound(src, 'sound/weapons/batonextend.ogg', 25, TRUE)
+	playsound(src, 'sound/items/baton/batonextend.ogg', 25, TRUE)
 	INVOKE_ASYNC(tether, TYPE_PROC_REF(/obj/projectile, fire))
 	drain_power(use_power_cost)
 
@@ -129,8 +129,8 @@
 	damage = 0
 	nodamage = TRUE
 	range = 10
-	hitsound = 'sound/weapons/batonextend.ogg'
-	hitsound_wall = 'sound/weapons/batonextend.ogg'
+	hitsound = 'sound/items/baton/batonextend.ogg'
+	hitsound_wall = 'sound/items/baton/batonextend.ogg'
 	suppressed = SUPPRESSED_VERY
 	hit_threshhold = LATTICE_LAYER
 	/// Reference to the beam following the projectile.
@@ -167,14 +167,12 @@
 
 /obj/item/mod/module/rad_protection/on_part_activation()
 	AddComponent(/datum/component/geiger_sound)
-	ADD_TRAIT(mod.wearer, TRAIT_BYPASS_EARLY_IRRADIATED_CHECK, REF(src))
 	RegisterSignal(mod.wearer, COMSIG_IN_RANGE_OF_IRRADIATION, PROC_REF(on_pre_potential_irradiation))
 	for(var/obj/item/part in mod.get_parts(all = TRUE))
 		ADD_TRAIT(part, TRAIT_RADIATION_PROTECTED_CLOTHING, MOD_TRAIT)
 
 /obj/item/mod/module/rad_protection/on_part_deactivation(deleting = FALSE)
 	qdel(GetComponent(/datum/component/geiger_sound))
-	REMOVE_TRAIT(mod.wearer, TRAIT_BYPASS_EARLY_IRRADIATED_CHECK, REF(src))
 	UnregisterSignal(mod.wearer, COMSIG_IN_RANGE_OF_IRRADIATION)
 	for(var/obj/item/part in mod.get_parts(all = TRUE))
 		REMOVE_TRAIT(part, TRAIT_RADIATION_PROTECTED_CLOTHING, MOD_TRAIT)
@@ -254,13 +252,13 @@
 		return
 	. += device.examine(user)
 
-/obj/item/mod/module/mister/atmos/on_reagent_change(changetype)
+/obj/item/mod/module/mister/atmos/on_reagent_change()
 	. = ..()
 	if (QDELETED(device))
 		return
 	device.update_icon()
 
-/obj/item/mod/module/mister/atmos/attackby(obj/item/I, mob/user, params)
+/obj/item/mod/module/mister/atmos/attackby(obj/item/I, mob/user, list/modifiers)
 	if (istype(I, /obj/item/atmostank_upgrade))
 		if (QDELETED(device))
 			return ..()

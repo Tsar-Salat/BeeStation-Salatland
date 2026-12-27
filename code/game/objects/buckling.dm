@@ -3,6 +3,8 @@
 	var/can_buckle = FALSE
 	/// Bed-like behaviour, forces mob.lying = buckle_lying if not set to [NO_BUCKLE_LYING].
 	var/buckle_lying = NO_BUCKLE_LYING
+	/// Bed-like behaviour, sets mob dir to buckle_dir if not set to [BUCKLE_MATCH_DIR]. If set to [BUCKLE_MATCH_DIR], makes mob dir match ours.
+	var/buckle_dir = BUCKLE_MATCH_DIR
 	/// Require people to be handcuffed before being able to buckle. eg: pipes
 	var/buckle_requires_restraints = FALSE
 	// The mobs currently buckled to this atom
@@ -29,7 +31,7 @@
 			if(user_unbuckle_mob(buckled_mobs[1],user))
 				return TRUE
 
-/atom/movable/attackby(obj/item/attacking_item, mob/user, params)
+/atom/movable/attackby(obj/item/attacking_item, mob/user, list/modifiers)
 	if(!can_buckle || !istype(attacking_item, /obj/item/riding_offhand) || !user.Adjacent(src))
 		return ..()
 
@@ -55,8 +57,7 @@
 		else
 			return user_unbuckle_mob(buckled_mobs[1], user)
 
-/atom/movable/MouseDrop_T(mob/living/M, mob/living/user)
-	. = ..()
+/atom/movable/mouse_drop_receive(mob/living/M, mob/user, params)
 	return mouse_buckle_handling(M, user)
 
 /**
@@ -90,15 +91,11 @@
  * M - The mob to be buckled to src
  * force - Set to TRUE to ignore src's can_buckle and M's can_buckle_to
  * check_loc - Set to FALSE to allow buckling from adjacent turfs, or TRUE if buckling is only allowed with src and M on the same turf.
- * buckle_mob_flags- Used for riding cyborgs and humans if we need to reserve an arm or two on either the rider or the ridden mob.
+ * buckle_mob_flags - Used for riding cyborgs and humans if we need to reserve an arm or two on either the rider or the ridden mob.
  */
-/atom/movable/proc/buckle_mob(mob/living/M, force = FALSE, check_loc = TRUE, buckle_mob_flags= NONE, needs_anchored = FALSE)
+/atom/movable/proc/buckle_mob(mob/living/M, force = FALSE, check_loc = TRUE, buckle_mob_flags = NONE)
 	if(!buckled_mobs)
 		buckled_mobs = list()
-
-	if(!anchored && needs_anchored)
-		to_chat(M, span_warning("Secure [src] first!"))
-		return FALSE
 
 	if(!is_buckle_possible(M, force, check_loc))
 		return FALSE
@@ -117,21 +114,21 @@
 			var/mob/living/L = M.pulledby
 			L.reset_pull_offsets(M, TRUE)
 
-	if (CanPass(M, get_dir(loc, M)))
-		M.Move(loc)
-	else
-		if (!check_loc && M.loc != loc)
-			M.forceMove(loc)
-
 	if(anchored)
 		ADD_TRAIT(M, TRAIT_NO_FLOATING_ANIM, BUCKLED_TRAIT)
 	if(!length(buckled_mobs))
 		RegisterSignal(src, COMSIG_MOVABLE_SET_ANCHORED, PROC_REF(on_set_anchored))
 	M.set_buckled(src)
-	M.setDir(dir)
 	buckled_mobs |= M
-	M.throw_alert("buckled", /atom/movable/screen/alert/restrained/buckled)
+
+	M.throw_alert(ALERT_BUCKLED, /atom/movable/screen/alert/buckled)
 	M.set_glide_size(glide_size)
+
+	M.Move(loc)
+	if(buckle_dir == BUCKLE_MATCH_DIR)
+		M.setDir(dir)
+	else
+		M.setDir(buckle_dir)
 
 	//Something has unbuckled us
 	if(!M.buckled)
@@ -140,14 +137,22 @@
 	post_buckle_mob(M)
 
 	SEND_SIGNAL(src, COMSIG_MOVABLE_BUCKLE, M, force)
+	SEND_SIGNAL(M, COMSIG_MOB_BUCKLED, src)
 	return TRUE
 
-/obj/buckle_mob(mob/living/M, force = FALSE, check_loc = TRUE, needs_anchored = FALSE)
+/obj/buckle_mob(mob/living/M, force = FALSE, check_loc = TRUE, buckle_mob_flags = NONE)
 	. = ..()
 	if(.)
 		if(resistance_flags & ON_FIRE) //Sets the mob on fire if you buckle them to a burning atom/movableect
 			M.adjust_fire_stacks(1)
 			M.ignite_mob()
+		if(buckle_sound)
+			playsound(src, buckle_sound, 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE, pressure_affected = TRUE, ignore_walls = FALSE)
+
+/obj/unbuckle_mob(mob/living/buckled_mob, force)
+	. = ..()
+	if(. && unbuckle_sound)
+		playsound(src, unbuckle_sound, 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE, pressure_affected = TRUE, ignore_walls = FALSE)
 
 /**
   * Set a mob as unbuckled from src
@@ -167,7 +172,7 @@
 	. = buckled_mob
 	buckled_mob.set_buckled(null)
 	buckled_mob.set_anchored(initial(buckled_mob.anchored))
-	buckled_mob.clear_alert("buckled")
+	buckled_mob.clear_alert(ALERT_BUCKLED)
 	buckled_mob.set_glide_size(DELAY_TO_GLIDE_SIZE(buckled_mob.cached_multiplicative_slowdown))
 	buckled_mobs -= buckled_mob
 	if(anchored)
@@ -175,6 +180,7 @@
 	if(!length(buckled_mobs))
 		UnregisterSignal(src, COMSIG_MOVABLE_SET_ANCHORED, PROC_REF(on_set_anchored))
 	SEND_SIGNAL(src, COMSIG_MOVABLE_UNBUCKLE, buckled_mob, force)
+	SEND_SIGNAL(buckled_mob, COMSIG_MOB_UNBUCKLED, src)
 
 	post_unbuckle_mob(.)
 
@@ -199,7 +205,6 @@
 //Handle any extras after buckling
 //Called on buckle_mob()
 /atom/movable/proc/post_buckle_mob(mob/living/M)
-	M.reset_pull_offsets(M, TRUE) // This line is TEMPORARY, will be removed when update_mobility is refactored!
 
 //same but for unbuckle
 /atom/movable/proc/post_unbuckle_mob(mob/living/M)
@@ -224,12 +229,21 @@
 	if(target == src)
 		return FALSE
 
+	var/turf/turf = get_turf(src)
+	// Check if there's something blocking the way to buckle
+	if(get_turf(target) != turf)
+		if(!isopenturf(loc) || !isopenturf(target.loc))
+			return FALSE
+
+		if(turf.is_blocked_turf(exclude_mobs = TRUE, source_atom = src))
+			return FALSE
+
+		// If we're checking the loc, make sure the target is on the thing we're bucking them to.
+		if(check_loc && !target.Adjacent(src))
+			return FALSE
+
 	// Check if this atom can have things buckled to it.
 	if(!can_buckle && !force)
-		return FALSE
-
-	// If we're checking the loc, make sure the target is on the thing we're bucking them to.
-	if(check_loc && !target.Adjacent(src))
 		return FALSE
 
 	// Make sure the target isn't already buckled to something.
@@ -250,12 +264,6 @@
 
 	//If buckling is forbidden for the target, cancel
 	if(!target.can_buckle_to && !force)
-		return FALSE
-
-	// Check if there's something blocking the way to buckle
-	var/turf/turf = get_turf(src)
-	if(turf.is_blocked_turf(source_atom = target, ignore_atoms = list(src)))
-		to_chat(target, span_warning("Something is in the way"))
 		return FALSE
 
 	return TRUE
@@ -324,6 +332,7 @@
 			M.visible_message(span_warning("[user] buckles [M] to [src]!"),\
 				span_warning("[user] buckles you to [src]!"),\
 				span_hear("You hear metal clanking."))
+			user.animate_interact(M)
 
 /**
   * Handles a user unbuckling a mob from src and sends a visible_message
@@ -335,6 +344,8 @@
   * user - The mob unbuckling buckled_mob
   */
 /atom/movable/proc/user_unbuckle_mob(mob/living/buckled_mob, mob/user)
+	if(!(buckled_mob in buckled_mobs) || !buckled_mob.IsReachableBy(user))
+		return
 	var/mob/living/M = unbuckle_mob(buckled_mob)
 	if(M)
 		if(M != user)
@@ -342,6 +353,7 @@
 				span_notice("[user] unbuckles [M] from [src]."),\
 				span_notice("[user] unbuckles you from [src]."),\
 				span_hear("You hear metal clanking."))
+			user?.animate_interact(M)
 		else
 			M.visible_message(\
 				span_notice("[M] unbuckles [M.p_them()]self from [src]."),\

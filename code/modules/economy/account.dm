@@ -23,6 +23,8 @@
 	var/list/payment_per_department = list()
 	/// bonus from each department.
 	var/list/bonus_per_department = list()
+	/// Command pay from before acting head appointments raised it. Null while there are none
+	var/base_command_pay
 
 /datum/bank_account/New(newname, job, modifier = 1)
 	account_holder = newname
@@ -30,7 +32,7 @@
 	payday_modifier = modifier
 
 	// initialising payment data into an account for each department including non-station
-	for(var/datum/bank_account/department/each as() in subtypesof(/datum/bank_account/department))
+	for(var/datum/bank_account/department/each as anything in subtypesof(/datum/bank_account/department))
 		payment_per_department += list("[initial(each.department_id)]"=0)
 		bonus_per_department += list("[initial(each.department_id)]"=0)
 
@@ -97,12 +99,26 @@
 		return TRUE
 	return FALSE
 
+/datum/bank_account/proc/refresh_acting_pay()
+	var/top_pay = 0
+	for(var/datum/access_grant/acting_head/acting_head as anything in SSjob.acting_heads)
+		if(acting_head.card?.registered_account == src)
+			top_pay = max(top_pay, acting_head.job.payment_per_department[ACCOUNT_COM_ID])
+	if(!top_pay)
+		if(!isnull(base_command_pay))
+			payment_per_department[ACCOUNT_COM_ID] = base_command_pay
+			base_command_pay = null
+		return
+	if(isnull(base_command_pay))
+		base_command_pay = payment_per_department[ACCOUNT_COM_ID]
+	payment_per_department[ACCOUNT_COM_ID] = max(base_command_pay, top_pay)
+
 /datum/bank_account/proc/payday(amt_of_paychecks, free = FALSE)
 	if(!account_job)
 		return FALSE
 	if(suspended)
 		bank_card_talk("ERROR: Payday aborted, account closed by Nanotrasen Space Finance.")
-		return
+		return FALSE
 
 	for(var/D in payment_per_department)
 		if(payment_per_department[D] <= 0 && bonus_per_department[D] <= 0)
@@ -129,37 +145,20 @@
 			bank_card_talk("ERROR: Payday aborted, [D] departmental funds insufficient.")
 			bonus_per_department[D] += (money_to_transfer-bonus_per_department[D]) // you'll get paid someday
 			continue
-		bank_card_talk("Payday processed, account now holds $[account_balance], paid with $[money_to_transfer] from [D] budget.")
+		bank_card_talk("Payday processed, account now holds [account_balance] cr, paid with [money_to_transfer] cr from [D] budget.")
 		//The bonus only resets once it goes through.
 		if(bonus_per_department[D] > 0) //And we're not getting rid of debt
 			bonus_per_department[D] = 0
 
+/**
+ * This sends a local chat message to the owner of a bank account, on all ID cards registered to the bank_account.
+ * If not held, sends out a message to all nearby players.
+ */
 /datum/bank_account/proc/bank_card_talk(message, force)
-	if(!message || !bank_cards.len)
+	if(!message)
 		return
-	for(var/obj/A in bank_cards)
-		var/mob/card_holder = recursive_loc_check(A, /mob)
-		if(ismob(card_holder)) //If on a mob
-			if(card_holder.client && !card_holder.client.prefs.read_player_preference(/datum/preference/toggle/chat_bankcard) && !force)
-				return
-
-			card_holder.playsound_local(get_turf(card_holder), 'sound/machines/twobeep_high.ogg', 50, TRUE)
-			if(card_holder.can_hear())
-				to_chat(card_holder, "[icon2html(A, card_holder)] *[message]*")
-		else if(isturf(A.loc)) //If on the ground
-			for(var/mob/M as() in hearers(1,get_turf(A)))
-				if(M.client && !M.client.prefs.read_player_preference(/datum/preference/toggle/chat_bankcard) && !force)
-					return
-				playsound(A, 'sound/machines/twobeep_high.ogg', 50, TRUE)
-				A.audible_message("[icon2html(A, hearers(A))] *[message]*", null, 1)
-				break
-		else
-			for(var/mob/M in A.loc) //If inside a container with other mobs (e.g. locker)
-				if(M.client && !M.client.prefs.read_player_preference(/datum/preference/toggle/chat_bankcard) && !force)
-					return
-				M.playsound_local(get_turf(M), 'sound/machines/twobeep_high.ogg', 50, TRUE)
-				if(M.can_hear())
-					to_chat(M, "[icon2html(A, M)] *[message]*")
+	for(var/obj/item/card/id/card in bank_cards)
+		card.card_talk(message, check_pref = !force)
 
 /datum/bank_account/proc/_adjust_currency(type, amt)
 	custom_currency[type] += amt

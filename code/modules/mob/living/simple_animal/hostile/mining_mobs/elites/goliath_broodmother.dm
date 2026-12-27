@@ -29,7 +29,7 @@
 	health = 400
 	melee_damage = 30
 	armour_penetration = 30
-	attack_sound = 'sound/weapons/punch1.ogg'
+	attack_sound = 'sound/weapons/punch/punch1.ogg'
 	throw_message = "does nothing to the rocky hide of the"
 	speed = 2
 	move_to_delay = 5
@@ -168,7 +168,7 @@
 	melee_damage = 5
 	attack_verb_continuous = "bashes against"
 	attack_verb_simple = "bash against"
-	attack_sound = 'sound/weapons/punch1.ogg'
+	attack_sound = 'sound/weapons/punch/punch1.ogg'
 	throw_message = "does nothing to the rocky hide of the"
 	speed = 2
 	move_to_delay = 5
@@ -211,8 +211,11 @@
 
 CREATION_TEST_IGNORE_SUBTYPES(/obj/effect/temp_visual/goliath_tentacle/broodmother/patch)
 
-/obj/effect/temp_visual/goliath_tentacle/broodmother/patch/Initialize(mapload, new_spawner)
+/obj/effect/temp_visual/goliath_tentacle/broodmother/patch/Initialize(mapload, mob/living/new_spawner)
 	. = ..()
+	INVOKE_ASYNC(src, PROC_REF(createpatch))
+
+/obj/effect/temp_visual/goliath_tentacle/broodmother/patch/proc/createpatch()
 	var/tentacle_locs = spiral_range_turfs(1, get_turf(src))
 	for(var/T in tentacle_locs)
 		new /obj/effect/temp_visual/goliath_tentacle/broodmother(T, spawner)

@@ -1,7 +1,7 @@
 /mob/living/simple_animal/bot/honkbot
 	name = "\improper honkbot"
 	desc = "A little robot. It looks happy with its bike horn."
-	icon = 'icons/mob/aibots.dmi'
+	icon = 'icons/mob/silicon/aibots.dmi'
 	icon_state = "honkbot"
 	density = FALSE
 	anchored = FALSE
@@ -17,7 +17,7 @@
 	bot_core_type = /obj/machinery/bot_core/honkbot
 	window_id = "autohonk"
 	window_name = "Honkomatic Bike Horn Unit v1.0.7"
-	data_hud_type = DATA_HUD_SECURITY_BASIC // show jobs
+	data_hud_type = TRAIT_SECURITY_HUD_ID_ONLY
 	path_image_color = "#FF69B4"
 
 	var/honksound = 'sound/items/bikehorn.ogg' //customizable sound
@@ -42,7 +42,7 @@
 	update_icon()
 	auto_patrol = TRUE
 
-	var/datum/job/J = SSjob.GetJob(JOB_NAME_CLOWN)
+	var/datum/job/J = SSjob.get_job(JOB_NAME_CLOWN)
 	access_card.access = J.get_access()
 	prev_access = access_card.access.Copy()
 
@@ -107,7 +107,7 @@
 	return ..()
 
 
-/mob/living/simple_animal/bot/honkbot/attackby(obj/item/W, mob/user, params)
+/mob/living/simple_animal/bot/honkbot/attackby(obj/item/W, mob/user, list/modifiers)
 	if(W.tool_behaviour != TOOL_SCREWDRIVER && (W.force) && (!target) && (W.damtype != STAMINA) )
 		retaliate(user)
 		addtimer(CALLBACK(src, PROC_REF(react_buzz)), 5)
@@ -149,7 +149,7 @@
 	if(istype(AM, /obj/item))
 		playsound(src, honksound, 50, TRUE, -1)
 		var/obj/item/I = AM
-		var/mob/thrown_by = I.thrownby?.resolve()
+		var/mob/thrown_by = throwingdatum?.get_thrower()
 		if(I.throwforce < health && thrown_by && (istype(thrown_by, /mob/living/carbon/human)))
 			var/mob/living/carbon/human/H = thrown_by
 			retaliate(H)
@@ -164,7 +164,7 @@
 			addtimer(CALLBACK(src, PROC_REF(spam_flag_false)), cooldowntimehorn)
 	else if (emagged == 2) //emagged honkbots will spam short and memorable sounds.
 		if (!spam_flag)
-			playsound(src, "honkbot_e", 50, 0)
+			playsound(src, /datum/sound_effect/honkbot_e, 50, FALSE)
 			spam_flag = TRUE // prevent spam
 			icon_state = "honkbot-e"
 			addtimer(CALLBACK(src, TYPE_PROC_REF(/atom, update_icon)), 30, TIMER_OVERRIDE|TIMER_UNIQUE)
@@ -324,7 +324,7 @@
 	s.set_up(3, 1, src)
 	s.start()
 
-	new /obj/effect/decal/cleanable/oil(loc)
+	new /obj/effect/decal/cleanable/blood/oil(loc)
 	..()
 
 /mob/living/simple_animal/bot/honkbot/attack_alien(mob/living/carbon/alien/user as mob)

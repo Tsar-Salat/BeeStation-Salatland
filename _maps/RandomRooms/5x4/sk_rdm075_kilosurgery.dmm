@@ -5,9 +5,8 @@
 /area/template_noop)
 "b" = (
 /obj/effect/decal/cleanable/blood/old,
-/obj/structure/mirror{
-	pixel_x = -26;
-	pixel_y = 28
+/obj/structure/mirror/directional/north{
+	pixel_x = -26
 	},
 /obj/item/shard,
 /turf/open/floor/plating,
@@ -55,9 +54,7 @@
 /turf/open/floor/plating,
 /area/template_noop)
 "n" = (
-/obj/structure/sign/poster/contraband/random{
-	pixel_x = 32
-	},
+/obj/structure/sign/poster/contraband/random/directional/east,
 /obj/structure/closet/crate/freezer{
 	name = "organ storage"
 	},

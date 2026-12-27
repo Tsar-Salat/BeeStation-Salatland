@@ -11,13 +11,14 @@
 	attack_verb_continuous = "slashes"
 	attack_verb_simple = "slash"
 	attack_sound = 'sound/weapons/bladeslice.ogg'
+	attack_vis_effect = ATTACK_EFFECT_SLASH // I always thought they bit. Guess I was wrong.
 	speak_emote = list("screams")
 	gold_core_spawnable = HOSTILE_SPAWN
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_plas" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
 	minbodytemp = 0
 	faction = list(FACTION_NETHER)
 	hardattacks = TRUE
-	discovery_points = 3000
+	discovery_points = TECHWEB_TIER_2_POINTS
 
 /mob/living/simple_animal/hostile/netherworld/migo
 	name = "mi-go"
@@ -50,7 +51,7 @@
 	speed = -0.5
 	var/static/list/migo_sounds
 	death_message = "wails as its form turns into a pulpy mush."
-	death_sound = 'sound/voice/hiss6.ogg'
+	death_sound = 'sound/mobs/non-humanoids/hiss/hiss6.ogg'
 
 /mob/living/simple_animal/hostile/netherworld/migo/Initialize(mapload)
 	. = ..()
@@ -77,20 +78,20 @@
 		'sound/items/airhorn.ogg',
 		'sound/items/geiger/high1.ogg',
 		'sound/items/geiger/high2.ogg',
-		'sound/voice/beepsky/creep.ogg',
-		'sound/voice/beepsky/iamthelaw.ogg',
-		'sound/voice/ed209_20sec.ogg',
-		'sound/voice/hiss3.ogg',
-		'sound/voice/hiss6.ogg',
-		'sound/voice/medbot/patchedup.ogg',
-		'sound/voice/medbot/feelbetter.ogg',
-		'sound/voice/human/manlaugh1.ogg',
-		'sound/voice/human/womanlaugh.ogg',
+		'sound/mobs/non-humanoids/beepsky/creep.ogg',
+		'sound/mobs/non-humanoids/beepsky/iamthelaw.ogg',
+		'sound/mobs/non-humanoids/ed209/ed209_20sec.ogg',
+		'sound/mobs/non-humanoids/hiss/hiss3.ogg',
+		'sound/mobs/non-humanoids/hiss/hiss6.ogg',
+		'sound/mobs/non-humanoids/medbot/patchedup.ogg',
+		'sound/mobs/non-humanoids/medbot/feelbetter.ogg',
+		'sound/mobs/humanoids/human/manlaugh1.ogg',
+		'sound/mobs/humanoids/human/womanlaugh.ogg',
 		'sound/weapons/sear.ogg',
-		'sound/ambience/antag/clockcultalr.ogg',
-		'sound/ambience/antag/ling_aler.ogg',
-		'sound/ambience/antag/tatoralert.ogg',
-		'sound/ambience/antag/monkey.ogg',
+		'sound/effects/antag/clockcultalr.ogg',
+		'sound/effects/antag/ling_aler.ogg',
+		'sound/effects/antag/tatoralert.ogg',
+		'sound/effects/antag/monkey.ogg',
 		'sound/mecha/nominal.ogg',
 		'sound/mecha/weapdestr.ogg',
 		'sound/mecha/critdestr.ogg',
@@ -105,14 +106,14 @@
 		'sound/effects/bubbles2.ogg',
 		'sound/effects/clang.ogg',
 		'sound/effects/clockcult_gateway_disrupted.ogg',
-		'sound/effects/clownstep2.ogg',
+		'sound/effects/footstep/clownstep2.ogg',
 		'sound/effects/curse1.ogg',
 		'sound/effects/dimensional_rend.ogg',
 		'sound/effects/doorcreaky.ogg',
 		'sound/effects/empulse.ogg',
-		'sound/effects/explosion_distant.ogg',
-		'sound/effects/explosionfar.ogg',
-		'sound/effects/explosion1.ogg',
+		'sound/effects/explosion/explosion_distant.ogg',
+		'sound/effects/explosion/explosionfar.ogg',
+		'sound/effects/explosion/explosion1.ogg',
 		'sound/effects/grillehit.ogg',
 		'sound/effects/genetics.ogg',
 		'sound/effects/heart_beat.ogg',
@@ -123,15 +124,15 @@
 		'sound/effects/phasein.ogg',
 		'sound/effects/picaxe1.ogg',
 		'sound/effects/ratvar_reveal.ogg',
-		'sound/effects/sparks1.ogg',
+		'sound/effects/sparks/sparks1.ogg',
 		'sound/effects/smoke.ogg',
 		'sound/effects/splat.ogg',
 		'sound/effects/snap.ogg',
 		'sound/effects/tendril_destroyed.ogg',
 		'sound/effects/supermatter.ogg',
-		'sound/misc/desecration-01.ogg',
-		'sound/misc/desecration-02.ogg',
-		'sound/misc/desecration-03.ogg',
+		'sound/effects/desecration/desecration-01.ogg',
+		'sound/effects/desecration/desecration-02.ogg',
+		'sound/effects/desecration/desecration-03.ogg',
 		'sound/misc/bloblarm.ogg',
 		'sound/misc/airraid.ogg',
 		'sound/misc/bang.ogg',
@@ -158,7 +159,7 @@
 		'sound/weapons/genhit1.ogg',
 		'sound/weapons/handcuffs.ogg',
 		'sound/weapons/homerun.ogg',
-		'sound/weapons/kenetic_accel.ogg',
+		'sound/weapons/kinetic_accel.ogg',
 		'sound/machines/clockcult/steam_whoosh.ogg',
 		'sound/machines/fryer/deep_fryer_emerge.ogg',
 		'sound/machines/airlock.ogg',
@@ -189,10 +190,10 @@
 		'sound/machines/honkbot_evil_laugh.ogg',
 		'sound/machines/juicer.ogg',
 		'sound/machines/ping.ogg',
-		'sound/ambience/signal.ogg',
+		'sound/ambience/misc/signal.ogg',
 		'sound/machines/synth_no.ogg',
 		'sound/machines/synth_yes.ogg',
-		'sound/machines/terminal_alert.ogg',
+		'sound/machines/terminal/terminal_alert.ogg',
 		'sound/machines/triple_beep.ogg',
 		'sound/machines/twobeep.ogg',
 		'sound/machines/ventcrawl.ogg',

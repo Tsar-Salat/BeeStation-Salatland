@@ -8,8 +8,8 @@
 	material_drop = /obj/item/stack/sheet/wood
 	material_drop_amount = 4
 	delivery_icon = "deliverybox"
-	open_sound = 'sound/machines/wooden_closet_open.ogg'
-	close_sound = 'sound/machines/wooden_closet_close.ogg'
+	open_sound = 'sound/machines/closet/wooden_closet_open.ogg'
+	close_sound = 'sound/machines/closet/wooden_closet_close.ogg'
 	open_sound_volume = 25
 	close_sound_volume = 50
 	var/obj/item/tank/internals/emergency_oxygen/tank
@@ -58,7 +58,6 @@
 	is_animating_door = FALSE
 	vis_contents -= door_obj
 	update_icon()
-	COMPILE_OVERLAYS(src)
 
 /obj/structure/closet/crate/critter/get_door_transform(crateanim_1, crateanim_2)
 	var/matrix/M = matrix()

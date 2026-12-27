@@ -48,9 +48,9 @@
 		to_chat(user, span_warning("[A] is holographic, no datapoints can be extracted."))
 		return
 	scanned = TRUE
-	linked_techweb.add_point_type(TECHWEB_POINT_TYPE_DISCOVERY, point_reward)
+	linked_techweb.adjust_points(TECHWEB_POINT_TYPE_DISCOVERY, point_reward)
 	linked_techweb.scanned_atoms[discover_id] = TRUE
-	playsound(user, 'sound/machines/terminal_success.ogg', 60)
+	playsound(user, 'sound/machines/terminal/terminal_success.ogg', 60)
 	to_chat(user, span_notice("New datapoint scanned, [point_reward] discovery points gained."))
 	pulse_effect(get_turf(A), 4)
 
@@ -65,7 +65,7 @@
 	//Already scanned our atom.
 	var/atom/atom_parent = parent
 	if(scanned)
-		to_chat(user, "<span class='warning'>[atom_parent] has already been analysed.</span>")
+		to_chat(user, span_warning("[atom_parent] has already been analysed."))
 		return
 	//Is it *even* an artifact
 	var/datum/component/xenoartifact/artifact_datum = atom_parent.GetComponent(/datum/component/xenoartifact)
@@ -87,10 +87,10 @@
 			linked_techweb.scanned_atoms[discover_id] = TRUE
 	scanned = TRUE
 	if(total_payout)
-		linked_techweb.add_point_type(TECHWEB_POINT_TYPE_DISCOVERY, total_payout)
-		playsound(user, 'sound/machines/terminal_success.ogg', 60)
-		to_chat(user, "<span class='notice'>New datapoint scanned, [total_payout] discovery points gained.\n[discovered_trait_count] new traits discovered!</span>")
+		linked_techweb.adjust_points(TECHWEB_POINT_TYPE_DISCOVERY, total_payout)
+		playsound(user, 'sound/machines/terminal/terminal_success.ogg', 60)
+		to_chat(user, span_notice("New datapoint scanned, [total_payout] discovery points gained.\n[discovered_trait_count] new traits discovered!"))
 		pulse_effect(get_turf(atom_parent), 4)
 	else
 		playsound(user, 'sound/machines/uplinkerror.ogg', 60)
-		to_chat(user, "<span class='warning'>No new traits detected in [atom_parent].</span>")
+		to_chat(user, span_warning("No new traits detected in [atom_parent]."))

@@ -27,6 +27,13 @@
 	if(override_catalyst_type)
 		catalyst_type = override_catalyst_type
 
+/datum/component/religious_tool/Destroy(force)
+	QDEL_NULL(performing_rite)
+	easy_access_sect = null
+	catalyst_type = null
+	after_sect_select_cb = null
+	return ..()
+
 /datum/component/religious_tool/RegisterWithParent()
 	RegisterSignal(parent, COMSIG_ATOM_ATTACKBY,PROC_REF(AttemptActions))
 	RegisterSignal(parent, COMSIG_ATOM_EXAMINE, PROC_REF(on_examine))
@@ -116,7 +123,7 @@
 	if(user.mind.holy_role != HOLY_ROLE_HIGHPRIEST)
 		to_chat(user, span_warning("You are not the high priest, and therefore cannot select a religious sect."))
 		return
-	if(!user.canUseTopic(parent, BE_CLOSE, FALSE, NO_TK))
+	if(!user.can_perform_action(parent, FORBID_TELEKINESIS_REACH))
 		to_chat(user, span_warning("You cannot select a sect at this time."))
 		return
 	if(GLOB.religious_sect)
@@ -147,7 +154,7 @@
 	if(performing_rite)
 		to_chat(user, span_notice("There is a rite currently being performed here already."))
 		return
-	if(!user.canUseTopic(parent, BE_CLOSE, FALSE, NO_TK))
+	if(!user.can_perform_action(parent, FORBID_TELEKINESIS_REACH))
 		to_chat(user, span_warning("You are not close enough to perform the rite."))
 		return
 	performing_rite = new path(parent)

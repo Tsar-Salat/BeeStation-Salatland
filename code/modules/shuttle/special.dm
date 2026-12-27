@@ -41,7 +41,7 @@
 		active = FALSE
 	update_icon()
 
-/obj/machinery/power/emitter/energycannon/magical/attackby(obj/item/W, mob/user, params)
+/obj/machinery/power/emitter/energycannon/magical/attackby(obj/item/W, mob/user, list/modifiers)
 	return
 
 /obj/machinery/power/emitter/energycannon/magical/ex_act(severity)
@@ -201,12 +201,15 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/structure/table/wood/bar)
 /obj/structure/table/wood/bar/proc/is_barstaff(mob/living/user)
 	. = FALSE
 	if(ishuman(user))
-		var/mob/living/carbon/human/H = user
-		if(H.mind?.assigned_role == JOB_NAME_BARTENDER)
+		var/mob/living/carbon/human/human_user = user
+		if(is_bartender_job(human_user.mind?.assigned_role))
 			return TRUE
 
+	if(istype(user, /mob/living/simple_animal/drone/snowflake/bardrone))
+		return TRUE
+
 	var/obj/item/card/id/ID = user.get_idcard(FALSE)
-	if(ID && (ACCESS_CENT_BAR in ID.access))
+	if(ID && (ACCESS_CENT_BAR in ID.GetAccess()))
 		return TRUE
 
 //Luxury Shuttle Blockers
@@ -233,6 +236,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/structure/table/wood/bar)
 /obj/effect/forcefield/luxury_shuttle/Bumped(atom/movable/AM)
 	if(!isliving(AM))
 		return ..()
+	var/mob/living/payee = AM
 
 	var/list/counted_money = list()
 
@@ -267,18 +271,15 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/structure/table/wood/bar)
 		payees[AM] += H.credits
 		counted_money += H
 
-	if(ishuman(AM))
-		var/mob/living/carbon/human/H = AM
-		if(H.get_bank_account())
-			var/datum/bank_account/account = H.get_bank_account()
-
-			if(account.account_balance < threshold)
-				payees[AM] += account.account_balance
-				account.adjust_money(-account.account_balance)
-			else
-				var/money_owed = threshold - payees[AM]
-				payees[AM] += money_owed
-				account.adjust_money(-money_owed)
+	var/datum/bank_account/account = payee.get_bank_account()
+	if(account)
+		if(account.account_balance < threshold)
+			payees[AM] += account.account_balance
+			account.adjust_money(-account.account_balance)
+		else
+			var/money_owed = threshold - payees[AM]
+			payees[AM] += money_owed
+			account.adjust_money(-money_owed)
 
 	if(payees[AM] >= threshold)
 		for(var/obj/I in counted_money)
@@ -287,12 +288,9 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/structure/table/wood/bar)
 		say("Welcome aboard, [AM]!")
 		approved_passengers += AM
 
-		if(payees[AM] > 0 && ishuman(AM))
-			var/mob/living/carbon/human/H = AM
-			if(H.get_bank_account())
-				var/datum/bank_account/account = H.get_bank_account()
-				account.adjust_money(payees[AM])
-				payees[AM] -= payees[AM]
+		if(payees[AM] > 0 && account)
+			account.adjust_money(payees[AM])
+			payees[AM] -= payees[AM]
 
 		check_times -= AM
 		return
@@ -300,7 +298,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/structure/table/wood/bar)
 		for(var/obj/I in counted_money)
 			qdel(I)
 		if(!check_times[AM] || check_times[AM] < world.time) //Let's not spam the message
-			say("$[payees[AM]] received, [AM]. You need $[threshold-payees[AM]] more.")
+			say("[payees[AM]] cr received, [AM]. You need [threshold-payees[AM]] cr more.")
 			check_times[AM] = world.time + LUXURY_MESSAGE_COOLDOWN
 		return ..()
 	else

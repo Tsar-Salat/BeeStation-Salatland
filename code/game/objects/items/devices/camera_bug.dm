@@ -49,7 +49,7 @@
 
 /obj/item/camera_bug/ui_interact(mob/user = usr)
 	. = ..()
-	var/datum/browser/popup = new(user, "camerabug","Camera Bug",nref=src)
+	var/datum/browser/popup = new(user, "camerabug", "Camera Bug", source = src)
 	popup.set_content(menu(get_cameras()))
 	popup.open()
 
@@ -69,16 +69,18 @@
 		user.unset_machine()
 		return 0
 	return 1
+
 /obj/item/camera_bug/on_unset_machine(mob/user)
 	user.set_mob_eye_to(MOB_EYE_SELF)
 
 /obj/item/camera_bug/proc/get_cameras()
+	var/static/list/camera_bug_networks = list(CAMERA_NETWORK_STATION, CAMERA_NETWORK_MINE, CAMERA_NETWORK_LABOR, CAMERA_NETWORK_TOXINS_TEST)
 	if( world.time > (last_net_update + 100))
 		bugged_cameras = list()
-		for(var/obj/machinery/camera/camera in GLOB.cameranet.cameras)
+		for(var/obj/machinery/camera/camera as anything in GLOB.cameranet.cameras)
 			if(camera.machine_stat || !camera.can_use())
 				continue
-			if(length(list("ss13","mine", "rd", "labor", "toxins", "minisat") & camera.network))
+			if(length(camera_bug_networks & camera.network))
 				var/datum/weakref/camera_ref = WEAKREF(camera)
 				if(!camera_ref || !camera.c_tag)
 					continue
@@ -206,7 +208,7 @@
 		track_mode = text2num(href_list["mode"])
 	if("monitor" in href_list)
 		//You can't locate on a list with keys
-		var/list/cameras = flatten_list(bugged_cameras)
+		var/list/cameras = assoc_to_values(bugged_cameras)
 		var/datum/weakref/camera_ref = locate(href_list["monitor"]) in cameras
 		var/obj/machinery/camera/camera = camera_ref.resolve()
 		if(camera && istype(camera))
@@ -228,7 +230,7 @@
 				track_mode = BUGMODE_TRACK
 	if("emp" in href_list)
 		//You can't locate on a list with keys
-		var/list/cameras = flatten_list(bugged_cameras)
+		var/list/cameras = assoc_to_values(bugged_cameras)
 		var/datum/weakref/camera_ref = locate(href_list["emp"]) in cameras
 		var/obj/machinery/camera/camera = camera_ref.resolve()
 		if(camera && istype(camera) && camera.bug == src)
@@ -245,7 +247,7 @@
 		return
 	if("view" in href_list)
 		//You can't locate on a list with keys
-		var/list/cameras = flatten_list(bugged_cameras)
+		var/list/cameras = assoc_to_values(bugged_cameras)
 		var/datum/weakref/camera_ref = locate(href_list["view"]) in cameras
 		var/obj/machinery/camera/camera = camera_ref.resolve()
 		if(camera && istype(camera))

@@ -44,10 +44,6 @@
 /turf/open/floor/wood/broken_states()
 	return GLOB.wood_turf_damage
 
-/turf/open/floor/wood/broken
-	broken = TRUE
-	variant_states = 0
-
 /turf/open/floor/wood/big
 	icon_state = "wood_big"
 	variant_probability = 80
@@ -65,7 +61,7 @@
 		return TRUE
 	return pry_tile(I, user) ? TRUE : FALSE
 
-/turf/open/floor/wood/try_replace_tile(obj/item/stack/tile/T, mob/user, params)
+/turf/open/floor/wood/try_replace_tile(obj/item/stack/tile/T, mob/user, list/modifiers)
 	if(T.turf_type == type)
 		return
 	var/obj/item/tool = user.is_holding_tool_quality(TOOL_SCREWDRIVER)
@@ -76,7 +72,7 @@
 	var/turf/open/floor/plating/P = pry_tile(tool, user, TRUE)
 	if(!istype(P))
 		return
-	P.attackby(T, user, params)
+	P.attackby(T, user, modifiers)
 
 /turf/open/floor/wood/pry_tile(obj/item/C, mob/user, silent = FALSE)
 	C.play_tool_sound(src, 80)
@@ -84,8 +80,8 @@
 
 /turf/open/floor/wood/remove_tile(mob/user, silent = FALSE, make_tile = TRUE)
 	if(broken || burnt)
-		broken = 0
-		burnt = 0
+		broken = FALSE
+		burnt = FALSE
 		if(user && !silent)
 			to_chat(user, span_notice("You remove the broken planks."))
 	else
@@ -139,8 +135,8 @@
 	. = ..()
 	update_icon()
 
-/turf/open/floor/grass/attackby(obj/item/C, mob/user, params)
-	if((C.tool_behaviour == TOOL_SHOVEL) && params)
+/turf/open/floor/grass/attackby(obj/item/C, mob/user, list/modifiers)
+	if(C.tool_behaviour == TOOL_SHOVEL)
 		new ore_type(src, 2)
 		user.visible_message("[user] digs up [src].", span_notice("You [turfverb] [src]."))
 		playsound(src, 'sound/effects/shovel_dig.ogg', 50, 1)
@@ -153,8 +149,7 @@
 		canSmoothWith = list()
 		transform = null
 		playsound(src, 'sound/items/wirecutter.ogg')
-	if(..())
-		return
+	return ..()
 
 /turf/open/floor/grass/fairy //like grass but fae-er
 	name = "fairygrass patch"
@@ -244,7 +239,7 @@
 	smoothing_flags = NONE
 	transform = null
 
-/turf/open/floor/grass/snow/try_replace_tile(obj/item/stack/tile/T, mob/user, params)
+/turf/open/floor/grass/snow/try_replace_tile(obj/item/stack/tile/T, mob/user, list/modifiers)
 	return
 
 /turf/open/floor/grass/snow/crowbar_act(mob/living/user, obj/item/I)
@@ -278,6 +273,7 @@
 	desc = "Safely recreated turf for your hellplanet-scaping."
 	icon = 'icons/turf/floors.dmi'
 	icon_state = "basalt"
+	base_icon_state = "basalt"
 	floor_tile = /obj/item/stack/tile/basalt
 	ore_type = /obj/item/stack/ore/glass/basalt
 	turfverb = "dig up"

@@ -126,7 +126,7 @@
 		owner.balloon_alert(owner, "ew, no!")
 		return FALSE
 	// Cannot be a curator
-	if(IS_CURATOR(target))
+	if(is_curator_job(target?.mind?.assigned_role))
 		owner.balloon_alert(owner, "[target] is too powerful!")
 		return FALSE
 	// Only allow diablerie for masquerade breakers
@@ -205,7 +205,7 @@
 			feed_time /= 4
 
 		feed_target.Stun(feed_time, TRUE)
-		feed_target.become_blind(TRAIT_FEED, /atom/movable/screen/fullscreen/blind/feed, FALSE)
+		feed_target.become_blind_with_overlay(TRAIT_FEED, /atom/movable/screen/fullscreen/blind/feed)
 		ADD_TRAIT(feed_target, TRAIT_DEAF, TRAIT_FEED)
 
 		to_chat(feed_target, span_awe("You suddenly fall into a deep trance..."), type = MESSAGE_TYPE_WARNING)
@@ -379,14 +379,15 @@
 		SEND_SIGNAL(user, COMSIG_ADD_MOOD_EVENT, "drankblood", /datum/mood_event/drankblood)
 
 	// Alert the vampire to the target's blood level
-	if(feed_target.blood_volume <= BLOOD_VOLUME_BAD && warning_target_bloodvol > BLOOD_VOLUME_BAD)
+	var/target_blood_volume = feed_target.get_blood_volume()
+	if(target_blood_volume <= BLOOD_VOLUME_BAD && warning_target_bloodvol > BLOOD_VOLUME_BAD)
 		owner.balloon_alert(owner, "your victim's blood is fatally low!")
 		feed_fatal = TRUE
-	else if(feed_target.blood_volume <= BLOOD_VOLUME_OKAY && warning_target_bloodvol > BLOOD_VOLUME_OKAY)
+	else if(target_blood_volume <= BLOOD_VOLUME_OKAY && warning_target_bloodvol > BLOOD_VOLUME_OKAY)
 		owner.balloon_alert(owner, "your victim's blood is dangerously low.")
-	else if(feed_target.blood_volume <= BLOOD_VOLUME_SAFE && warning_target_bloodvol > BLOOD_VOLUME_SAFE)
+	else if(target_blood_volume <= BLOOD_VOLUME_SAFE && warning_target_bloodvol > BLOOD_VOLUME_SAFE)
 		owner.balloon_alert(owner, "your victim's blood is at an unsafe level.")
-	warning_target_bloodvol = feed_target.blood_volume
+	warning_target_bloodvol = target_blood_volume
 
 	// Check if full on blood
 	if(vampiredatum_power.current_vitae >= vampiredatum_power.max_vitae)
@@ -396,7 +397,7 @@
 			owner.balloon_alert(owner, "we are full on blood!")
 
 	// Check if target has an acceptable amount of blood left
-	if(feed_target.blood_volume <= 10)
+	if(target_blood_volume <= 10)
 		owner.balloon_alert(owner, "no blood left!")
 		if(feed_target.client)
 			vampiredatum_power.thirster_objective = TRUE
@@ -436,7 +437,7 @@
 
 	if(feed_target)
 		// Call cure_blind after a (truly tiny) delay to make sure they don't see NOTHING
-		addtimer(CALLBACK(feed_target, TYPE_PROC_REF(/mob/living, cure_blind), TRAIT_FEED), 1 SECONDS)
+		addtimer(CALLBACK(feed_target, TYPE_PROC_REF(/mob/living, remove_status_effect), /datum/status_effect/grouped/blindness, TRAIT_FEED), 1 SECONDS)
 
 	if(feed_target && currently_feeding)
 		REMOVE_TRAITS_IN(feed_target, TRAIT_FEED)
@@ -451,7 +452,7 @@
 		if(feed_target.stat != DEAD && silent_feed)
 			to_chat(owner, span_notice("<i>[feed_target.p_They()] look[feed_target.p_s()] dazed, and will not remember this.</i>"))
 			to_chat(feed_target, span_awe(span_reallybig("You wake from your trance. Everything is so... hazy...")), type = MESSAGE_TYPE_INFO)
-			if(feed_target.blood_volume >= BLOOD_VOLUME_OKAY)
+			if(feed_target.get_blood_volume(apply_modifiers = TRUE) >= BLOOD_VOLUME_OKAY)
 				to_chat(feed_target, span_announce("You feel dizzy, but it will probably pass by itself!"))
 
 		if(feed_target.stat == DEAD)
@@ -512,10 +513,8 @@
 	if(!silent_feed)
 		feed_amount *= 0.3
 
-	var/blood_to_take = min(feed_amount * mult, target.blood_volume)
-
 	// Remove target's blood
-	target.blood_volume -= blood_to_take
+	var/blood_to_take = -target.adjust_blood_volume(-feed_amount * mult)
 
 	// Shift body temperature (toward target's temp, by volume taken)
 	// ((vamp_blood_volume * vamp_temp) + (target_blood_volume * target_temp)) / (vamp_blood_volume + blood_to_take)
@@ -543,7 +542,7 @@
 	// Bonuses
 
 	// The VIP has the juiciest blood on the station
-	if(HAS_TRAIT(target, TRAIT_VIP))
+	if(HAS_MIND_TRAIT(target, TRAIT_VIP))
 		vitae_absorbed *= 2
 	// Command/captains are also juicy because of their leadership and authority
 	if(HAS_TRAIT(target, TRAIT_DISK_VERIFIER))
@@ -565,7 +564,7 @@
 
 	// Transfer the target's reagents into the vampire's blood
 	if(target.reagents?.total_volume)
-		target.reagents.trans_to(owner, INGEST, 1) // Run transfer of 1 unit of reagent from them to me.
+		target.reagents.trans_to(owner, 1) // Run transfer of 1 unit of reagent from them to me.
 
 	// Play heartbeat sound for flavor
 	owner.playsound_local(null, 'sound/effects/singlebeat.ogg', 40, TRUE)

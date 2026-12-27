@@ -7,7 +7,6 @@
 	base_icon_state = "harvester"
 	verb_say = "states"
 	state_open = FALSE
-	idle_power_usage = 50
 	circuit = /obj/item/circuitboard/machine/harvester
 	light_color = LIGHT_COLOR_BLUE
 	var/interval = 20
@@ -23,11 +22,12 @@
 		name = "auto-autopsy"
 
 /obj/machinery/harvester/RefreshParts()
+	. = ..()
 	interval = 0
 	var/max_time = 40
-	for(var/obj/item/stock_parts/micro_laser/L in component_parts)
-		max_time -= L.rating
-		if(L.rating >= 2)
+	for(var/datum/stock_part/micro_laser/L in component_parts)
+		max_time -= L.tier
+		if(L.tier >= 2)
 			allow_clothing = TRUE
 	interval = max(max_time,1)
 
@@ -44,7 +44,7 @@
 	icon_state = base_icon_state
 	return ..()
 
-/obj/machinery/harvester/open_machine(drop = TRUE)
+/obj/machinery/harvester/open_machine(drop = TRUE, density_to_set = FALSE)
 	if(panel_open)
 		return
 	. = ..()
@@ -59,11 +59,12 @@ SCREENTIP_ATTACK_HAND(/obj/machinery/attack_hand, "Toggle Open")
 	else if(!harvesting)
 		open_machine()
 
-/obj/machinery/harvester/AltClick(mob/user)
-	if(harvesting || !user || !isliving(user) || state_open)
-		return
-	if(can_harvest())
-		start_harvest()
+/obj/machinery/harvester/click_alt(mob/user)
+	if(harvesting || state_open || !can_harvest())
+		return CLICK_ACTION_BLOCKING
+
+	start_harvest()
+	return CLICK_ACTION_SUCCESS
 
 /obj/machinery/harvester/proc/can_harvest()
 	if(!powered() || state_open || !occupant || !iscarbon(occupant))
@@ -91,7 +92,16 @@ SCREENTIP_ATTACK_HAND(/obj/machinery/attack_hand, "Toggle Open")
 /obj/machinery/harvester/proc/start_harvest()
 	if(!occupant || !iscarbon(occupant))
 		return
+
 	var/mob/living/carbon/C = occupant
+
+	if(C.stat < UNCONSCIOUS)
+		notify_ghosts(
+			"[occupant] is about to be ground up by a malfunctioning organ harvester!",
+			source = src,
+			header = "Gruesome!",
+		)
+
 	operation_order = reverseList(C.bodyparts)   //Chest and head are first in bodyparts, so we invert it to make them suffer more
 	warming_up = TRUE
 	harvesting = TRUE
@@ -123,7 +133,7 @@ SCREENTIP_ATTACK_HAND(/obj/machinery/attack_hand, "Toggle Open")
 				O.forceMove(target) //Some organs, like chest ones, are different so we need to manually move them
 		operation_order.Remove(BP)
 		break
-	use_power(5000)
+	use_power(active_power_usage)
 	addtimer(CALLBACK(src, PROC_REF(harvest)), interval)
 
 /obj/machinery/harvester/proc/end_harvesting()

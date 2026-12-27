@@ -23,12 +23,12 @@
 		ui.open()
 
 /datum/crew_manifest/ui_static_data(mob/user)
-	var/static/list/ordering = list_to_assoc_index(flatten_list(GLOB.id_to_hud))
+	var/static/list/ordering = list_to_assoc_index(assoc_to_values(GLOB.id_to_hud))
 	return list(
 		"command" = list(
 			"name" = "Command",
 			"huds" = GLOB.command_huds,
-			"jobs" = SSdepartment.get_jobs_by_dept_id(DEPT_NAME_COMMAND),
+			"jobs" = SSdepartment.get_job_titles_by_dept_id(DEPARTMENT_NAME_COMMAND),
 			"order" = SSjob.chain_of_command
 		),
 		"order" = ordering,
@@ -37,7 +37,7 @@
 /datum/crew_manifest/ui_data(mob/user)
 	var/user_theme = null
 	if(isdead(user))
-		user_theme = "generic"
+		user_theme = "generic-yellow"
 	return list("manifest" = GLOB.manifest.get_manifest(), "user_theme" = user_theme)
 
 /datum/crew_manifest/ui_assets(mob/user)

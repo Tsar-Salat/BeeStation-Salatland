@@ -153,7 +153,7 @@
 			if(QDELETED(src))
 				return FALSE
 			// Retrieve cached antag token count
-			get_antag_token_count_db()
+			get_antag_token_count_db(ckey)
 			if(QDELETED(src))
 				return FALSE
 		else
@@ -234,15 +234,15 @@
 		if(QDELETED(src))
 			return FALSE
 		// The following is only relevant to BYOND accounts.
-		if (isnum_safe(cached_player_age) && cached_player_age == -1) //first connection
+		if (IS_FINITE(cached_player_age) && cached_player_age == -1) //first connection
 			player_age = 0
 		var/nnpa = CONFIG_GET(number/notify_new_player_age)
-		if (isnum_safe(cached_player_age) && cached_player_age == -1) //first connection
+		if (IS_FINITE(cached_player_age) && cached_player_age == -1) //first connection
 			if (nnpa >= 0)
 				message_admins("New user: [key_name_admin(src)] is connecting here for the first time.")
 				if (CONFIG_GET(flag/irc_first_connection_alert))
 					send2tgs_adminless_only("New-user", "[key_name(src)] is connecting for the first time!")
-		else if (isnum_safe(cached_player_age) && cached_player_age < nnpa)
+		else if (IS_FINITE(cached_player_age) && cached_player_age < nnpa)
 			message_admins("New user: [key_name_admin(src)] just connected with an age of [cached_player_age] day[(player_age==1?"":"s")]")
 #ifndef DISABLE_BYOND_AUTH
 		if(!src.key_is_external)
@@ -413,7 +413,7 @@
 				else
 					new /datum/admins(autorank, ckey)
 	if(CONFIG_GET(flag/enable_localhost_rank) && !connecting_admin && is_localhost())
-		if(Debugger?.enabled)
+		if(Debugger?.enabled || CONFIG_GET(flag/mimic_debugger))
 			to_chat_immediate(src, span_userdanger("Debugger enabled. Make sure you untick \"Runtime errors\" in the bottom left of VSCode's Run and Debug tab."))
 		var/datum/admin_rank/localhost_rank = new("!localhost!", R_EVERYTHING, R_DBRANKS, R_EVERYTHING) //+EVERYTHING -DBRANKS *EVERYTHING
 		new /datum/admins(localhost_rank, ckey, 1, 1)

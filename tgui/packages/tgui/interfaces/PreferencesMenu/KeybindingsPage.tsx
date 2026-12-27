@@ -1,19 +1,19 @@
-import { range, sortBy } from 'common/collections';
-import { isEscape, KEY } from 'common/keys';
+import { range, sortBy } from 'es-toolkit';
 import { Component } from 'react';
-
-import { resolveAsset } from '../../assets';
-import { useBackend } from '../../backend';
 import {
   Box,
   Button,
   Dimmer,
-  KeyListener,
   Stack,
   Tooltip,
   TrackOutsideClicks,
-} from '../../components';
-import { KeyEvent } from '../../events';
+} from 'tgui-core/components';
+import { KeyEvent } from 'tgui-core/events';
+import { isEscape, KEY } from 'tgui-core/keys';
+
+import { resolveAsset } from '../../assets';
+import { useBackend } from '../../backend';
+import { KeyListener } from '../../components';
 import { fetchRetry } from '../../http';
 import { PreferencesMenuData } from './data';
 import { TabbedMenu } from './TabbedMenu';
@@ -83,13 +83,15 @@ const KEY_CODE_TO_BYOND: Record<string, string> = {
 const DOM_KEY_LOCATION_NUMPAD = 3;
 
 const sortKeybindings = (array: [string, Keybinding][]) =>
-  sortBy(array, ([_, keybinding]) => {
-    return keybinding.name;
-  });
+  sortBy(array, [
+    ([_, keybinding]) => {
+      return keybinding.name;
+    },
+  ]);
 
 const sortKeybindingsByCategory = (
   array: [string, Record<string, Keybinding>][],
-) => sortBy(array, ([category, _]) => category);
+) => sortBy(array, [([category, _]) => category]);
 
 const formatKeyboardEvent = (event: KeyboardEvent): string => {
   let text = '';
@@ -165,7 +167,7 @@ class KeybindingButton extends Component<{
     if (typingHotkey && onClick) {
       return (
         // onClick will cancel it
-        <TrackOutsideClicks onOutsideClick={onClick} removeOnOutsideClick>
+        <TrackOutsideClicks onOutsideClick={onClick}>
           {child}
         </TrackOutsideClicks>
       );

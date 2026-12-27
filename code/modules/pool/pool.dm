@@ -52,7 +52,7 @@ Place a pool filter somewhere in the pool if you want people to be able to modif
 
 /turf/open/indestructible/sound/pool/Entered(atom/movable/AM)
 	. = ..()
-	AM.wash(CLEAN_TYPE_WEAK)
+	AM.wash(CLEAN_WASH)
 	if(isliving(AM))
 		var/datum/component/swimming/S = AM.GetComponent(/datum/component/swimming) //You can't get in the pool unless you're swimming.
 		if(!S)
@@ -68,7 +68,7 @@ Place a pool filter somewhere in the pool if you want people to be able to modif
 		var/datum/component/swimming/S = Obj.GetComponent(/datum/component/swimming) //Handling admin TPs here.
 		S?.ClearFromParent()
 
-/turf/open/MouseDrop_T(atom/dropping, mob/user)
+/turf/open/mouse_drop_receive(atom/dropping, mob/user, params)
 	if(!isliving(user) || !isliving(dropping)) //No I don't want ghosts to be able to dunk people into the pool.
 		return
 	var/atom/movable/AM = dropping
@@ -81,7 +81,7 @@ Place a pool filter somewhere in the pool if you want people to be able to modif
 	else
 		. = ..()
 
-/turf/open/indestructible/sound/pool/MouseDrop_T(atom/dropping, mob/user)
+/turf/open/indestructible/sound/pool/mouse_drop_receive(atom/dropping, mob/user, params)
 	if(!isliving(user) || !isliving(dropping)) //No I don't want ghosts to be able to dunk people into the pool.
 		return
 	var/datum/component/swimming/S = dropping.GetComponent(/datum/component/swimming) //If they're already swimming, don't let them start swimming again.
@@ -96,7 +96,7 @@ Place a pool filter somewhere in the pool if you want people to be able to modif
 	if(do_after(user, 4 SECONDS, target = dropping))
 		splash(dropping)
 
-/turf/open/indestructible/sound/pool/attackby(obj/item/W, mob/user, params)
+/turf/open/indestructible/sound/pool/attackby(obj/item/W, mob/user, list/modifiers)
 	if(..())
 		return
 	if(!istype(W, /obj/item/stack/rods))
@@ -226,7 +226,6 @@ GLOBAL_LIST_EMPTY(pool_filters)
 	icon = 'icons/obj/pool.dmi'
 	icon_state = "poolfilter"
 	pixel_y = 12 //So it sits above the water
-	idle_power_usage = IDLE_POWER_USE
 	var/id = null //change this if youre an annoying mapper who wants multiple pools per area.
 	var/list/pool = list()
 	var/desired_temperature = 300 //Room temperature
@@ -276,7 +275,7 @@ GLOBAL_LIST_EMPTY(pool_filters)
 	current_temperature += delta
 	current_temperature = clamp(current_temperature, T0C, desired_temperature)
 	var/trans_amount = reagents.total_volume / pool.len //Split up the reagents equally.
-	for(var/turf/open/indestructible/sound/pool/water as() in pool)
+	for(var/turf/open/indestructible/sound/pool/water as anything in pool)
 		if(reagents.reagent_list.len)
 			water.set_colour(mix_color_from_reagents(reagents.reagent_list))
 		else
@@ -287,13 +286,13 @@ GLOBAL_LIST_EMPTY(pool_filters)
 					continue
 				var/datum/reagents/splash_holder = new/datum/reagents(trans_amount) //Take some of our reagents out, react them with the pool denizens.
 				splash_holder.my_atom = water
-				reagents.trans_to(splash_holder, trans_amount, transfered_by = src)
+				reagents.trans_to(splash_holder, trans_amount, transferred_by = src)
 				splash_holder.chem_temp = current_temperature
 				if(DT_PROB(80, delta_time))
 					splash_holder.expose(M, TOUCH)
 				else //Sometimes the water penetrates a lil deeper than just a splosh.
 					splash_holder.expose(M, INGEST)
-				splash_holder.trans_to(M, trans_amount, transfered_by = src)	//Actually put reagents in the mob
+				splash_holder.trans_to(M, trans_amount, transferred_by = src)	//Actually put reagents in the mob
 				qdel(splash_holder)
 				var/mob/living/carbon/C = M
 				if(current_temperature <= 283.5) //Colder than 10 degrees is going to make you very cold

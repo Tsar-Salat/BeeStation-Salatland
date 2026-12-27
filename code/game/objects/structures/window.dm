@@ -26,10 +26,10 @@
 	var/glass_amount = 1
 	var/mutable_appearance/crack_overlay
 	var/real_explosion_block	//ignore this, just use explosion_block
-	var/breaksound = "shatter"
-	var/knocksound = 'sound/effects/glassknock.ogg'
-	var/bashsound = 'sound/effects/glassbash.ogg'
-	var/hitsound = 'sound/effects/glasshit.ogg'
+	var/breaksound = /datum/sound_effect/shatter
+	var/knocksound = 'sound/effects/glass/glassknock.ogg'
+	var/bashsound = 'sound/effects/glass/glassbash.ogg'
+	var/hitsound = 'sound/effects/glass/glasshit.ogg'
 	flags_ricochet = RICOCHET_HARD
 	ricochet_chance_mod = 0.4
 	/// If we added a leaning component to ourselves
@@ -82,12 +82,14 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/structure/window)
 		setDir()
 		obj_flags &= ~BLOCKS_CONSTRUCTION_DIR
 		obj_flags &= ~IGNORE_DENSITY
+	else
+		AddElement(/datum/element/simple_rotation, ROTATION_NEEDS_ROOM, post_rotation_proccall = PROC_REF(post_rotation))
 
 	//windows only block while reinforced and fulltile, so we'll use the proc
 	real_explosion_block = explosion_block
 	explosion_block = EXPLOSION_BLOCK_PROC
 
-	AddComponent(/datum/component/simple_rotation, ROTATION_NEEDS_ROOM, AfterRotation = CALLBACK(src, PROC_REF(AfterRotation)))
+	AddElement(/datum/element/atmos_sensitive)
 
 	var/static/list/loc_connections = list(
 		COMSIG_ATOM_EXIT = PROC_REF(on_exit),
@@ -96,9 +98,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/structure/window)
 	if (flags_1 & ON_BORDER_1)
 		AddElement(/datum/element/connect_loc, loc_connections)
 
-	AddElement(/datum/element/atmos_sensitive)
-
-/obj/structure/window/MouseDrop_T(atom/dropping, mob/user, params)
+/obj/structure/window/mouse_drop_receive(atom/dropping, mob/user, params)
 	. = ..()
 	if (flags_1 & ON_BORDER_1)
 		return
@@ -185,10 +185,10 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/structure/window)
 	playsound(src, knocksound, 50, 1)
 	return COMPONENT_CANCEL_ATTACK_CHAIN
 
-/obj/structure/window/attack_hulk(mob/living/carbon/human/user, does_attack_animation = 0)
+/obj/structure/window/attack_hulk(mob/living/carbon/human/user)
 	if(!can_be_reached(user))
-		return 1
-	. = ..()
+		return FALSE
+	return ..()
 
 /obj/structure/window/attack_hand(mob/living/user, list/modifiers)
 	. = ..()
@@ -210,12 +210,12 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/structure/window)
 /obj/structure/window/attack_paw(mob/user)
 	return attack_hand(user)
 
-/obj/structure/window/attack_generic(mob/user, damage_amount = 0, damage_type = BRUTE, damage_flag = 0, sound_effect = 1)	//used by attack_alien, attack_animal, and attack_slime
+/obj/structure/window/attack_generic(mob/user, damage_amount = 0, damage_type = BRUTE, damage_flag = 0, sound_effect = 1)	//used by attack_alien, attack_animal
 	if(!can_be_reached(user))
 		return
 	..()
 
-/obj/structure/window/attackby(obj/item/I, mob/living/user, params)
+/obj/structure/window/attackby(obj/item/I, mob/living/user, list/modifiers)
 	if(!can_be_reached(user))
 		return TRUE //skip the afterattack
 
@@ -275,9 +275,6 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/structure/window)
 				qdel(src)
 			return
 	return ..()
-
-/obj/structure/window/AltClick(mob/user)
-	return ..() // This hotkey is BLACKLISTED since it's used by /datum/component/simple_rotation
 
 /obj/structure/window/set_anchored(anchorvalue)
 	..()
@@ -343,7 +340,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/structure/window)
 	if (fulltile)
 		. += new /obj/item/shard(location)
 
-/obj/structure/window/proc/AfterRotation(mob/user, degrees)
+/obj/structure/window/proc/post_rotation(mob/user, degrees)
 	air_update_turf(TRUE, FALSE)
 
 /obj/structure/window/Destroy()
@@ -351,6 +348,12 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/structure/window)
 	update_nearby_icons()
 	. = ..()
 	local_turf.air_update_turf(TRUE, FALSE)
+
+/obj/structure/window/wash(clean_types)
+	. = ..()
+	for(var/obj/effect/decal/cleanable/splatter in src)
+		if(splatter.wash(clean_types))
+			. |= COMPONENT_CLEANED
 
 
 /obj/structure/window/Move()
@@ -377,7 +380,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/structure/window)
 			return
 
 		var/ratio = atom_integrity / max_integrity
-		ratio = CEILING(ratio*4, 1) * 25
+		ratio = ceil(ratio*4) * 25
 
 		if(smoothing_flags & (SMOOTH_CORNERS|SMOOTH_BITMASK))
 			QUEUE_SMOOTH(src)
@@ -803,7 +806,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/depleteduranium/corner/unancho
 	can_atmos_pass = ATMOS_PASS_YES
 	resistance_flags = FLAMMABLE
 	armor_type = /datum/armor/none
-	knocksound = "pageturn"
+	knocksound = /datum/sound_effect/page_turn
 	bashsound = 'sound/weapons/slashmiss.ogg'
 	breaksound = 'sound/items/poster_ripped.ogg'
 	hitsound = 'sound/weapons/slashmiss.ogg'

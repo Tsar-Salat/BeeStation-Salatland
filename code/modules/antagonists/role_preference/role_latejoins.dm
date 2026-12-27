@@ -11,19 +11,21 @@
 	var/mob/living/carbon/human/dummy/consistent/brother1 = new
 	var/mob/living/carbon/human/dummy/consistent/brother2 = new
 
-	brother1.hair_style = "Pigtails"
-	brother1.hair_color = "532"
-	brother1.update_hair()
+	brother1.set_hairstyle("Pigtails", update = FALSE)
+	brother1.set_haircolor("#553322", update = TRUE)
 
-	brother2.hair_style = "Gelled Spikes"
-	brother2.hair_color = "A55A3B"
-	brother2.update_hair()
+	brother1.set_hairstyle("Gelled Spikes", update = FALSE)
+	brother1.set_haircolor("#A55A3B", update = TRUE)
 
 	var/icon/brother1_icon = render_preview_outfit(/datum/outfit/job/quartermaster, brother1)
-	brother1_icon.Blend(icon('icons/effects/blood.dmi', "maskblood"), ICON_OVERLAY)
+	var/icon/brother1_icon_blood = icon('icons/effects/blood.dmi', "maskblood")
+	brother1_icon_blood.Blend(BLOOD_COLOR_RED, ICON_MULTIPLY)
+	brother1_icon.Blend(brother1_icon_blood, ICON_OVERLAY)
 
 	var/icon/brother2_icon = render_preview_outfit(/datum/outfit/job/scientist, brother2)
-	brother2_icon.Blend(icon('icons/effects/blood.dmi', "uniformblood"), ICON_OVERLAY)
+	var/icon/brother2_icon_blood = icon('icons/effects/blood.dmi', "uniformblood")
+	brother2_icon_blood.Blend(BLOOD_COLOR_RED, ICON_MULTIPLY)
+	brother2_icon.Blend(brother2_icon_blood, ICON_OVERLAY)
 	if (prime)
 		brother2_icon.GrayScale()
 		brother2_icon.Scale(26, 26)
@@ -57,10 +59,12 @@
 	antag_datum = /datum/antagonist/vampire
 
 /datum/role_preference/supplementary/vampire/get_preview_icon()
-	var/icon/icon = render_preview_outfit(/datum/outfit/vampire)
-	icon.Blend(icon('icons/effects/blood.dmi', "uniformblood"), ICON_OVERLAY)
-	return finish_preview_icon(icon)
+	return finish_preview_icon(render_preview_outfit(/datum/outfit/vampire))
 
 /datum/outfit/vampire
 	name = "Vampire outfit (Preview only)"
 	suit = /obj/item/clothing/suit/costume/dracula
+
+/datum/outfit/vampire/post_equip(mob/living/carbon/human/H)
+	H.wear_suit.add_mob_blood(H)
+	H.regenerate_icons()

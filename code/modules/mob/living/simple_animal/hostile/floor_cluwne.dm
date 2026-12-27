@@ -23,9 +23,10 @@ GLOBAL_VAR_INIT(floor_cluwnes, 0)
 	health = 250
 	speed = -1
 	attack_sound = 'sound/items/bikehorn.ogg'
+	attack_vis_effect = null
 	del_on_death = TRUE
 	pass_flags = PASSTABLE | PASSGRILLE | PASSMOB | LETPASSTHROW | PASSTRANSPARENT | PASSBLOB//it's practically a ghost when unmanifested (under the floor)
-	loot = list(/obj/item/clothing/mask/cluwne)
+	loot = list(/obj/item/clothing/mask/animal/cluwne)
 	wander = FALSE
 	minimum_distance = 2
 	move_to_delay = 1
@@ -35,7 +36,7 @@ GLOBAL_VAR_INIT(floor_cluwnes, 0)
 	pressure_resistance = 200
 	minbodytemp = 0
 	maxbodytemp = 1500
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_plas" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
 	var/mob/living/carbon/human/current_victim
 	var/manifested = FALSE
 	var/switch_stage = 60
@@ -53,7 +54,6 @@ GLOBAL_VAR_INIT(floor_cluwnes, 0)
 	var/obj/effect/temp_visual/fcluwne_manifest/cluwnehole
 	move_resist = INFINITY
 	hud_type = /datum/hud/ghost
-	hud_possible = list(ANTAG_HUD)
 	mobchatspan = "rainbow"
 
 /mob/living/simple_animal/hostile/floor_cluwne/Initialize(mapload)
@@ -231,7 +231,7 @@ GLOBAL_VAR_INIT(floor_cluwnes, 0)
 				H.set_eye_blur_if_lower(2 SECONDS)
 
 			if(prob(5))
-				H.playsound_local(src,'sound/voice/cluwnelaugh2_reversed.ogg', 1)
+				H.playsound_local(src,'sound/mobs/non-humanoids/cluwne/cluwnelaugh2_reversed.ogg', 1)
 
 			if(prob(5))
 				H.playsound_local(src,'sound/misc/bikehorn_creepy.ogg', 5)
@@ -250,10 +250,10 @@ GLOBAL_VAR_INIT(floor_cluwnes, 0)
 				to_chat(H, span_warning("The floor shifts underneath you!"))
 
 			if(prob(5))
-				H.playsound_local(src,'sound/voice/cluwnelaugh2.ogg', 2)
+				H.playsound_local(src,'sound/mobs/non-humanoids/cluwne/cluwnelaugh2.ogg', 2)
 
 			if(prob(5))
-				H.playsound_local(src,'sound/voice/cluwnelaugh2_reversed.ogg', 2)
+				H.playsound_local(src,'sound/mobs/non-humanoids/cluwne/cluwnelaugh2_reversed.ogg', 2)
 
 			if(prob(5))
 				H.playsound_local(src,'sound/misc/bikehorn_creepy.ogg', 10)
@@ -282,10 +282,10 @@ GLOBAL_VAR_INIT(floor_cluwnes, 0)
 				playsound(src,pick('sound/spookoween/scary_horn.ogg', 'sound/spookoween/scary_horn2.ogg', 'sound/spookoween/scary_horn3.ogg'), 30, 1)
 
 			if(prob(3))
-				playsound(src,'sound/voice/cluwnelaugh1.ogg', 30, 1)
+				playsound(src,'sound/mobs/non-humanoids/cluwne/cluwnelaugh1.ogg', 30, 1)
 
 			if(prob(3))
-				playsound(src,'sound/voice/cluwnelaugh2_reversed.ogg', 30, 1)
+				playsound(src,'sound/mobs/non-humanoids/cluwne/cluwnelaugh2_reversed.ogg', 30, 1)
 
 			if(prob(5))
 				playsound(src,'sound/misc/bikehorn_creepy.ogg', 30, 1)
@@ -317,9 +317,9 @@ GLOBAL_VAR_INIT(floor_cluwnes, 0)
 				to_chat(H, span_userdanger("WHAT THE FUCK IS THAT?!"))
 				to_chat(H, "<i>.KNOH !nuf hcum os si uoy htiw gniyalP .KNOH KNOH KNOH</i>")
 				H.playsound_local(src,'sound/hallucinations/im_here1.ogg', 25)
-				H.reagents.add_reagent("mindbreaker", 3)
-				H.reagents.add_reagent("laughter", 5)
-				H.reagents.add_reagent("mercury", 3)
+				H.reagents.add_reagent(/datum/reagent/toxin/mindbreaker, 3)
+				H.reagents.add_reagent(/datum/reagent/consumable/laughter, 5)
+				H.reagents.add_reagent(/datum/reagent/mercury, 3)
 				Appear()
 				manifested = FALSE
 				addtimer(CALLBACK(src, TYPE_PROC_REF(/mob/living/simple_animal/hostile/floor_cluwne, Manifest)), 2)
@@ -363,12 +363,12 @@ GLOBAL_VAR_INIT(floor_cluwnes, 0)
 				H.emote("scream")
 			else if(prob(25))
 				H.say(pick("HELP ME!!","IT'S GOT ME!!","DON'T LET IT TAKE ME!!",";SOMETHING'S KILLING ME!!","HOLY FUCK!!"))
-				playsound(src, pick('sound/voice/cluwnelaugh1.ogg', 'sound/voice/cluwnelaugh2.ogg', 'sound/voice/cluwnelaugh3.ogg'), 50, 1)
+				playsound(src, pick('sound/mobs/non-humanoids/cluwne/cluwnelaugh1.ogg', 'sound/mobs/non-humanoids/cluwne/cluwnelaugh2.ogg', 'sound/mobs/non-humanoids/cluwne/cluwnelaugh3.ogg'), 50, 1)
 
 	if(get_dist(src,H) <= 1)
 		visible_message(span_danger("[src] begins dragging [H] under the floor!"))
 		if(do_after(src, 50, target = H) && eating)
-			H.become_blind()
+			H.become_blind("floor_cluwne")
 			H.invisibility = INVISIBILITY_SPIRIT
 			H.set_density(FALSE)
 			H.set_anchored(TRUE)
@@ -406,7 +406,7 @@ GLOBAL_VAR_INIT(floor_cluwnes, 0)
 			H.cluwneify()
 			H.adjustBruteLoss(30)
 			H.adjustOrganLoss(ORGAN_SLOT_BRAIN, 100)
-			H.cure_blind(null)
+			H.cure_blind("floor_cluwne")
 			H.invisibility = initial(H.invisibility)
 			H.set_density(initial(H.density))
 			H.set_anchored(initial(H.anchored))
@@ -442,7 +442,7 @@ GLOBAL_VAR_INIT(floor_cluwnes, 0)
 /obj/effect/temp_visual/fcluwne_manifest/Initialize(mapload)
 	. = ..()
 	playsound(src, 'sound/misc/floor_cluwne_emerge.ogg', 100, 1)
-	flick("fcluwne_manifest",src)
+	z_flick("fcluwne_manifest",src)
 
 /obj/effect/dummy/floorcluwne_orbit
 	name = "floor cluwne"
@@ -455,7 +455,7 @@ GLOBAL_VAR_INIT(floor_cluwnes, 0)
 	AddElement(/datum/element/point_of_interest)
 
 /mob/living/simple_animal/hostile/floor_cluwne/proc/begin_trauma(mob/living/carbon/human/sac_target)
-	if(!LAZYLEN(GLOB.heretic_sacrifice_landmarks))
+	if(!length(GLOB.heretic_sacrifice_landmarks))
 		CRASH("[type] - begin_trauma was called, but no floorcluwne_trauma landmarks were found!")
 
 	var/obj/effect/landmark/heretic/destination_landmark = GLOB.heretic_sacrifice_landmarks[HERETIC_PATH_ASH]
@@ -515,7 +515,7 @@ GLOBAL_VAR_INIT(floor_cluwnes, 0)
 	if(!sac_target.heal_and_revive(75, span_danger("[sac_target]'s heart begins to beat with an unholy force as they return from death!")))
 		return
 
-	sac_target.cure_blind(null)
+	sac_target.cure_blind("floor_cluwne")
 	sac_target.invisibility = initial(sac_target.invisibility)
 	sac_target.set_density(initial(sac_target.density))
 	sac_target.set_anchored(initial(sac_target.anchored))
@@ -619,7 +619,7 @@ GLOBAL_VAR_INIT(floor_cluwnes, 0)
 	sac_target.set_eye_blur_if_lower(100 SECONDS)
 	sac_target.set_dizzy_if_lower(60 SECONDS)
 	sac_target.AdjustKnockdown(80)
-	sac_target.adjustStaminaLoss(120)
+	sac_target.stamina.adjust(-120)
 
 	// Glad i'm outta there, though!
 	SEND_SIGNAL(sac_target, COMSIG_ADD_MOOD_EVENT, "shadow_realm_survived", /datum/mood_event/shadow_realm_live)

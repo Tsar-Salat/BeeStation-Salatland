@@ -121,7 +121,7 @@
 //Cult Blood Spells
 /datum/action/innate/cult/blood_spell/stun
 	name = "Stun"
-	desc = "Empowers your hand to stun and mute a victim on contact."
+	desc = "Empowers your hand to stun and mute a victim on contact. Gets weaker depending on how many have joined the Cult."
 	button_icon_state = "hand"
 	magic_path = /obj/item/melee/blood_magic/stun
 	health_cost = 10
@@ -384,7 +384,10 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/melee/blood_magic)
 	var/mob/living/L = target
 	if(IS_CULTIST(L))
 		return
-	if(IS_CULTIST(user))
+	var/datum/antagonist/cult/cultist = IS_CULTIST(user)
+	if(!isnull(cultist))
+		var/datum/team/cult/cult_team = cultist.get_team()
+		var/effect_coef = 1 - (cult_team?.cult_risen ? 0.4 : 0) - (cult_team?.cult_ascendent ? 0.5 : 0) // The bigger the cult is, the less the stun
 		user.visible_message(span_warning("[user] floods [L]'s mind with an eldritch energy!"), \
 							span_cultitalic("You attempt to stun [L] with the spell!"))
 		user.mob_light(range = 3, color = LIGHT_COLOR_BLOOD_MAGIC, duration = 0.2 SECONDS)
@@ -402,17 +405,17 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/melee/blood_magic)
 									span_userdanger("[GLOB.deity] protects you from the heresy of [user]!"))
 		else if(!HAS_TRAIT(target, TRAIT_MINDSHIELD) && !istype(L.get_item_by_slot(ITEM_SLOT_HEAD), /obj/item/clothing/head/costume/foilhat))
 			to_chat(user, span_cultitalic("[L] falls to the ground, gibbering madly!"))
-			L.Paralyze(160)
+			L.Paralyze(16 SECONDS * effect_coef)
 			L.flash_act(1,1)
 			if(issilicon(target))
 				var/mob/living/silicon/S = L
 				S.emp_act(EMP_HEAVY)
 			else if(iscarbon(target))
 				var/mob/living/carbon/C = L
-				C.adjust_silence(12 SECONDS)
-				C.adjust_stutter(30 SECONDS)
-				C.adjust_timed_status_effect(20 SECONDS, /datum/status_effect/speech/slurring/cult)
-				C.set_jitter_if_lower(30 SECONDS)
+				C.adjust_silence(12 SECONDS * effect_coef)
+				C.adjust_stutter(30 SECONDS * effect_coef)
+				C.adjust_timed_status_effect(20 SECONDS * effect_coef, /datum/status_effect/speech/slurring/cult)
+				C.set_jitter_if_lower(30 SECONDS * effect_coef)
 				// EMP the radio on your ears
 				if (C.ears)
 					C.ears.emp_act(EMP_LIGHT)
@@ -462,9 +465,17 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/melee/blood_magic)
 		uses--
 		var/turf/origin = get_turf(user)
 		if(do_teleport(L, dest, channel = TELEPORT_CHANNEL_CULT))
-			origin.visible_message(span_warning("Dust flows from [user]'s hand, and [user.p_they()] disappear[user.p_s()] with a sharp crack!"), \
-				span_cultitalic("You speak the words of the talisman and find yourself somewhere else!"), "<i>You hear a sharp crack.</i>")
-			dest.visible_message(span_warning("There is a boom of outrushing air as something appears above the rune!"), null, "<i>You hear a boom.</i>")
+			origin.visible_message(
+				span_warning("Dust flows from [user]'s hand, and [user.p_they()] disappear[user.p_s()] with a sharp crack!"),
+				span_cultitalic("You speak the words of the talisman and find yourself somewhere else!"),
+				span_hear("You hear a sharp crack."),
+			)
+			dest.visible_message(
+				span_warning("There is a boom of outrushing air as something appears above the rune!"),
+				blind_message = span_hear("You hear a boom."),
+			)
+			playsound(origin, 'sound/effects/portal/portal_travel.ogg', 50, TRUE, SILENCED_SOUND_EXTRARANGE)
+			playsound(dest, 'sound/effects/portal/portal_travel.ogg', 50, TRUE, SILENCED_SOUND_EXTRARANGE)
 		..()
 
 //Shackles
@@ -492,7 +503,6 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/melee/blood_magic)
 		if(do_after(user, 3 SECONDS, C))
 			if(!C.handcuffed)
 				C.set_handcuffed(new /obj/item/restraints/handcuffs/energy/cult/used(C))
-				C.update_handcuffed()
 				C.adjust_silence(10 SECONDS)
 				to_chat(user, span_notice("You shackle [C]."))
 				log_combat(user, C, "shackled", src)
@@ -534,7 +544,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/melee/blood_magic)
 	"Cyborg shells into construct shells\n"+\
 	"Airlocks into brittle runed airlocks after a delay (harm intent)"
 
-/obj/item/melee/blood_magic/construction/afterattack(atom/target, mob/user, proximity_flag, click_parameters)
+/obj/item/melee/blood_magic/construction/afterattack(atom/target, mob/user, proximity_flag, list/modifiers)
 	if(proximity_flag && IS_CULTIST(user))
 		if(channeling)
 			to_chat(user, span_cultitalic("You are already invoking twisted construction!"))
@@ -580,7 +590,6 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/melee/blood_magic)
 					make_new_construct_from_class(construct_class, THEME_CULT, candidate, user, FALSE, T)
 					SEND_SOUND(user, sound('sound/effects/magic.ogg',0,1,25))
 					uses--
-					candidate.mmi = null
 					qdel(candidate)
 					channeling = FALSE
 				else
@@ -666,15 +675,15 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/melee/blood_magic)
 				if(H.stat == DEAD)
 					to_chat(user,span_warning("Only a revive rune can bring back the dead!"))
 					return
-				if(H.blood_volume < BLOOD_VOLUME_SAFE)
-					var/restore_blood = BLOOD_VOLUME_SAFE - H.blood_volume
+				if(H.get_blood_volume() < BLOOD_VOLUME_SAFE)
+					var/restore_blood = BLOOD_VOLUME_SAFE - H.get_blood_volume()
 					if(uses*2 < restore_blood)
-						H.blood_volume += uses*2
+						H.adjust_blood_volume(uses * 2)
 						to_chat(user,span_danger("You use the last of your blood rites to restore what blood you could!"))
 						uses = 0
 						return ..()
 					else
-						H.blood_volume = BLOOD_VOLUME_SAFE
+						H.set_blood_volume(BLOOD_VOLUME_SAFE)
 						uses -= round(restore_blood/2)
 						to_chat(user,span_warning("Your blood rites have restored [H == user ? "your" : "[H.p_their()]"] blood to safe levels!"))
 				var/overall_damage = H.getBruteLoss() + H.getFireLoss() + H.getToxLoss() + H.getOxyLoss()
@@ -711,8 +720,8 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/melee/blood_magic)
 				if(H.has_status_effect(/datum/status_effect/speech/slurring/cult))
 					to_chat(user,span_danger("[H.p_Their()] blood has been tainted by an even stronger form of blood magic, it's no use to us like this!"))
 					return
-				if(H.blood_volume > BLOOD_VOLUME_SAFE)
-					H.blood_volume -= 100
+				if(H.get_blood_volume() > BLOOD_VOLUME_SAFE)
+					H.adjust_blood_volume(-100)
 					uses += 50
 					user.Beam(H, icon_state="drainbeam", time = 1 SECONDS)
 					playsound(get_turf(H), 'sound/magic/enter_blood.ogg', 50)
@@ -745,11 +754,8 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/melee/blood_magic)
 	var/turf/T = get_turf(target)
 	if(T)
 		for(var/obj/effect/decal/cleanable/blood/B in view(2, T))
-			if(B.blood_state == BLOOD_STATE_HUMAN)
-				if(B.bloodiness == 100) //Bonus for "pristine" bloodpools, also to prevent cheese with footprint spam
-					temp += 30
-				else
-					temp += max((B.bloodiness**2)/800,1)
+			if(B.decal_reagent == /datum/reagent/blood || B.reagents?.has_reagent(/datum/reagent/blood))
+				temp += max(B.bloodiness * 0.6 * BLOOD_TO_UNITS_MULTIPLIER, 1)
 				new /obj/effect/temp_visual/cult/turf/floor(get_turf(B))
 				qdel(B)
 		if(temp)

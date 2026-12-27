@@ -9,6 +9,9 @@
 	var/keep_cached_map = FALSE
 	var/station_id = null // used to override the root id when generating
 
+	///Default area associated with the map template
+	var/default_area
+
 	///if true, turfs loaded from this template are placed on top of the turfs already there, defaults to TRUE
 	var/should_place_on_top = TRUE
 
@@ -16,7 +19,7 @@
 	var/returns_created_atoms = FALSE
 
 	///the list of atoms created by this template being loaded, only populated if returns_created_atoms is TRUE
-	var/list/created_atoms = list()
+	var/list/created_atoms
 	//make sure this list is accounted for/cleared if you request it from ssatoms!
 
 /datum/map_template/New(path = null, rename = null, cache = FALSE, admin_load = FALSE)
@@ -48,17 +51,9 @@
 	var/list/area/areas = list()
 
 	var/list/turfs = block(
-		locate(
-			bounds[MAP_MINX],
-			bounds[MAP_MINY],
-			bounds[MAP_MINZ]
-			),
-		locate(
-			bounds[MAP_MAXX],
-			bounds[MAP_MAXY],
-			bounds[MAP_MAXZ]
-			)
-		)
+		bounds[MAP_MINX], bounds[MAP_MINY], bounds[MAP_MINZ],
+		bounds[MAP_MAXX], bounds[MAP_MAXY], bounds[MAP_MAXZ]
+	)
 	for(var/turf/current_turf as anything in turfs)
 		var/area/current_turfs_area = current_turf.loc
 		areas |= current_turfs_area
@@ -81,7 +76,9 @@
 	if(!SSatoms.initialized)
 		return
 
-	SSatoms.InitializeAtoms(areas + turfs + movables, returns_created_atoms ? created_atoms : null)
+	if(returns_created_atoms)
+		LAZYINITLIST(created_atoms)
+	SSatoms.InitializeAtoms(areas + turfs + movables, created_atoms)
 
 	// NOTE, now that Initialize and LateInitialize run correctly, do we really
 	// need these two below?
@@ -91,16 +88,8 @@
 	if(init_atmos)
 		//calculate all turfs inside the border
 		var/list/template_and_bordering_turfs = block(
-			locate(
-				max(bounds[MAP_MINX]-1, 1),
-				max(bounds[MAP_MINY]-1, 1),
-				bounds[MAP_MINZ]
-				),
-			locate(
-				min(bounds[MAP_MAXX]+1, world.maxx),
-				min(bounds[MAP_MAXY]+1, world.maxy),
-				bounds[MAP_MAXZ]
-				)
+			bounds[MAP_MINX]-1, bounds[MAP_MINY]-1, bounds[MAP_MINZ],
+			bounds[MAP_MAXX]+1, bounds[MAP_MAXY]+1, bounds[MAP_MAXZ]
 		)
 		for(var/turf/affected_turf as anything in template_and_bordering_turfs)
 			affected_turf.air_update_turf(TRUE, TRUE)
@@ -111,7 +100,15 @@
 	var/y = round((world.maxy - height)/2)
 
 	var/datum/space_level/level = SSmapping.add_new_zlevel(name, level_traits, orbital_body_type = orbital_body_type, contain_turfs = FALSE)
-	var/datum/parsed_map/parsed = load_map(file(mappath), x, y, level.z_value, no_changeturf=(SSatoms.initialized == INITIALIZATION_INSSATOMS), placeOnTop=should_place_on_top, new_z = TRUE)
+	var/datum/parsed_map/parsed = load_map(
+		file(mappath),
+		x,
+		y,
+		level.z_value,
+		no_changeturf = (SSatoms.initialized == INITIALIZATION_INSSATOMS),
+		place_on_top = should_place_on_top,
+		new_z = TRUE,
+	)
 	var/list/bounds = parsed.bounds
 	if(!bounds)
 		return FALSE
@@ -143,22 +140,14 @@
 	if(T.y+height > world.maxy)
 		return
 
-	var/list/border = block(locate(max(T.x, 1), max(T.y, 1),  T.z),
-							locate(min(T.x+width, world.maxx), min(T.y+height, world.maxy), T.z))
-	// Cache for sonic speed
-	var/list/to_rebuild = SSair.adjacent_rebuild
-	// iterate over turfs in the border and clear them from active atmos processing
-	for(var/turf/border_turf as anything in border)
-		SSair.remove_from_active(border_turf)
-		to_rebuild -= border_turf
-		for(var/turf/sub_turf as anything in border_turf.atmos_adjacent_turfs)
-			sub_turf.atmos_adjacent_turfs?.Remove(border_turf)
-		border_turf.atmos_adjacent_turfs?.Cut()
+	// Block SSair from processing our edge turfs until we've finished loading this template
+	var/list/atmos_locked_turfs = CORNER_BLOCK_OFFSET(T, width + 2, height + 2, -1, -1)
+	SSair.lock_loading_turfs(atmos_locked_turfs)
 
 	// Accept cached maps, but don't save them automatically - we don't want
 	// ruins clogging up memory for the whole round.
 	maps_loading ++
-	var/datum/parsed_map/parsed = cached_map ? cached_map.copy() : new(file(mappath))
+	var/datum/parsed_map/parsed = cached_map?.copy() || new(file(mappath))
 	cached_map = parsed
 
 	var/list/turf_blacklist = list()
@@ -167,8 +156,9 @@
 	UNSETEMPTY(turf_blacklist)
 	parsed.turf_blacklist = turf_blacklist
 	var/datum/async_map_generator/map_place/map_placer = new(parsed, T.x, T.y, T.z, cropMap=TRUE, no_changeturf=(SSatoms.initialized == INITIALIZATION_INSSATOMS), placeOnTop=should_place_on_top)
+	map_placer.atmos_locked_turfs = atmos_locked_turfs
 	map_placer.on_completion(CALLBACK(src, PROC_REF(on_placement_completed)))
-	var/list/generation_arguments =  list(T, init_atmos, parsed, finalize)
+	var/list/generation_arguments = list(T, init_atmos, parsed, finalize)
 	if (length(args) > 4)
 		generation_arguments += args.Copy(5)
 	map_placer.generate(arglist(generation_arguments))
@@ -180,7 +170,6 @@
 		maps_loading --
 		if (!maps_loading)
 			cached_map = keep_cached_map ? parsed : null
-		message_admins("NO PARSED BOUNDS!")
 		return
 
 	require_area_resort()

@@ -284,6 +284,14 @@
 	display_name = "sailor outfit"
 	path = /obj/item/clothing/under/costume/sailor
 
+/datum/gear/uniform/misc/kilt
+	display_name = "kilt"
+	path = /obj/item/clothing/under/costume/kilt
+
+/datum/gear/uniform/misc/kilt_great
+	display_name = "great kilt"
+	path = /obj/item/clothing/under/costume/kilt_great
+
 /datum/gear/uniform/misc/swagoutfit
 	display_name = "swag outfit"
 	path = /obj/item/clothing/under/costume/swagoutfit
@@ -352,15 +360,15 @@
 
 /datum/gear/uniform/rank/medical/scrubs_blue
 	display_name = "medical scrubs, baby blue"
-	path = /obj/item/clothing/under/rank/medical/doctor/blue
+	path = /obj/item/clothing/under/rank/medical/scrubs/blue
 
 /datum/gear/uniform/rank/medical/scrubs_green
 	display_name = "medical scrubs, green"
-	path = /obj/item/clothing/under/rank/medical/doctor/green
+	path = /obj/item/clothing/under/rank/medical/scrubs/green
 
 /datum/gear/uniform/rank/medical/scrubs_purple
 	display_name = "medical scrubs, purple"
-	path = /obj/item/clothing/under/rank/medical/doctor/purple
+	path = /obj/item/clothing/under/rank/medical/scrubs/purple
 
 //ENGINEERING ALT UNIS
 

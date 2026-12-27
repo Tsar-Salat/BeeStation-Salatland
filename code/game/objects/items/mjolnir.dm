@@ -16,16 +16,16 @@
 
 /obj/item/mjolnir/Initialize(mapload)
 	. = ..()
-	AddComponent(/datum/component/two_handed, force_multiplier=5, icon_wielded="mjollnir1", attacksound="sparks")
+	AddComponent(/datum/component/two_handed, force_multiplier=5, icon_wielded="mjollnir1", attacksound = /datum/sound_effect/sparks)
 
 /obj/item/mjolnir/update_icon_state()
 	icon_state = "mjollnir0"
 	return ..()
 
-/obj/item/mjolnir/Moved(atom/OldLoc, Dir)
+/obj/item/mjolnir/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change = TRUE)
 	//If it was thrown out of an anchored mjolnir, destroy that
-	if (istype(OldLoc, /obj/structure/anchored_mjolnir))
-		var/obj/structure/anchored_mjolnir/old_mjolnir = OldLoc
+	if (istype(old_loc, /obj/structure/anchored_mjolnir))
+		var/obj/structure/anchored_mjolnir/old_mjolnir = old_loc
 		old_mjolnir.contained = null
 		qdel(old_mjolnir)
 	. = ..()
@@ -44,7 +44,7 @@
 /obj/item/mjolnir/attack(mob/living/M, mob/user)
 	..()
 	if(ISWIELDED(src))
-		playsound(src.loc, "sparks", 50, 1)
+		playsound(src.loc, /datum/sound_effect/sparks, 50, TRUE)
 		shock(M)
 
 /obj/item/mjolnir/throw_at(atom/target, range, speed, mob/thrower, spin, diagonals_first, datum/callback/callback, force, quickstart)

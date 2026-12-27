@@ -92,7 +92,7 @@
 	if(!birthday_person)
 		var/list/birthday_options = list()
 		for(var/mob/living/carbon/human/human in GLOB.human_list)
-			if(human.mind?.assigned_role in get_all_jobs())
+			if(human.mind?.assigned_role?.departments_bitflags & DEPT_BITFLAG_STATIONS)
 				birthday_options += human
 		if(length(birthday_options))
 			birthday_person = pick(birthday_options)
@@ -114,7 +114,7 @@
 	if(isnull(birthday_override_mob))
 		return FALSE
 
-	if(birthday_override_mob.mind?.assigned_role in get_all_jobs())
+	if(birthday_override_mob.mind?.assigned_role?.departments_bitflags & DEPT_BITFLAG_STATIONS)
 		birthday_person = birthday_override_mob
 		birthday_person_name = birthday_person.real_name
 		return TRUE
@@ -140,7 +140,7 @@
 	))
 	hat = new hat(living_mob)
 	if(!living_mob.equip_to_slot_if_possible(hat, ITEM_SLOT_HEAD, disable_warning = TRUE))
-		living_mob.equip_to_slot_or_del(hat, ITEM_SLOT_BACKPACK)
+		living_mob.equip_to_storage(hat, ITEM_SLOT_BACK)
 	var/obj/item/toy = pick_weight(list(
 		/obj/item/reagent_containers/spray/chemsprayer/party = 4,
 		/obj/item/toy/balloon = 2,
@@ -151,7 +151,7 @@
 	if(istype(toy, /obj/item/toy/balloon))
 		living_mob.equip_to_slot_or_del(toy, ITEM_SLOT_HANDS) //Balloons do not fit inside of backpacks.
 	else
-		living_mob.equip_to_slot_or_del(toy, ITEM_SLOT_BACKPACK)
+		living_mob.equip_to_storage(toy, ITEM_SLOT_BACK)
 
 	if(ishuman(spawned_mob))
 		var/mob/living/carbon/human/spawned_human = spawned_mob

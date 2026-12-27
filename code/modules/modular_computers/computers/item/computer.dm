@@ -15,9 +15,9 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 	light_on = FALSE
 
 	// Whether the computer is turned on.
-	var/enabled = 0
+	var/enabled = FALSE
 	// Whether the computer is active/opened/it's screen is on.
-	var/screen_on = 1
+	var/screen_on = TRUE
 	/// If it's bypassing the set icon state
 	var/bypass_state = FALSE
 	/// Whether or not the computer can be upgraded
@@ -60,6 +60,7 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 	integrity_failure = 0.5
 	max_integrity = 100
 	armor_type = /datum/armor/item_modular_computer
+	interaction_flags_mouse_drop = NEED_HANDS | ALLOW_RESTING
 
 	/// List of "connection ports" in this computer and the components with which they are plugged
 	var/list/all_components = list()
@@ -107,6 +108,14 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 	/// People looking at the computer
 	var/list/computer_users = list()
 
+	/// Allow people with chunky fingers to use?
+	var/allow_chunky = FALSE
+
+	/// Looping sound for when the computer is on.
+	var/datum/looping_sound/computer/soundloop
+	/// Whether or not this modular computer uses the looping sound
+	var/looping_sound = TRUE
+
 /datum/armor/item_modular_computer
 	bullet = 20
 	laser = 20
@@ -120,6 +129,8 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 		physical = src
 	set_light_color(comp_light_color)
 	set_light_range(comp_light_luminosity)
+	if(looping_sound)
+		soundloop = new(src, enabled)
 	idle_threads = list()
 	update_id_display()
 	if(has_light)
@@ -145,13 +156,17 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 	saved_identification = cardholder.current_identification
 	saved_job = cardholder.current_job
 	update_id_display()
-	playsound(src, 'sound/machines/terminal_processing.ogg', 15, TRUE)
-	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(playsound), src, 'sound/machines/terminal_success.ogg', 15, TRUE), 1.3 SECONDS)
+	playsound(src, 'sound/machines/terminal/terminal_processing.ogg', 15, TRUE)
+	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(playsound), src, 'sound/machines/terminal/terminal_success.ogg', 15, TRUE), 1.3 SECONDS)
 
 /obj/item/modular_computer/Destroy()
-	kill_program(forced = TRUE)
 	STOP_PROCESSING(SSobj, src)
+	kill_program(forced = TRUE)
+	if(soundloop)
+		QDEL_NULL(soundloop)
+	looping_sound = FALSE // Necessary to stop a possible runtime trying to call soundloop.stop() when soundloop has been qdel'd
 	all_components?.Cut()
+	idle_threads?.Cut()
 	if(istype(stored_pai_card))
 		qdel(stored_pai_card)
 		remove_pai()
@@ -176,8 +191,8 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 		fcopy(clean, "[GLOB.log_directory]/photos/[photo_file].png")
 	return photo_file
 
-/obj/item/modular_computer/pre_attack_secondary(atom/A, mob/living/user, params)
-	if(active_program?.tap(A, user, params))
+/obj/item/modular_computer/pre_attack_secondary(atom/A, mob/living/user, list/modifiers)
+	if(active_program?.tap(A, user))
 		user.do_attack_animation(A) //Emulate this animation since we kill the attack in three lines
 		playsound(loc, 'sound/weapons/tap.ogg', get_clamped_volume(), TRUE, -1) //Likewise for the tap sound
 		addtimer(CALLBACK(src, PROC_REF(play_ping)), 0.5 SECONDS, TIMER_UNIQUE) //Slightly delayed ping to indicate success
@@ -192,14 +207,14 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 /obj/item/modular_computer/proc/play_ping()
 	playsound(loc, 'sound/machines/ping.ogg', get_clamped_volume(), FALSE, -1)
 
-/obj/item/modular_computer/AltClick(mob/user)
-	if(issilicon(user) || !user.canUseTopic(src, BE_CLOSE))
-		return FALSE
+/obj/item/modular_computer/click_alt(mob/user)
+	if(issilicon(user))
+		return NONE
 	var/obj/item/computer_hardware/card_slot/card_slot2 = all_components[MC_CARD2]
 	var/obj/item/computer_hardware/card_slot/card_slot = all_components[MC_CARD]
-	if(!card_slot2?.try_eject(user))
-		return card_slot?.try_eject(user)
-	return TRUE
+	if(card_slot2?.try_eject(user) || card_slot?.try_eject(user))
+		return CLICK_ACTION_SUCCESS
+	return NONE
 
 // Gets IDs/access levels from card slot. Would be useful when/if PDAs would become modular PCs. (They are now!! you are welcome - itsmeow)
 /obj/item/modular_computer/GetAccess()
@@ -244,7 +259,7 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 	if(!inserting_id)
 		return FALSE
 
-	if((card_slot?.try_insert(inserting_id)) || (card_slot2?.try_insert(inserting_id)))
+	if((card_slot?.application_attackby(inserting_id)) || (card_slot2?.application_attackby(inserting_id)))
 		if(ishuman(loc))
 			var/mob/living/carbon/human/human_wearer = loc
 			if(human_wearer.wear_id == src)
@@ -252,11 +267,9 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 		return TRUE
 	return FALSE
 
-/obj/item/modular_computer/MouseDrop(obj/over_object, src_location, over_location)
-	var/mob/M = usr
-	if((!istype(over_object, /atom/movable/screen)) && usr.canUseTopic(src, BE_CLOSE))
-		return attack_self(M)
-	return ..()
+/obj/item/modular_computer/mouse_drop_dragged(atom/over_object, mob/user)
+	if(!istype(over_object, /atom/movable/screen))
+		return attack_self(user)
 
 /obj/item/modular_computer/attack_silicon(mob/user)
 	return attack_self(user)
@@ -301,27 +314,30 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 	to_chat(user, span_notice("You swipe \the [src]. A console window fills the screen, but it quickly closes itself after only a few lines are written to it."))
 	return FALSE
 
-/obj/item/modular_computer/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum) // Teleporting for hacked CPU's
+/obj/item/modular_computer/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum)
+	. = ..()
+	if(!.)
+		hacked_throw_blink(src)
+
+/obj/item/modular_computer/proc/hacked_throw_blink(atom/movable/thrown)
 	var/obj/item/computer_hardware/processor_unit/cpu = all_components[MC_CPU]
-	if(!cpu)
-		return
-	var/turf/target = get_blink_destination(get_turf(src), dir, (cpu.max_idle_programs * 2))
-	var/turf/start = get_turf(src)
-	if(!target)
-		return
-	if(!cpu.hacked)
-		return
+	if(!cpu?.hacked)
+		return FALSE
+	var/turf/start = get_turf(thrown)
 	if(!enabled)
 		new /obj/effect/particle_effect/sparks(start)
-		playsound(start, "sparks", 50, 1)
-		return
+		playsound(start, /datum/sound_effect/sparks, 50, TRUE)
+		return TRUE
+	var/turf/target = get_blink_destination(start, thrown.dir, (cpu.max_idle_programs * 2))
+	if(!target)
+		return TRUE
 	// The better the CPU the farther it goes, and the more battery it needs
 	playsound(target, 'sound/effects/phasein.ogg', 25, 1)
-	playsound(start, "sparks", 50, 1)
-	playsound(target, "sparks", 50, 1)
-	do_dash(src, start, target, 0, TRUE)
+	playsound(start, /datum/sound_effect/sparks, 50, TRUE)
+	playsound(target, /datum/sound_effect/sparks, 50, TRUE)
+	do_dash(thrown, start, target, 0, TRUE)
 	use_power((250 * cpu.max_idle_programs))
-	return
+	return TRUE
 
 /obj/item/modular_computer/proc/get_blink_destination(turf/start, direction, range)
 	var/turf/t = start
@@ -347,6 +363,9 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 		. += span_warning("It is damaged.")
 
 	. += get_modular_computer_parts_examine(user)
+	var/obj/item/card/id/stored_id = GetID()
+	if(stored_id)
+		. += stored_id.get_temporary_access_examine()
 
 /obj/item/modular_computer/update_overlays()
 	. = ..()
@@ -376,31 +395,35 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 			to_chat(user, span_warning("You send an activation signal to \the [src], but it responds with an error code. It must be damaged."))
 		else
 			to_chat(user, span_warning("You press the power button, but the computer fails to boot up, displaying variety of errors before shutting down again."))
-		playsound(src, 'sound/machines/terminal_error.ogg', 50, TRUE)
+		playsound(src, 'sound/machines/terminal/terminal_error.ogg', 50, TRUE)
 		return FALSE
 
 	// If we have a recharger, enable it automatically. Lets computer without a battery work.
 	var/obj/item/computer_hardware/recharger/recharger = all_components[MC_CHARGER]
 	if(recharger)
-		recharger.enabled = 1
+		recharger.enabled = TRUE
 
 	if(all_components[MC_CPU] && use_power()) // use_power() checks if the PC is powered
-		if(issynth)
-			to_chat(user, span_notice("You send an activation signal to \the [src], turning it on."))
+		if(looping_sound)
+			soundloop.start()
 		else
-			to_chat(user, span_notice("You press the power button and start up \the [src]."))
-		enabled = 1
-		playsound(src, 'sound/machines/terminal_on.ogg', 50, TRUE)
+			playsound(src, 'sound/machines/terminal/terminal_on.ogg', 50, TRUE)
+		enabled = TRUE
 		update_appearance()
-		if(open_ui)
-			ui_interact(user)
+		if(user)
+			if(issynth)
+				to_chat(user, span_notice("You send an activation signal to \the [src], turning it on."))
+			else
+				to_chat(user, span_notice("You press the power button and start up \the [src]."))
+			if(open_ui)
+				ui_interact(user)
 		return TRUE
 	else // Unpowered
 		if(issynth)
 			to_chat(user, span_warning("You send an activation signal to \the [src] but it does not respond."))
 		else
 			to_chat(user, span_warning("You press the power button but \the [src] does not respond."))
-		playsound(src, 'sound/machines/terminal_error.ogg', 50, TRUE)
+		playsound(src, 'sound/machines/terminal/terminal_error.ogg', 50, TRUE)
 	return FALSE
 
 // Process currently calls handle_power(), may be expanded in future if more things are added.
@@ -475,10 +498,10 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 	visible_message("*[ringtone]*")
 
 /obj/item/modular_computer/proc/send_sound()
-	playsound(src, 'sound/machines/terminal_success.ogg', 15, TRUE)
+	playsound(src, 'sound/machines/terminal/terminal_success.ogg', 15, TRUE)
 
 /obj/item/modular_computer/proc/send_select_sound()
-	playsound(src, 'sound/machines/terminal_select.ogg', 15, TRUE)
+	playsound(src, 'sound/machines/terminal/terminal_select.ogg', 15, TRUE)
 
 // Function used by NanoUI's to obtain data for header. All relevant entries begin with "PC_"
 /obj/item/modular_computer/proc/get_header_data()
@@ -639,8 +662,11 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 
 
 /obj/item/modular_computer/proc/shutdown_computer(loud = 1)
-	playsound(src, 'sound/machines/terminal_off.ogg', 50, TRUE)
 	kill_program(forced = TRUE)
+	if(looping_sound)
+		soundloop.stop()
+	else
+		playsound(src, 'sound/machines/terminal/terminal_off.ogg', 50, TRUE)
 	for(var/datum/computer_file/program/P in idle_threads)
 		P.kill_program(forced = TRUE)
 		idle_threads.Remove(P)
@@ -648,6 +674,14 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 		physical.visible_message(span_notice("\The [src] shuts down."))
 	enabled = 0
 	update_appearance()
+
+/obj/item/modular_computer/proc/imprint_id(name = null, job_name = null)
+	//These components are so idiotic
+	var/obj/item/computer_hardware/card_slot/card_slot = all_components[MC_CARD]
+	var/obj/item/computer_hardware/identifier/id = all_components[MC_IDENTIFY]
+	saved_identification = name || card_slot?.stored_card.registered_name || saved_identification
+	saved_job = job_name || card_slot?.stored_card?.get_assignment() || saved_job
+	id?.UpdateDisplay()
 
 /**
   * Toggles the computer's flashlight, if it has one.
@@ -733,7 +767,7 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 	tool.play_tool_sound(user, volume = 20)
 	ui_update()
 
-/obj/item/modular_computer/pre_attack(atom/A, mob/living/user, params)
+/obj/item/modular_computer/pre_attack(atom/A, mob/living/user, list/modifiers)
 	if(!istype(A, /obj/item/computer_hardware))
 		return
 
@@ -751,7 +785,7 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 	context.add_left_click_tool_action("Repair", TOOL_WELDER)
 	context.add_left_click_tool_action("Disassemble", TOOL_WRENCH)
 
-/obj/item/modular_computer/attackby(obj/item/attacking_item, mob/user, params)
+/obj/item/modular_computer/attackby(obj/item/attacking_item, mob/user, list/modifiers)
 	// Check for ID first
 	if(istype(attacking_item, /obj/item/card/id) && InsertID(attacking_item))
 		return
@@ -771,7 +805,7 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 	// Insert items into the components
 	for(var/h in all_components)
 		var/obj/item/computer_hardware/H = all_components[h]
-		if(H.try_insert(attacking_item, user))
+		if(H.application_attackby(attacking_item, user))
 			ui_update()
 			return
 
@@ -784,7 +818,7 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 		RegisterSignal(stored_pai_card, COMSIG_MOVABLE_MOVED, PROC_REF(stored_pai_moved))
 		RegisterSignal(stored_pai_card, COMSIG_QDELETING, PROC_REF(remove_pai))
 		to_chat(user, span_notice("You slot \the [attacking_item] into [src]."))
-		playsound(src, 'sound/machines/terminal_insert_disc.ogg', 50)
+		playsound(src, 'sound/machines/terminal/terminal_insert_disc.ogg', 50)
 		update_appearance()
 
 	// Insert new hardware
@@ -842,7 +876,7 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 	UnregisterSignal(stored_pai_card, COMSIG_MOVABLE_MOVED)
 	UnregisterSignal(stored_pai_card, COMSIG_QDELETING)
 	stored_pai_card = null
-	playsound(src, 'sound/machines/terminal_insert_disc.ogg', 50)
+	playsound(src, 'sound/machines/terminal/terminal_insert_disc.ogg', 50)
 	update_appearance()
 
 // Perform adjacency checks on our physical counterpart, if any.
@@ -864,20 +898,20 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 /obj/item/modular_computer/multitool_act(mob/living/user, obj/item/I)
 	var/time_to_diagnose = 3 SECONDS
 	var/will_pass = FALSE
-	if(user.mind?.assigned_role in list(JOB_NAME_SCIENTIST, JOB_NAME_RESEARCHDIRECTOR, JOB_NAME_DETECTIVE))	// Scientist and Detective buff
+	if(user.mind?.assigned_role.title in list(JOB_NAME_SCIENTIST, JOB_NAME_RESEARCHDIRECTOR, JOB_NAME_DETECTIVE))	// Scientist and Detective buff
 		will_pass = TRUE
 	if(HAS_TRAIT(user, TRAIT_COMPUTER_WHIZ))	// Trait buff
 		time_to_diagnose = 1 SECONDS
 		will_pass = TRUE
 	balloon_alert_to_viewers("Printing Diagnostics...")
 	new /obj/effect/particle_effect/sparks(get_turf(src))
-	playsound(src, "sparks", 50, 1)
+	playsound(src, /datum/sound_effect/sparks, 50, TRUE)
 	if(!do_after(user, time_to_diagnose, src))
 		balloon_alert(user, "<font color='#d80000'>ERROR:</font> Unauthorized access detected!")
 		to_chat(user, "<span class='cfc_red'>ERROR:</span> Unauthorized access detected!")
 		playsound(src, 'sound/machines/defib_failed.ogg', 50, TRUE)
 		new /obj/effect/particle_effect/sparks(get_turf(src))
-		playsound(src, "sparks", 40)
+		playsound(src, /datum/sound_effect/sparks, 40)
 		user.electrocute_act(25, src, 1)
 		return TRUE
 	if(!will_pass)
@@ -885,7 +919,7 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 		to_chat(user, "<span class='cfc_red'>ERROR:</span> Diagonostics Failure // Unauthoried Access Detected. Contact I.T.")
 		playsound(src, 'sound/machines/defib_failed.ogg', 50, TRUE)
 		new /obj/effect/particle_effect/sparks/red(get_turf(src))
-		playsound(src, "sparks", 50, 1)
+		playsound(src, /datum/sound_effect/sparks, 50, TRUE)
 		return TRUE
 	balloon_alert_to_viewers("Diagnostics Retrieved.")
 	var/list/result = diagnostics()
@@ -914,7 +948,7 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 /obj/item/modular_computer/proc/virus_blocked_info(gift_card = FALSE)	// If we caught a Virus, tell the player
 	var/mob/living/holder = src.loc
 	var/obj/item/computer_hardware/hard_drive/drive = all_components[MC_HDD]
-	playsound(src, "sparks", 50, 1)
+	playsound(src, /datum/sound_effect/sparks, 50, TRUE)
 	if(gift_card)
 		new /obj/effect/particle_effect/sparks/red(get_turf(src))
 		playsound(src, 'sound/machines/defib_failed.ogg', 50, TRUE)
@@ -932,7 +966,7 @@ GLOBAL_LIST_EMPTY(TabletMessengers) // a list of all active messengers, similar 
 	new /obj/effect/particle_effect/sparks/blue(get_turf(src))
 	drive.virus_defense = virus_strength
 	playsound(src, 'sound/machines/defib_ready.ogg', 50, TRUE)
-	playsound(src, "sparks", 50, 1)
+	playsound(src, /datum/sound_effect/sparks, 50, TRUE)
 	balloon_alert(holder, "<font color='#00f7ff'>CONGRATULATIONS!</font> Someone has sent you an <font color='#00f7ff'>NTOS Virus Buster Lvl-[drive.virus_defense]</font> subscription package! Your device is now <font color='#00ff2a'>SAFE!</font>")
 	to_chat(holder, span_notice("<span class='cfc_cyan'>CONGRATULATIONS!</span> Someone has sent you an <span class='cfc_cyan'>NTOS Virus Buster Lvl-[drive.virus_defense]</span> subscription package! Your device is now <span clas='cfc_green'>SAFE!</span>"))
 	ui_update(holder)

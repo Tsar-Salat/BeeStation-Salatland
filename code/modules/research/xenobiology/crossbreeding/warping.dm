@@ -41,7 +41,7 @@ put up a rune with bluespace effects, lots of those runes are fluff or act as a 
 	)
 	AddElement(/datum/element/connect_loc, loc_connections)
 
-/obj/effect/warped_rune/Moved(atom/OldLoc, Dir)
+/obj/effect/warped_rune/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change = TRUE)
 	. = ..()
 	rune_turf = get_turf(src)
 
@@ -161,7 +161,10 @@ put up a rune with bluespace effects, lots of those runes are fluff or act as a 
 			qdel(extract) //destroy the slime extract
 			req_extracts--
 			if(req_extracts <= 0)
-				new /mob/living/simple_animal/slime (rune_turf, extracttype) //spawn a slime from the extract's color
+				for(var/datum/slime_type/slime_type_path as anything in subtypesof(/datum/slime_type))
+					if(initial(slime_type_path.colour) == extracttype)
+						new /mob/living/basic/slime(rune_turf, slime_type_path) //spawn a slime from the extract's color
+						break
 				req_extracts = initial(req_extracts)
 				extracttype = null // reset extracttype to FALSE to allow a new extract type
 				. = ..()
@@ -182,7 +185,7 @@ put up a rune with bluespace effects, lots of those runes are fluff or act as a 
 
 /obj/effect/warped_rune/orangespace/do_effect(mob/user)
 	var/obj/structure/bonfire/bluespace/B = new (rune_turf)
-	B.StartBurning()
+	B.start_burning()
 	. = ..()
 
 /obj/item/slimecross/warping/purple
@@ -200,13 +203,13 @@ put up a rune with bluespace effects, lots of those runes are fluff or act as a 
 		/obj/item/reagent_containers/hypospray/medipen,
 		/obj/item/stack/medical/bruise_pack,
 		/obj/item/stack/medical/ointment,
-		/obj/item/reagent_containers/pill/oxandrolone,
+		/obj/item/reagent_containers/applicator/pill/oxandrolone,
 		/obj/item/storage/pill_bottle/charcoal,
-		/obj/item/reagent_containers/pill/mutadone,
-		/obj/item/reagent_containers/pill/antirad,
-		/obj/item/reagent_containers/pill/patch/styptic,
-		/obj/item/reagent_containers/pill/patch/synthflesh,
-		/obj/item/reagent_containers/pill/patch/silver_sulf,
+		/obj/item/reagent_containers/applicator/pill/mutadone,
+		/obj/item/reagent_containers/applicator/pill/antirad,
+		/obj/item/reagent_containers/applicator/patch/styptic,
+		/obj/item/reagent_containers/applicator/patch/synthflesh,
+		/obj/item/reagent_containers/applicator/patch/silver_sulf,
 		/obj/item/healthanalyzer,
 		/obj/item/surgical_drapes,
 		/obj/item/scalpel,
@@ -380,7 +383,7 @@ GLOBAL_DATUM(blue_storage, /obj/item/storage/backpack/holding/bluespace)
 	if(!GLOB.blue_storage)
 		GLOB.blue_storage = new
 	GLOB.blue_storage.loc = loc
-	GLOB.blue_storage.atom_storage.refresh_views()
+	GLOB.blue_storage.atom_storage.show_contents(user)
 	playsound(rune_turf, dir_sound, 20, TRUE)
 	. = ..()
 
@@ -514,7 +517,7 @@ GLOBAL_DATUM(blue_storage, /obj/item/storage/backpack/holding/bluespace)
 /obj/effect/warped_rune/redspace/on_entered(datum/source, atom/movable/AM, oldloc)
 	if(ishuman(AM))
 		var/mob/living/carbon/human/H = AM
-		add_blood_DNA(list("Non-human DNA" = random_blood_type()))
+		add_blood_DNA(list("Non-human DNA" = random_human_blood_type()))
 		for(var/obj/item/I in H.get_equipped_items(INCLUDE_POCKETS))
 			I.add_blood_DNA(GET_ATOM_BLOOD_DNA(src))
 			I.update_icon()
@@ -537,7 +540,7 @@ GLOBAL_DATUM(blue_storage, /obj/item/storage/backpack/holding/bluespace)
 
 /obj/effect/warped_rune/greenspace/on_entered(datum/source, atom/movable/AM, oldloc)
 	if(ishuman(AM))
-		randomize_human(AM, TRUE)
+		randomize_human(AM)
 		activated_on_step = TRUE
 	. = ..()
 
@@ -555,7 +558,7 @@ GLOBAL_DATUM(blue_storage, /obj/item/storage/backpack/holding/bluespace)
 ///adds the jolly mood effect along with hug sound effect.
 /obj/effect/warped_rune/pinkspace/on_entered(datum/source, atom/movable/AM, oldloc)
 	if(istype(AM, /mob/living/carbon/human))
-		playsound(rune_turf, "sound/weapons/thudswoosh.ogg", 50, TRUE)
+		playsound(rune_turf, 'sound/weapons/thudswoosh.ogg', 50, TRUE)
 		SEND_SIGNAL(AM, COMSIG_ADD_MOOD_EVENT,"jolly", /datum/mood_event/jolly)
 		to_chat(AM, span_notice("You feel happier."))
 		activated_on_step = TRUE
@@ -695,7 +698,7 @@ GLOBAL_DATUM(blue_storage, /obj/item/storage/backpack/holding/bluespace)
 	to_chat(user, span_brass("[src] demands a weapon to enhance."))
 	return
 
-/obj/effect/warped_rune/blackspace/attackby(obj/item/I, mob/living/user, params)
+/obj/effect/warped_rune/blackspace/attackby(obj/item/I, mob/living/user, list/modifiers)
 	if(HAS_TRAIT(I, TRAIT_STARGAZED))
 		to_chat(user, span_brass("[I] has already been enhanced!"))
 		return
@@ -804,12 +807,8 @@ GLOBAL_DATUM(warped_room, /datum/map_template/warped_room)
 ///creates the warped room and place an exit rune to exit the room
 /obj/effect/warped_rune/rainbowspace/Initialize(mapload)
 	. = ..()
-	if(!GLOB.warped_room)
-		GLOB.warped_room = new
-		///current x,y,z location of the reserved space for the rune room
-		var/datum/turf_reservation/room_reservation = SSmapping.RequestBlockReservation(GLOB.warped_room.width, GLOB.warped_room.height) //monkey sees valid location
-		GLOB.warped_room.load(locate(room_reservation.bottom_left_coords[1], room_reservation.bottom_left_coords[2], room_reservation.bottom_left_coords[3]))//monkey room activate
-		GLOB.warped_room.exit_rune = new (locate(room_reservation.bottom_left_coords[1] + 3, room_reservation.bottom_left_coords[2] + 6, room_reservation.bottom_left_coords[3]))
+	if(isnull(GLOB.warped_room))
+		INVOKE_ASYNC(src, PROC_REF(generate_warped_room))
 	GLOB.warped_room.rainbow_runes += src
 
 /obj/effect/warped_rune/rainbowspace/do_effect(mob/user)
@@ -819,12 +818,19 @@ GLOBAL_DATUM(warped_room, /datum/map_template/warped_room)
 		customer.forceMove(get_turf(GLOB.warped_room.exit_rune))
 	if(tp_mob)
 		playsound(rune_turf, dir_sound, 20, TRUE)
-	. = ..()
+	return ..()
 
-///Will delete the room when the rune is destroyed if no customer is left in the room.
+/// Will delete the room when the rune is destroyed if no customer is left in the room.
 /obj/effect/warped_rune/rainbowspace/Destroy()
 	GLOB.warped_room?.rainbow_runes -= src
 	return ..()
+
+/obj/effect/warped_rune/rainbowspace/proc/generate_warped_room()
+	GLOB.warped_room = new()
+	// current x,y,z location of the reserved space for the rune room
+	var/datum/turf_reservation/room_reservation = SSmapping.request_turf_block_reservation(GLOB.warped_room.width, GLOB.warped_room.height) // monkey sees valid location
+	GLOB.warped_room.load(locate(room_reservation.bottom_left_coords[1], room_reservation.bottom_left_coords[2], room_reservation.bottom_left_coords[3])) // monkey room activate
+	GLOB.warped_room.exit_rune = new (locate(room_reservation.bottom_left_coords[1] + 3, room_reservation.bottom_left_coords[2] + 6, room_reservation.bottom_left_coords[3]))
 
 ///anyone on the exit rune when it is used will be teleported to the rune that was used to teleport to the warped room
 /obj/effect/warped_room_exit/attack_hand(mob/living/user)
@@ -843,3 +849,4 @@ GLOBAL_DATUM(warped_room, /datum/map_template/warped_room)
 		tp_mob = TRUE
 	if(tp_mob)
 		playsound(get_turf(src), 'sound/effects/phasein.ogg', 20, TRUE)
+

@@ -22,6 +22,8 @@
 	icon_state = "eggplant"
 	foodtypes = FRUIT
 	wine_power = 20
+	pickup_sound = /datum/sound_effect/cucumba_pickup
+	drop_sound = /datum/sound_effect/cucumba_drop
 
 // Egg-Plant
 /obj/item/seeds/eggplant/eggy
@@ -44,4 +46,4 @@
 	trash_type = /obj/item/food/egg
 	foodtypes = MEAT
 	distill_reagent = /datum/reagent/consumable/ethanol/eggnog
-	discovery_points = 300
+	discovery_points = TECHWEB_TIER_1_POINTS

@@ -90,8 +90,6 @@ GLOBAL_LIST_INIT_TYPED(species_prototypes, /datum/species, init_species_prototyp
 		species_list[species_type] = new species_type()
 	return species_list
 
-GLOBAL_LIST_EMPTY(sentient_disease_instances)
-
 GLOBAL_LIST_EMPTY(latejoin_ai_cores)
 
 GLOBAL_LIST_EMPTY(mob_config_movespeed_type_lookup)
@@ -106,13 +104,15 @@ GLOBAL_LIST_INIT(construct_radial_images, list(
 	CONSTRUCT_ARTIFICER = image(icon = 'icons/mob/cult.dmi', icon_state = "artificer")
 ))
 
-GLOBAL_LIST_INIT(blood_types, generate_blood_types())
+/// A list of all the possible blood types, keyed by id (which is just the name in most cases)
+GLOBAL_LIST_INIT(blood_types, init_blood_types())
 
-/proc/generate_blood_types()
+/// Initializes the list of blood type singletons
+/proc/init_blood_types()
 	. = list()
-	for(var/path in subtypesof(/datum/blood_type))
-		var/datum/blood_type/new_type = new path()
-		.[new_type.name] = new_type
+	for(var/datum/blood_type/blood_type_path as anything in valid_subtypesof(/datum/blood_type))
+		var/datum/blood_type/new_type = new blood_type_path()
+		.[new_type.id] = new_type
 
 /proc/update_config_movespeed_type_lookup(update_mobs = TRUE)
 	var/list/mob_types = list()

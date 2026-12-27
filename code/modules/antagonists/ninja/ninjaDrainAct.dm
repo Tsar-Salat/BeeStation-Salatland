@@ -34,15 +34,15 @@
 				maxcapacity = TRUE//Reached maximum battery capacity.
 			if (do_after(ninja, 1 SECONDS, target = src, hidden = TRUE))
 				spark_system.start()
-				playsound(loc, "sparks", 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
+				playsound(loc, /datum/sound_effect/sparks, 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 				cell.use(drain)
 				hacking_module.mod.add_charge(drain)
 				drain_total += drain
 			else
 				break
 		if(!(obj_flags & EMAGGED))
-			flick("apc-spark", hacking_module)
-			playsound(loc, "sparks", 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
+			z_flick("apc-spark", hacking_module)
+			playsound(loc, /datum/sound_effect/sparks, 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 			obj_flags |= EMAGGED
 			locked = FALSE
 			update_appearance()
@@ -70,7 +70,7 @@
 			maxcapacity = TRUE
 		if (do_after(ninja, 1 SECONDS, target = src, hidden = TRUE))
 			spark_system.start()
-			playsound(loc, "sparks", 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
+			playsound(loc, /datum/sound_effect/sparks, 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 			charge -= drain
 			hacking_module.mod.add_charge(drain)
 			drain_total += drain
@@ -112,7 +112,7 @@
 	// Copy research data to ninja's internal tech disk
 	var/obj/item/mod/control/pre_equipped/ninja/ninja_suit = ninja.back
 	if(istype(ninja_suit) && ninja_suit.internal_techdisk)
-		stored_research.copy_research_to(ninja_suit.internal_techdisk.stored_research)
+		LAZYOR(ninja_suit.internal_techdisk.stored_nodes, stored_research.researched_nodes)
 		to_chat(ninja, span_notice("Research data downloaded to MODsuit storage."))
 
 	to_chat(ninja, span_notice("Download complete. Research notes installed."))
@@ -131,7 +131,7 @@
 	if(!can_hack(ninja, feedback = TRUE))
 		return NONE
 
-	AI_notify_hack()
+	ai_notify_hack()
 	INVOKE_ASYNC(src, PROC_REF(ninjadrain_charge), ninja, hacking_module)
 	return COMPONENT_CANCEL_ATTACK_CHAIN
 
@@ -231,7 +231,7 @@
 				maxcapacity = TRUE
 			if (do_after(ninja, 1 SECONDS, target = src, hidden = TRUE))
 				spark_system.start()
-				playsound(loc, "sparks", 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
+				playsound(loc, /datum/sound_effect/sparks, 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 				cell.use(drain)
 				hacking_module.mod.add_charge(drain)
 				drain_total += drain
@@ -252,7 +252,7 @@
 	if(!do_after(ninja, 6 SECONDS, target = src, hidden = TRUE))
 		return
 	spark_system.start()
-	playsound(loc, "sparks", 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
+	playsound(loc, /datum/sound_effect/sparks, 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 	to_chat(src, span_danger("UPLOAD COMPLETE. NEW CYBORG MODEL DETECTED.  INSTALLING..."))
 	faction = list(ROLE_NINJA)
 	bubble_icon = "syndibot"
@@ -346,7 +346,7 @@
 		balloon_alert(ninja, "already hacked!")
 		return COMPONENT_CANCEL_ATTACK_CHAIN
 
-	AI_notify_hack()
+	ai_notify_hack()
 	if(!do_after(ninja, 30 SECONDS, target = src, hidden = TRUE))
 		return COMPONENT_CANCEL_ATTACK_CHAIN
 

@@ -17,10 +17,11 @@
 	processing_flags = NONE
 
 /obj/machinery/processor/RefreshParts()
-	for(var/obj/item/stock_parts/matter_bin/B in component_parts)
-		rating_amount = B.rating
-	for(var/obj/item/stock_parts/manipulator/M in component_parts)
-		rating_speed = M.rating
+	. = ..()
+	for(var/datum/stock_part/matter_bin/B in component_parts)
+		rating_amount = B.tier
+	for(var/datum/stock_part/manipulator/M in component_parts)
+		rating_speed = M.tier
 
 /obj/machinery/processor/examine(mob/user)
 	. = ..()
@@ -34,7 +35,7 @@
 			var/atom/processed_food = new recipe.output(drop_location())
 			if(processed_food.reagents && what.reagents)
 				processed_food.reagents.clear_reagents()
-				what.reagents.copy_to(processed_food, what.reagents.total_volume, multiplier = 1 / cached_multiplier)
+				what.reagents.trans_to(processed_food, what.reagents.total_volume, multiplier = 1 / cached_multiplier, copy_only = TRUE)
 
 	if (isliving(what))
 		var/mob/living/themob = what
@@ -50,7 +51,7 @@
 			most_specific_type = recipe_input
 			. = new recipe()
 
-/obj/machinery/processor/attackby(obj/item/O, mob/living/user, params)
+/obj/machinery/processor/attackby(obj/item/O, mob/living/user, list/modifiers)
 	if(processing)
 		to_chat(user, span_warning("[src] is in the process of processing!"))
 		return TRUE
@@ -110,6 +111,7 @@
 		to_chat(user, span_warning("[src] is empty!"))
 		return TRUE
 	processing = TRUE
+	update_use_power(ACTIVE_POWER_USE)
 	user.visible_message("[user] turns on [src].", \
 		span_notice("You turn on [src]."), \
 		span_italics("You hear a food processor."))
@@ -133,6 +135,7 @@
 		process_food(P, O)
 	pixel_x = base_pixel_x //return to its spot after shaking
 	processing = FALSE
+	update_use_power(IDLE_POWER_USE)
 	visible_message("\The [src] finishes processing.")
 
 /obj/machinery/processor/verb/eject()
@@ -141,7 +144,7 @@
 	set src in oview(1)
 	if(usr.stat != CONSCIOUS || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
 		return
-	if (!usr.canUseTopic())
+	if(!usr.can_perform_action(src))
 		return
 	if(isliving(usr))
 		var/mob/living/L = usr
@@ -183,14 +186,14 @@
 /obj/machinery/processor/slime/interact(mob/user)
 	. = ..()
 	if(sbacklogged)
-		for(var/mob/living/simple_animal/slime/AM in ohearers(1,src)) //fallback in case slimes got placed while processor was active triggers only after processing!!!!
+		for(var/mob/living/basic/slime/AM in ohearers(1,src)) //fallback in case slimes got placed while processor was active triggers only after processing!!!!
 			if(AM.stat == DEAD)
 				visible_message("[AM] is sucked into [src].")
 				AM.forceMove(src)
 		sbacklogged = FALSE
 
 /obj/machinery/processor/slime/HasProximity(mob/AM)
-	if(!sbacklogged && istype(AM, /mob/living/simple_animal/slime) && AM.stat == DEAD)
+	if(!sbacklogged && istype(AM, /mob/living/basic/slime) && AM.stat == DEAD)
 		if(processing)
 			sbacklogged = TRUE
 		else
@@ -198,13 +201,19 @@
 			AM.forceMove(src)
 
 /obj/machinery/processor/slime/process_food(datum/food_processor_process/recipe, atom/movable/what)
-	var/mob/living/simple_animal/slime/S = what
-	if (istype(S))
-		var/C = S.cores
-		for(var/i in 1 to (C+rating_amount-1))
-			var/obj/item/slime_extract/item = new S.coretype(drop_location())
-			if(S.transformeffects & SLIME_EFFECT_GOLD)
-				item.sparkly = TRUE
-			adjust_item_drop_location(item)
-			SSblackbox.record_feedback("tally", "slime_core_harvested", 1, S.colour)
-	..()
+	var/mob/living/basic/slime/processed_slime = what
+	if (!istype(processed_slime))
+		return
+
+	if(processed_slime.stat != DEAD)
+		processed_slime.forceMove(drop_location())
+		processed_slime.balloon_alert_to_viewers("crawls free")
+		return
+
+	var/core_count = processed_slime.cores
+	var/extra_cores = rating_amount - 1 // 0-3 bonus cores above what slime already has with upgraded parts
+	for(var/i in 1 to (core_count + extra_cores))
+		var/atom/movable/item = new processed_slime.slime_type.core_type(drop_location())
+		adjust_item_drop_location(item)
+		SSblackbox.record_feedback("tally", "slime_core_harvested", 1, processed_slime.slime_type.colour)
+	return ..()

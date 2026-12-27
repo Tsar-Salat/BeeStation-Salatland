@@ -1,188 +1,116 @@
-
 //Unlock 20% of a tier and the tier will progress to that one.
 #define TIER_PROPORTATION_TO_UNLOCK 0.2
 #define MAX_TIER 5
 
-//Used \n[\s]*origin_tech[\s]*=[\s]*"[\S]+" to delete all origin techs.
-//Or \n[\s]*origin_tech[\s]*=[\s]list\([A-Z_\s=0-9,]*\)
-//Used \n[\s]*req_tech[\s]*=[\s]*list\(["a-z\s=0-9,]*\) to delete all req_techs.
-
-//Techweb datums are meant to store unlocked research, being able to be stored on research consoles, servers, and disks. They are NOT global.
+/**
+ * # Techweb
+ *
+ * A datum representing a research techweb
+ *
+ * Techweb datums are meant to store unlocked research, being able to be stored
+ * on research consoles, servers, and disks. They are NOT global.
+ */
 /datum/techweb
-	var/list/researched_nodes = list()		//Already unlocked and all designs are now available. Assoc list, id = TRUE
-	var/list/visible_nodes = list()			//Visible nodes, doesn't mean it can be researched. Assoc list, id = TRUE
-	var/list/available_nodes = list()		//Nodes that can immediately be researched, all reqs met. assoc list, id = TRUE
-	var/list/researched_designs = list()	//Designs that are available for use. Assoc list, id = TRUE
-	var/list/custom_designs = list()		//Custom inserted designs like from disks that should survive recalculation.
-	var/list/boosted_nodes = list()			//Already boosted nodes that can't be boosted again. node id = path of boost object.
-	var/list/hidden_nodes = list()			//Hidden nodes. id = TRUE. Used for unhiding nodes when requirements are met by removing the entry of the node.
-	var/list/deconstructed_items = list()						//items already deconstructed for a generic point boost. path = list(point_type = points)
-	var/list/research_points = list()										//Available research points. type = number
-	var/list/obj/machinery/computer/rdconsole/consoles_accessing = list()
-	var/id = "generic"
-	var/list/research_logs = list()								//IC logs.
+	/// The id/name of the whole Techweb viewable to players.
+	var/id = "Generic"
+	/// Organization name, used for display
+	var/organization = "Third-Party"
+
+	/// A list of researched nodes. Associative for faster lookup.
+	var/list/researched_nodes = list()
+	/// A list of visible nodes, i.e: nodes which have at least one pre-requisite researched. Associative for faster lookup.
+	var/list/visible_nodes = list()
+	/// A list of nodes with all of their pre-requisites met. Associative for faster lookup.
+	var/list/available_nodes = list()
+	/// Hidden nodes. Used for unhiding nodes when requirements are met by removing the entry of the node. Associative for faster lookup.
+	var/list/hidden_nodes = list()
+
+	/// A list of unlocked designs. Associative for faster lookup.
+	var/list/researched_designs = list()
+	/// Custom inserted designs like from disks that should survive recalculation.
+	var/list/custom_designs = list()
+
+	/// List of items already deconstructed for research points, preventing infinite research point generation.
+	var/list/deconstructed_items = list()
+	/// Available research points
+	/// e.g: [TECHWEB_POINT_TYPE_GENERIC --> 100, TECHWEB_POINT_TYPE_DISCOVERY --> 40]
+	var/list/research_points = list()
+	/// Game logs of research nodes, "node_name" "node_cost" "node_researcher" "node_research_location"
+	var/list/research_logs = list()
+	/// The radius of the biggest bomb detected by a tachyon doppler array connected to this techweb
 	var/largest_bomb_value = 0
-	var/organization = "Third-Party"							//Organization name, used for display.
-	var/list/last_bitcoins = list()								//Current per-second production, used for display only.
-	var/list/discovered_mutations = list()                           //Mutations discovered by genetics, this way they are shared and cant be destroyed by destroying a single console
-	//Tiers used for the RD console, not actual tier
-	var/list/tiers = list()										//Assoc list, id = number, 1 is available, 2 is all reqs are 1, so on
-	//Discovery scanned thinsg
-	var/list/scanned_atoms = list()
-	//Discovery cost tiers
+	/// Current per-second production, used for display only.
+	var/list/last_bitcoins = list()
+	/// Mutations discovered by genetics, this way they are shared and cant be destroyed by destroying a single console
+	var/list/discovered_mutations = list()
+	/// An associative list of techweb typepaths to their respective tier.
+	/// 1 means that the node is available. 2 means that all of the reqs are 1 away, and so on.
+	/// Tiers used for the RD console, not related to current_tier
+	var/list/tiers = list()
+
+	/// The tier of our techweb
 	var/current_tier = 1
-	var/list/items_per_tier = list()			//Assoc list, Key = "[tier level]", Value = Amount of nodes in tier
-	var/list/unlocked_in_tier = list()			//Assoc list, Key = "[tier level]", Value = Amount of nodes unlocked in tier
+	/// An alist of techweb tiers to the amount of researched techweb nodes in that tier.
+	/// e.g: [1 --> 10, 2 --> 0, etc.]
+	var/alist/researched_nodes_per_tier = alist()
+	/// A list of atoms scanned by a discovery scanner
+	var/list/scanned_atoms = list()
+
+	/// All RD consoles connected to this individual techweb.
+	var/list/obj/machinery/computer/rdconsole/consoles_accessing = list()
+	/// All research servers connected to this individual techweb.
+	var/list/obj/machinery/rnd/server/techweb_servers = list()
+
+	/// Boolean on whether the techweb should generate research points overtime.
+	var/should_generate_points = FALSE
+	/// The last world.time this techweb attempted to have points generated
+	var/last_income
 
 /datum/techweb/New()
 	SSresearch.techwebs += src
-	for(var/i in SSresearch.techweb_nodes_starting)
-		var/datum/techweb_node/DN = SSresearch.techweb_node_by_id(i)
-		research_node(DN, TRUE, FALSE, FALSE)
 	hidden_nodes = SSresearch.techweb_nodes_hidden.Copy()
-	items_per_tier = list()
-	for(var/id in SSresearch.techweb_nodes)
-		var/datum/techweb_node/node = SSresearch.techweb_node_by_id(id)
-		if(items_per_tier["[node.tech_tier]"])
-			items_per_tier["[node.tech_tier]"] += 1
-		else
-			items_per_tier["[node.tech_tier]"] = 1
-	return ..()
-
-/datum/techweb/admin
-	id = "ADMIN"
-	organization = "CentCom"
-
-/datum/techweb/admin/New()	//All unlocked.
-	. = ..()
-	for(var/i in SSresearch.techweb_nodes)
-		var/datum/techweb_node/TN = SSresearch.techweb_nodes[i]
-		research_node(TN, TRUE, TRUE, FALSE)
-	for(var/i in SSresearch.point_types)
-		research_points[i] = INFINITY
-	hidden_nodes = list()
-
-/datum/techweb/science	//Global science techweb for RND consoles.
-	id = "SCIENCE"
-	organization = "Nanotrasen"
+	for(var/node_path in SSresearch.techweb_nodes_starting)
+		research_node(node_path, force = TRUE, apply_cost = FALSE)
 
 /datum/techweb/Destroy()
-	researched_nodes = null
-	researched_designs = null
-	available_nodes = null
-	visible_nodes = null
-	custom_designs = null
-	items_per_tier = null
-	unlocked_in_tier = null
 	SSresearch.techwebs -= src
 	return ..()
 
-/datum/techweb/proc/recalculate_nodes(recalculate_designs = FALSE, wipe_custom_designs = FALSE)
-	var/list/datum/techweb_node/processing = list()
-	for(var/id in researched_nodes)
-		processing[id] = TRUE
-	for(var/id in visible_nodes)
-		processing[id] = TRUE
-	for(var/id in available_nodes)
-		processing[id] = TRUE
-	if(recalculate_designs)
-		researched_designs = custom_designs.Copy()
-		if(wipe_custom_designs)
-			custom_designs = list()
-	items_per_tier = list()
-	for(var/id in processing)
-		var/datum/techweb_node/node = SSresearch.techweb_node_by_id(id)
-		update_node_status(node, FALSE)
-		if(items_per_tier["[node.tech_tier]"])
-			items_per_tier["[node.tech_tier]"] += 1
-		else
-			items_per_tier["[node.tech_tier]"] = 1
-		CHECK_TICK
-	recalculate_tiers()
-	for(var/v in consoles_accessing)
-		var/obj/machinery/computer/rdconsole/V = v
-		V.ui_update()
-
-/datum/techweb/proc/recalculate_tiers()
-	unlocked_in_tier = list()
-	for(var/id in researched_nodes)
-		var/datum/techweb_node/node = SSresearch.techweb_node_by_id(id)
-		if(unlocked_in_tier["[node.tech_tier]"])
-			unlocked_in_tier["[node.tech_tier]"] += 1
-		else
-			unlocked_in_tier["[node.tech_tier]"] = 1
-	calculate_current_tier()
-
 /datum/techweb/proc/calculate_current_tier()
 	current_tier = 1
-	for(var/tier in 1 to MAX_TIER)
-		var/researched_amount = unlocked_in_tier["[tier]"]
-		var/total_amount = items_per_tier["[tier]"]
+	for(var/tier = 1 to MAX_TIER)
+		var/researched_amount = researched_nodes_per_tier[tier]
 		if(!researched_amount)
 			continue
+		var/total_amount = SSresearch.nodes_per_techweb_tier[tier]
 		if(researched_amount >= total_amount * TIER_PROPORTATION_TO_UNLOCK)
 			current_tier = tier
 
-/datum/techweb/proc/add_point_list(list/pointlist)
-	for(var/i in pointlist)
-		if(SSresearch.point_types[i] && pointlist[i] > 0)
-			research_points[i] += pointlist[i]
+/// Adjusts the amount of a certain point type
+/datum/techweb/proc/adjust_points(point_type, point_amount)
+	if(!SSresearch.point_types[point_type] || !point_amount)
+		return
+	research_points[point_type] = max(FLOOR(research_points[point_type] + point_amount, 0.1), 0)
 
-/datum/techweb/proc/add_points_all(amount)
-	var/list/l = SSresearch.point_types.Copy()
-	for(var/i in l)
-		l[i] = amount
-	add_point_list(l)
+/// Adjusts the amount of multiple point types
+/datum/techweb/proc/adjust_multiple_points(list/point_list)
+	for(var/point_type, point_amount in point_list)
+		adjust_points(point_type, point_amount)
 
-/datum/techweb/proc/remove_point_list(list/pointlist)
-	for(var/i in pointlist)
-		if(SSresearch.point_types[i] && pointlist[i] > 0)
-			research_points[i] = max(0, research_points[i] - pointlist[i])
+/// Adjust all point types by this amount
+/datum/techweb/proc/adjust_all_points(point_amount)
+	var/list/new_points = SSresearch.point_types.Copy()
+	for(var/point_type in new_points)
+		new_points[point_type] = point_amount
+	adjust_multiple_points(new_points)
 
-/datum/techweb/proc/remove_points_all(amount)
-	var/list/l = SSresearch.point_types.Copy()
-	for(var/i in l)
-		l[i] = amount
-	remove_point_list(l)
-
-/datum/techweb/proc/modify_point_list(list/pointlist)
-	for(var/i in pointlist)
-		if(SSresearch.point_types[i] && pointlist[i] != 0)
-			research_points[i] = max(0, research_points[i] + pointlist[i])
-
-/datum/techweb/proc/modify_points_all(amount)
-	var/list/l = SSresearch.point_types.Copy()
-	for(var/i in l)
-		l[i] = amount
-	modify_point_list(l)
-
-/datum/techweb/proc/copy_research_to(datum/techweb/receiver, unlock_hidden = TRUE)				//Adds any missing research to theirs.
-	for(var/i in researched_nodes)
+/// Takes all of the research from a tech disk
+/datum/techweb/proc/absorb_techdisk(obj/item/disk/tech_disk/disk)
+	for(var/node_path in SANITIZE_LIST(disk.stored_nodes) - researched_nodes)
+		research_node(node_path, force = TRUE, apply_cost = FALSE)
 		CHECK_TICK
-		receiver.research_node_id(i, TRUE, FALSE, FALSE)
-	for(var/i in researched_designs)
-		CHECK_TICK
-		receiver.add_design_by_id(i)
-	if(unlock_hidden)
-		for(var/i in receiver.hidden_nodes)
-			CHECK_TICK
-			if(!hidden_nodes[i])
-				receiver.hidden_nodes -= i		//We can see it so let them see it too.
-				receiver.update_node_status(SSresearch.techweb_node_by_id(i), autoupdate_consoles=FALSE)
-	receiver.recalculate_nodes()
 
-/datum/techweb/proc/copy()
-	var/datum/techweb/returned = new()
-	returned.researched_nodes = researched_nodes.Copy()
-	returned.visible_nodes = visible_nodes.Copy()
-	returned.available_nodes = available_nodes.Copy()
-	returned.researched_designs = researched_designs.Copy()
-	returned.hidden_nodes = hidden_nodes.Copy()
-	returned.current_tier = current_tier
-	returned.unlocked_in_tier = unlocked_in_tier.Copy()
-	return returned
-
-/datum/techweb/proc/get_visible_nodes()			//The way this is set up is shit but whatever.
+/datum/techweb/proc/get_visible_nodes()	//The way this is set up is shit but whatever.
 	return visible_nodes - hidden_nodes
 
 /datum/techweb/proc/get_available_nodes()
@@ -191,231 +119,228 @@
 /datum/techweb/proc/get_researched_nodes()
 	return researched_nodes - hidden_nodes
 
-/datum/techweb/proc/add_point_type(type, amount)
-	if(!SSresearch.point_types[type] || (amount <= 0))
-		return FALSE
-	research_points[type] += amount
+/// Check if we can add a design to this techweb
+/datum/techweb/proc/is_valid_design(datum/design/design)
 	return TRUE
 
-/datum/techweb/proc/modify_point_type(type, amount)
-	if(!SSresearch.point_types[type])
-		return FALSE
-	research_points[type] = max(0, research_points[type] + amount)
-	return TRUE
+/**
+ * Adds a design to this techweb
+ *
+ * Arguments:
+ * * design - The instance or typepath of the design to add
+ * * custom - Boolean on whether the node should also be added to custom_designs
+ * * add_to - The list to add the node to. research_designs by default
+ */
+/datum/techweb/proc/add_design(datum/design/design, custom = FALSE, list/add_to = researched_designs)
+	SHOULD_NOT_OVERRIDE(TRUE)
 
-/datum/techweb/proc/remove_point_type(type, amount)
-	if(!SSresearch.point_types[type] || (amount <= 0))
-		return FALSE
-	research_points[type] = max(0, research_points[type] - amount)
-	return TRUE
+	if(ispath(design, /datum/design))
+		design = SSresearch.techweb_designs[design]
+	if(!istype(design) || !is_valid_design(design))
+		return
 
-/datum/techweb/proc/add_design_by_id(id, custom = FALSE)
-	return add_design(SSresearch.techweb_design_by_id(id), custom)
-
-/datum/techweb/proc/add_design(datum/design/design, custom = FALSE)
-	if(!istype(design))
-		return FALSE
-	researched_designs[design.id] = TRUE
 	if(custom)
-		custom_designs[design.id] = TRUE
-	return TRUE
+		custom_designs[design.type] = TRUE
 
-/datum/techweb/proc/remove_design_by_id(id, custom = FALSE)
-	return remove_design(SSresearch.techweb_design_by_id(id), custom)
+	// Already researched
+	if(add_to[design.type])
+		return
 
+	add_to[design.type] = TRUE
+
+	// If we came from a hidden node, unhide that node.
+	for(var/unlocked_by in design.unlocked_by)
+		if(!hidden_nodes[unlocked_by])
+			continue
+		hidden_nodes -= unlocked_by
+		update_node_status(SSresearch.techweb_nodes[unlocked_by])
+
+	SEND_SIGNAL(src, COMSIG_TECHWEB_ADD_DESIGN, design, custom)
+
+/**
+ * Removes a design from this techweb
+ *
+ * Arguments:
+ * * design - The instance or typepath of the design to remove
+ * * custom - Boolean on whether the node should also be removed from custom_designs
+ */
 /datum/techweb/proc/remove_design(datum/design/design, custom = FALSE)
+	SHOULD_NOT_OVERRIDE(TRUE)
+
+	if(ispath(design, /datum/design))
+		design = SSresearch.techweb_designs[design]
 	if(!istype(design))
-		return FALSE
-	if(custom_designs[design.id] && !custom)
-		return FALSE
-	custom_designs -= design.id
-	researched_designs -= design.id
-	return TRUE
+		return
 
-/datum/techweb/proc/get_point_total(list/pointlist)
-	for(var/i in pointlist)
-		. += pointlist[i]
+	if(custom)
+		custom_designs -= design.type
 
-/datum/techweb/proc/can_afford(list/pointlist)
-	for(var/i in pointlist)
-		if(research_points[i] < pointlist[i])
+	// Not researched
+	if(!researched_designs[design.type])
+		return
+
+	researched_designs -= design.type
+
+	SEND_SIGNAL(src, COMSIG_TECHWEB_REMOVE_DESIGN, design, custom)
+
+/datum/techweb/proc/can_afford(list/point_list)
+	for(var/point_type, point_amount in point_list)
+		if(research_points[point_type] < point_amount)
 			return FALSE
 	return TRUE
 
-/datum/techweb/proc/printout_points()
-	return techweb_point_display_generic(research_points)
+/**
+ * Adds a node to this techweb
+ * Returns TRUE if successful
+ *
+ * Arguments:
+ * * node - The typepath or instance of the node to research
+ * * force - If TRUE, availability checks are ignored
+ * * apply_cost - If TRUE, the node's point cost is deducted from this techweb
+ * * research_source - The thing responsible for researching this node. Used in overrides.
+ */
+/datum/techweb/proc/research_node(datum/techweb_node/node, force = FALSE, apply_cost = TRUE, atom/research_source)
+	SHOULD_NOT_OVERRIDE(TRUE)
 
-/datum/techweb/proc/research_node_id(id, force, auto_update_points, get_that_dosh_id)
-	return research_node(SSresearch.techweb_node_by_id(id), force, auto_update_points, get_that_dosh_id)
-
-/datum/techweb/proc/research_node(datum/techweb_node/node, force = FALSE, auto_adjust_cost = TRUE, get_that_dosh = TRUE)
+	if(ispath(node, /datum/techweb_node))
+		node = SSresearch.techweb_nodes[node]
 	if(!istype(node))
 		return FALSE
-	recalculate_tiers()
+
+	// Already researched
+	if(researched_nodes[node.type])
+		return FALSE
+
+	if(!force && (!available_nodes[node.type] || (apply_cost && !can_afford(node.get_price(src)))))
+		return FALSE
+
+	if(apply_cost)
+		var/list/node_cost = node.get_price(src)
+		for(var/point_type in node_cost)
+			node_cost[point_type] *= -1
+		adjust_multiple_points(node_cost)
+
+	// Actually research the node
+	researched_nodes[node.type] = TRUE
+
+	// Update our techweb tier
+	researched_nodes_per_tier[node.tech_tier]++
+	calculate_current_tier()
+
+	// Update the status of the nodes which we unlock
+	// They will become either available or visible
+	for(var/unlocked_path in node.unlocked_nodes)
+		update_node_status(SSresearch.techweb_nodes[unlocked_path])
+
+	// Unlock what the research actually unlocks
+	for(var/design_path in node.unlocked_designs)
+		add_design(design_path)
+
 	update_node_status(node)
-	if(!force)
-		if(!available_nodes[node.id] || (auto_adjust_cost && (!can_afford(node.get_price(src)))))
-			return FALSE
-	if(auto_adjust_cost)
-		remove_point_list(node.get_price(src))
-	researched_nodes[node.id] = TRUE				//Add to our researched list
-	for(var/id in node.unlock_ids)
-		visible_nodes[id] = TRUE
-		update_node_status(SSresearch.techweb_node_by_id(id))
-	for(var/id in node.design_ids)
-		add_design_by_id(id)
-	update_node_status(node)
+	node_added(node, research_source)
+
 	return TRUE
 
-/datum/techweb/science/research_node(datum/techweb_node/node, force = FALSE, auto_adjust_cost = TRUE, get_that_dosh = TRUE) //When something is researched, triggers the proc for this techweb only
-	. = ..()
-	if(.)
-		node.on_research()
+/// A node was added to this techweb
+/datum/techweb/proc/node_added(datum/techweb_node/node, atom/research_source)
+	return
 
-/datum/techweb/proc/unresearch_node_id(id)
-	return unresearch_node(SSresearch.techweb_node_by_id(id))
-
+/**
+ * Removes a node from this techweb
+ *
+ * Arguments:
+ * * node - The instance or typepath of the node to remove
+ */
 /datum/techweb/proc/unresearch_node(datum/techweb_node/node)
-	if(!istype(node))
-		return FALSE
-	researched_nodes -= node.id
-	recalculate_nodes(TRUE)				//Fully rebuild the tree.
+	SHOULD_NOT_OVERRIDE(TRUE)
 
-/datum/techweb/proc/boost_with_path(datum/techweb_node/N, itempath)
-	if(!istype(N) || !ispath(itempath))
-		return FALSE
-	LAZYINITLIST(boosted_nodes[N.id])
-	for(var/i in N.boost_item_paths[itempath])
-		boosted_nodes[N.id][i] = max(boosted_nodes[N.id][i], N.boost_item_paths[itempath][i])
-	if(N.autounlock_by_boost)
-		hidden_nodes -= N.id
-	update_node_status(N)
-	return TRUE
+	if(ispath(node, /datum/techweb_node))
+		node = SSresearch.techweb_nodes[node]
+	if(!istype(node))
+		return
+
+	// Not researched
+	if(!researched_nodes[node.type])
+		return
+
+	// Get rid of the node
+	researched_nodes -= node.type
+
+	// Update our techweb tier
+	researched_nodes_per_tier[node.tech_tier]--
+	calculate_current_tier()
+
+	// Update the status of the nodes which we unlock
+	// If they aren't already researched, they will become unavailable
+	for(var/unlocked_path in node.unlocked_nodes)
+		update_node_status(SSresearch.techweb_nodes[unlocked_path])
+
+	// Purge designs
+	for(var/design_path in node.unlocked_designs - custom_designs)
+		var/do_we_come_from_another_node = FALSE
+
+		var/datum/design/design = SSresearch.techweb_designs[design_path]
+		for(var/unlocking_node in design.unlocked_by)
+			if(researched_nodes[unlocking_node])
+				do_we_come_from_another_node = TRUE
+				break
+
+		if(!do_we_come_from_another_node)
+			remove_design(design)
+
+	update_node_status(node)
+
+/// Removes a node from the hidden_nodes list, making it viewable and researchable.
+/datum/techweb/proc/unhide_node(datum/techweb_node/node)
+	if(!istype(node))
+		return
+	hidden_nodes -= node.type
+	// Update availability
+	update_node_status(node)
 
 /datum/techweb/proc/update_tiers(datum/techweb_node/base)
 	var/list/current = list(base)
-	while (current.len)
+	while (length(current))
 		var/list/next = list()
-		for (var/node_ in current)
-			var/datum/techweb_node/node = node_
+		for (var/datum/techweb_node/node as anything in current)
 			var/tier = 0
-			if (!researched_nodes[node.id])  // researched is tier 0
-				for (var/id in node.prereq_ids)
-					var/prereq_tier = tiers[id]
+			if (!researched_nodes[node.type])  // researched is tier 0
+				for (var/prerequisite_path in node.prerequisite_nodes)
+					var/prereq_tier = tiers[prerequisite_path]
 					tier = max(tier, prereq_tier + 1)
 
-			if (tier != tiers[node.id])
-				tiers[node.id] = tier
-				for (var/id in node.unlock_ids)
-					next += SSresearch.techweb_node_by_id(id)
+			if (tier != tiers[node.type])
+				tiers[node.type] = tier
+				for (var/unlocked_path in node.unlocked_nodes)
+					next += SSresearch.techweb_nodes[unlocked_path]
 		current = next
 
-/datum/techweb/proc/update_node_status(datum/techweb_node/node, autoupdate_consoles = TRUE)
-	var/researched = FALSE
-	var/available = FALSE
-	var/visible = FALSE
-	if(researched_nodes[node.id])
-		researched = TRUE
-	var/needed = node.prereq_ids.len
-	for(var/id in node.prereq_ids)
-		if(researched_nodes[id])
-			visible = TRUE
-			needed--
-	if(!needed)
-		available = TRUE
-	researched_nodes -= node.id
-	available_nodes -= node.id
-	visible_nodes -= node.id
-	if(hidden_nodes[node.id])	//Hidden.
+/// Determines the availability of a node based off of its researched pre-requisites
+/datum/techweb/proc/update_node_status(datum/techweb_node/node)
+	available_nodes -= node.type
+	visible_nodes -= node.type
+	if(researched_nodes[node.type])
+		update_tiers(node)
 		return
-	if(researched)
-		researched_nodes[node.id] = TRUE
-		for(var/id in node.design_ids)
-			add_design(SSresearch.techweb_design_by_id(id))
-	else
-		if(available)
-			available_nodes[node.id] = TRUE
+
+	var/has_all_prerequisites = TRUE
+	var/has_any_prerequsite = FALSE
+	for(var/prerequisite_path in node.prerequisite_nodes)
+		if(researched_nodes[prerequisite_path])
+			has_any_prerequsite = TRUE
 		else
-			if(visible)
-				visible_nodes[node.id] = TRUE
+			has_all_prerequisites = FALSE
+
+	if(hidden_nodes[node.type])
+		// Pre-requisites are met, we can go ahead and unhide this node
+		if((node.node_flags & TECHWEB_NODE_WAIT_FOR_PREREQS) && has_all_prerequisites)
+			hidden_nodes -= node.type
+		else
+			return
+
+	if(has_all_prerequisites)
+		available_nodes[node.type] = TRUE
+	else if(has_any_prerequsite)
+		visible_nodes[node.type] = TRUE
+
 	update_tiers(node)
-	if(autoupdate_consoles)
-		for(var/v in consoles_accessing)
-			var/obj/machinery/computer/rdconsole/V = v
-			V.ui_update()
-
-//Laggy procs to do specific checks, just in case. Don't use them if you can just use the vars that already store all this!
-/datum/techweb/proc/designHasReqs(datum/design/D)
-	for(var/i in researched_nodes)
-		var/datum/techweb_node/N = SSresearch.techweb_node_by_id(i)
-		if(N.design_ids[D.id])
-			return TRUE
-	return FALSE
-
-/datum/techweb/proc/isDesignResearched(datum/design/D)
-	return isDesignResearchedID(D.id)
-
-/datum/techweb/proc/isDesignResearchedID(id)
-	return researched_designs[id]? SSresearch.techweb_design_by_id(id) : FALSE
-
-/datum/techweb/proc/isNodeResearched(datum/techweb_node/N)
-	return isNodeResearchedID(N.id)
-
-/datum/techweb/proc/isNodeResearchedID(id)
-	return researched_nodes[id]? SSresearch.techweb_node_by_id(id) : FALSE
-
-/datum/techweb/proc/isNodeVisible(datum/techweb_node/N)
-	return isNodeResearchedID(N.id)
-
-/datum/techweb/proc/isNodeVisibleID(id)
-	return visible_nodes[id]? SSresearch.techweb_node_by_id(id) : FALSE
-
-/datum/techweb/proc/isNodeAvailable(datum/techweb_node/N)
-	return isNodeAvailableID(N.id)
-
-/datum/techweb/proc/isNodeAvailableID(id)
-	return available_nodes[id]? SSresearch.techweb_node_by_id(id) : FALSE
-
-/datum/techweb/specialized
-	var/allowed_buildtypes = ALL
-
-/datum/techweb/specialized/add_design(datum/design/D)
-	if(!(D.build_type & allowed_buildtypes))
-		return FALSE
-	return ..()
-
-/datum/techweb/specialized/autounlocking
-	var/design_autounlock_buildtypes = NONE
-
-/datum/techweb/specialized/autounlocking/New()
-	..()
-	autounlock()
-
-/datum/techweb/specialized/autounlocking/proc/autounlock()
-	for(var/id in SSresearch.techweb_designs)
-		var/datum/design/design = SSresearch.techweb_designs[id]
-		if((design.build_type & design_autounlock_buildtypes) && ("initial" in design.category))
-			add_design_by_id(id)
-
-/datum/techweb/specialized/autounlocking/autolathe
-	design_autounlock_buildtypes = AUTOLATHE
-	allowed_buildtypes = AUTOLATHE
-
-/datum/techweb/specialized/autounlocking/limbgrower
-	design_autounlock_buildtypes = LIMBGROWER
-	allowed_buildtypes = LIMBGROWER
-
-/datum/techweb/specialized/autounlocking/biogenerator
-	design_autounlock_buildtypes = BIOGENERATOR
-	allowed_buildtypes = BIOGENERATOR
-
-/datum/techweb/specialized/autounlocking/smelter
-	design_autounlock_buildtypes = SMELTER
-	allowed_buildtypes = SMELTER
-
-/datum/techweb/specialized/autounlocking/exofab
-	allowed_buildtypes = MECHFAB
-
-/datum/techweb/specialized/autounlocking/component_printer
-	design_autounlock_buildtypes = COMPONENT_PRINTER
-	allowed_buildtypes = COMPONENT_PRINTER

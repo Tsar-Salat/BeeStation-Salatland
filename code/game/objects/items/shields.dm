@@ -13,7 +13,7 @@
 	max_integrity =  120
 	item_flags = ISWEAPON
 	var/transparent = FALSE	// makes beam projectiles pass through the shield
-	var/shield_break_sound = 'sound/effects/glassbr3.ogg'
+	var/shield_break_sound = 'sound/effects/glass/glassbr3.ogg'
 	///Energy shields do not get disarmed and instead falter
 	var/is_energy_shield = FALSE
 
@@ -32,7 +32,7 @@
 	. = ..()
 	if(QDELETED(src))
 		return FALSE
-	if(owner.getStaminaLoss() >= 45 && !is_energy_shield)
+	if(owner.stamina.loss_as_percent >= 45 && !is_energy_shield)
 		//If we are too tired to keep blocking, but can't drop the shield, shatter it because something cheesy is going on
 		if(HAS_TRAIT(src, TRAIT_NODROP))
 			shatter(owner)
@@ -47,7 +47,7 @@
 			owner.visible_message(span_danger("[owner]'s [src] is sent flying from thier hands!"))
 			return FALSE
 
-/obj/item/shield/attackby(obj/item/weldingtool/W, mob/living/user, params)
+/obj/item/shield/attackby(obj/item/weldingtool/W, mob/living/user, list/modifiers)
 	if(istype(W))
 		if(atom_integrity < max_integrity)
 			if(!W.tool_start_check(user, amount=0))
@@ -98,11 +98,12 @@
 	custom_materials = list(/datum/material/glass=7500, /datum/material/iron=1000)
 	attack_verb_continuous = list("shoves", "bashes")
 	attack_verb_simple = list("shove", "bash")
-	var/cooldown = 0 //shield bash cooldown. based on world.time
 	transparent = TRUE
 	custom_price = 100
+	pickup_sound = 'sound/items/handling/shield/plastic_shield_pick_up.ogg'
+	drop_sound = 'sound/items/handling/shield/plastic_shield_drop.ogg'
 
-/obj/item/shield/riot/attackby(obj/item/W, mob/user, params)
+/obj/item/shield/riot/attackby(obj/item/W, mob/user, list/modifiers)
 	if(istype(W, /obj/item/stack/sheet/mineral/titanium))
 		if (atom_integrity >= max_integrity)
 			to_chat(user, span_notice("[src] is already in perfect condition."))
@@ -354,5 +355,5 @@
 	slot_flags = active ? ITEM_SLOT_BACK : null
 	if(user)
 		balloon_alert(user, active ? "extended" : "collapsed")
-	playsound(src, 'sound/weapons/batonextend.ogg', 50, TRUE)
+	playsound(src, 'sound/items/baton/batonextend.ogg', 50, TRUE)
 	return COMPONENT_NO_DEFAULT_MESSAGE

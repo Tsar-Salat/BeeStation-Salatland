@@ -29,7 +29,6 @@
 	circuit = /obj/item/circuitboard/computer/libraryconsole
 	desc = "Checked out books MUST be returned on time."
 	clockwork = TRUE //it'd look weird
-	broken_overlay_emissive = TRUE
 	var/screenstate = 0
 	var/title
 	var/category = "Any"
@@ -97,9 +96,9 @@
 					dat += "<font color=red><b>ERROR</b>: Unable to retrieve book listings. Please contact your system administrator for assistance.</font><BR>"
 				else
 					while(query_library_list_books.NextRow())
-						var/author = query_library_list_books.item[1]
-						var/title = query_library_list_books.item[2]
-						var/category = query_library_list_books.item[3]
+						var/author = html_encode(html_decode("[query_library_list_books.item[1]]"))
+						var/title = html_encode(html_decode("[query_library_list_books.item[2]]"))
+						var/category = html_encode(html_decode("[query_library_list_books.item[3]]"))
 						var/id = query_library_list_books.item[4]
 						dat += "<tr><td>[author]</td><td>[title]</td><td>[category]</td><td>[id]</td></tr>"
 				qdel(query_library_list_books)
@@ -183,9 +182,9 @@ GLOBAL_LIST(cachedbooks) // List of our cached book datums
 	while(query_library_cache.NextRow())
 		var/datum/cachedbook/newbook = new()
 		newbook.id = query_library_cache.item[1]
-		newbook.author = query_library_cache.item[2]
-		newbook.title = query_library_cache.item[3]
-		newbook.category = query_library_cache.item[4]
+		newbook.author = html_encode(html_decode("[query_library_cache.item[2]]"))
+		newbook.title = html_encode(html_decode("[query_library_cache.item[3]]"))
+		newbook.category = html_encode(html_decode("[query_library_cache.item[4]]"))
 		GLOB.cachedbooks += newbook
 	qdel(query_library_cache)
 
@@ -377,7 +376,7 @@ GLOBAL_LIST(cachedbooks) // List of our cached book datums
 			to_chat(user, span_warning("Your sanity barely endures the seconds spent in the vault's browsing window. The only thing to remind you of this when you stop browsing is an ominous book, bound by a chain, sitting on the desk. You don't even remember where it came from..."))
 	user.visible_message("[user] stares at the blank screen for a few moments, [user.p_their()] expression frozen in fear. When [user.p_they()] finally awaken[user.p_s()] from it, [user.p_they()] look[user.p_s()] a lot older.", 2)
 
-/obj/machinery/computer/libraryconsole/bookmanagement/attackby(obj/item/W, mob/user, params)
+/obj/machinery/computer/libraryconsole/bookmanagement/attackby(obj/item/W, mob/user, list/modifiers)
 	if(istype(W, /obj/item/barcodescanner))
 		var/obj/item/barcodescanner/scanner = W
 		scanner.computer = src
@@ -498,7 +497,7 @@ GLOBAL_LIST(cachedbooks) // List of our cached book datums
 		else
 			var/orderid = input("Enter your order:") as num|null
 			if(orderid)
-				if(isnum_safe(orderid) && ISINTEGER(orderid))
+				if(IS_FINITE(orderid) && ISINTEGER(orderid))
 					href_list["targetid"] = num2text(orderid)
 
 	if(href_list["targetid"])
@@ -518,8 +517,8 @@ GLOBAL_LIST(cachedbooks) // List of our cached book datums
 				say("PRINTER ERROR! Failed to print document (0x0000000F)")
 				return
 			while(query_library_print.NextRow())
-				var/author = query_library_print.item[2]
-				var/title = query_library_print.item[3]
+				var/author = html_encode(html_decode("[query_library_print.item[2]]"))
+				var/title = html_encode(html_decode("[query_library_print.item[3]]"))
 				var/content = query_library_print.item[4]
 				if(!QDELETED(src))
 					var/obj/item/book/B = new(get_turf(src))
@@ -617,7 +616,7 @@ GLOBAL_LIST(cachedbooks) // List of our cached book datums
 	density = TRUE
 	var/obj/item/book/cache		// Last scanned book
 
-/obj/machinery/libraryscanner/attackby(obj/O, mob/user, params)
+/obj/machinery/libraryscanner/attackby(obj/O, mob/user, list/modifiers)
 	if(istype(O, /obj/item/book))
 		if(!user.transferItemToLoc(O, src))
 			return
@@ -674,7 +673,7 @@ GLOBAL_LIST(cachedbooks) // List of our cached book datums
 	density = TRUE
 	var/busy = FALSE
 
-/obj/machinery/bookbinder/attackby(obj/O, mob/user, params)
+/obj/machinery/bookbinder/attackby(obj/O, mob/user, list/modifiers)
 	if(istype(O, /obj/item/paper))
 		bind_book(user, O)
 	else if(default_unfasten_wrench(user, O))

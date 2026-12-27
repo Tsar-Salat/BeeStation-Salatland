@@ -13,12 +13,12 @@
 	/// If the console is currently being hacked by a silicon
 	var/hacking = FALSE
 
-/obj/machinery/computer/message_monitor/attackby(obj/item/O, mob/living/user, params)
-	if(O.tool_behaviour == TOOL_SCREWDRIVER && (obj_flags & EMAGGED))
+/obj/machinery/computer/message_monitor/screwdriver_act(mob/living/user, obj/item/I)
+	if(obj_flags & EMAGGED)
 		//Stops people from just unscrewing the monitor and putting it back to get the console working again.
 		to_chat(user, span_warning("It is too hot to mess with!"))
-	else
-		return ..()
+		return TRUE
+	return ..()
 
 /obj/machinery/computer/message_monitor/should_emag(mob/user)
 	if(!..())
@@ -52,10 +52,6 @@
 		return
 	to_chat(user, span_warning("Brute-force completed! The decryption key is '[linked_server.decryptkey]'."))
 
-/obj/machinery/computer/message_monitor/New()
-	..()
-	GLOB.telecomms_list += src
-
 /obj/machinery/computer/message_monitor/Initialize(mapload)
 	..()
 	return INITIALIZE_HINT_LATELOAD
@@ -63,7 +59,7 @@
 /obj/machinery/computer/message_monitor/LateInitialize()
 	//If the server isn't linked to a server, and there's a server available, default it to the first one in the list.
 	if(!linked_server)
-		for(var/obj/machinery/telecomms/message_server/S in GLOB.telecomms_list)
+		for(var/obj/machinery/telecomms/message_server/S as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/telecomms/message_server))
 			set_linked_server(S)
 			break
 
@@ -81,7 +77,6 @@
 	set_linked_server(null)
 
 /obj/machinery/computer/message_monitor/Destroy()
-	GLOB.telecomms_list -= src
 	set_linked_server(null)
 	return ..()
 
@@ -146,7 +141,7 @@
 			if(!linked_server)
 				to_chat(usr, span_warning("The console flashes a message: 'ERROR: Server connection lost.'"))
 				return TRUE
-			var/dkey = capped_input(usr, "Please enter the decryption key.")
+			var/dkey = tgui_input_text(usr, "Please enter the decryption key.", "Decryption Key", encode = FALSE)
 			if(dkey && linked_server.decryptkey == dkey)
 				authenticated = TRUE
 			else
@@ -171,7 +166,7 @@
 		if("link")
 			var/list/message_servers = list()
 			var/obj/machinery/telecomms/message_server/last
-			for (var/obj/machinery/telecomms/message_server/M in GLOB.telecomms_list)
+			for (var/obj/machinery/telecomms/message_server/M as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/telecomms/message_server))
 				var/key_base = "[M.network] - [M.name]"
 				var/key = key_base
 				var/number = 1
@@ -208,16 +203,19 @@
 			if(!linked_server)
 				to_chat(usr, span_warning("The console flashes a message: 'ERROR: Server connection lost.'"))
 				return TRUE
-			var/dkey = capped_input(usr, "Please enter the decryption key.")
+			var/dkey = tgui_input_text(usr, "Please enter the decryption key.", "Decryption Key", encode = FALSE)
 			if(!dkey)
 				return
 			if(linked_server.decryptkey == dkey)
-				var/newkey = capped_input(usr, "Please enter the new key (4-16 characters):")
+				var/newkey = tgui_input_text(usr, "Please enter the new key (4-16 characters):", "Decryption Key", encode = FALSE)
 				if(length(newkey) < 4)
 					to_chat(usr, span_warning("The console flashes a message: 'NOTICE: Decryption key too short!'"))
 				else if(length(newkey) > 16)
 					to_chat(usr, span_warning("The console flashes a message: 'NOTICE: Decryption key too long!'"))
-				else if(newkey && newkey != "")
+				// The key is printed raw on the key paper and when the console is emagged
+				else if(!reject_bad_text(newkey))
+					to_chat(usr, span_warning("The console flashes a message: 'NOTICE: Decryption key contains invalid characters!'"))
+				else
 					linked_server.decryptkey = newkey
 					to_chat(usr, span_notice("The console flashes a message: 'NOTICE: Decryption key set.'"))
 			else
@@ -261,7 +259,7 @@
 			to_chat(usr, span_notice("The console flashes a message: 'NOTICE: Log entry deleted.'"))
 			var/turf/the_turf = get_turf(src)
 			usr.log_message("cleared [type] log entry \"[msg]\" using [src] at [AREACOORD(the_turf)]", LOG_GAME)
-			if(isnull(locate(/datum/antagonist) in usr.mind?.antag_datums) && usr.mind?.assigned_role != "Lavaland Syndicate")
+			if(isnull(locate(/datum/antagonist) in usr.mind?.antag_datums) && !istype(usr.mind?.assigned_role, /datum/job/lavaland_syndicate))
 				message_admins("[key_name_admin(usr)][ADMIN_FLW(usr)] deleted [type] log entry \"[msg]\" as a non-antagonist using [src] at [ADMIN_VERBOSEJMP(the_turf)]")
 			return TRUE
 		if("admin_message")
@@ -273,6 +271,7 @@
 			tgui_send_admin_pda(usr, src, linked_server)
 
 /obj/machinery/computer/message_monitor/ui_interact(mob/user, datum/tgui/ui)
+	. = ..()
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "MessageMonitor")
@@ -285,12 +284,11 @@
 CREATION_TEST_IGNORE_SUBTYPES(/obj/item/paper/monitorkey)
 
 /obj/item/paper/monitorkey/Initialize(mapload, obj/machinery/telecomms/message_server/server)
-	..()
+	. = ..()
 	if (server)
 		print(server)
 		return INITIALIZE_HINT_NORMAL
-	else
-		return INITIALIZE_HINT_LATELOAD
+	return INITIALIZE_HINT_LATELOAD
 
 
 /**
@@ -316,7 +314,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/paper/monitorkey)
 	update_appearance()
 
 /obj/item/paper/monitorkey/LateInitialize()
-	for (var/obj/machinery/telecomms/message_server/preset/server in GLOB.telecomms_list)
+	for (var/obj/machinery/telecomms/message_server/preset/server as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/telecomms/message_server/preset))
 		if (server.decryptkey)
 			print(server)
 			break

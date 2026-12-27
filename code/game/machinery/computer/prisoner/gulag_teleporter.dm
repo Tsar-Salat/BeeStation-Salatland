@@ -22,6 +22,7 @@
 	return GLOB.default_state
 
 /obj/machinery/computer/prisoner/gulag_teleporter_computer/ui_interact(mob/user, datum/tgui/ui)
+	. = ..()
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "GulagTeleporterConsole")
@@ -73,7 +74,7 @@
 	if(..())
 		return
 	if(isliving(usr))
-		playsound(src, 'sound/machines/terminal_prompt_confirm.ogg', 50, FALSE)
+		playsound(src, 'sound/machines/terminal/terminal_prompt_confirm.ogg', 50, FALSE)
 	if(!allowed(usr))
 		to_chat(usr, span_warning("Access denied."))
 		return
@@ -92,7 +93,7 @@
 			return TRUE
 		if("set_goal")
 			var/new_goal = text2num(params["value"])
-			if(!isnum_safe(new_goal) || !contained_id)
+			if(!IS_FINITE(new_goal) || !contained_id)
 				return
 			if(!new_goal)
 				new_goal = default_goal
@@ -148,10 +149,12 @@
 		log_game("[key_name(user)] teleported [key_name(prisoner)] to the Labor Camp [COORD(beacon)] for [id_goal_not_set ? "default goal of ":""][contained_id.goal] points.")
 	log_game("[key_name(user)] teleported [key_name(prisoner)] to the Labor Camp [COORD(beacon)] permanently.")
 	teleporter.handle_prisoner(contained_id, temporary_record)
-	playsound(src, 'sound/weapons/emitter.ogg', 50, TRUE)
+	playsound(src, 'sound/weapons/emitter.ogg', 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 	if(do_teleport(prisoner, get_turf(beacon)))
 		prisoner.Paralyze(40) // small travel dizziness
 		to_chat(prisoner, span_warning("The teleportation makes you a little dizzy."))
+		new /obj/effect/particle_effect/sparks(get_turf(prisoner))
+		playsound(src, 'sound/effects/portal/portal_travel.ogg', 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 		if(teleporter.locked)
 			teleporter.locked = FALSE
 		teleporter.toggle_open()

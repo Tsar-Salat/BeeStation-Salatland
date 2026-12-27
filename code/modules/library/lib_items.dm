@@ -78,7 +78,7 @@
 			I.forceMove(Tsec)
 	update_appearance()
 
-/obj/structure/bookcase/attackby(obj/item/I, mob/user, params)
+/obj/structure/bookcase/attackby(obj/item/I, mob/user, list/modifiers)
 	switch(state)
 		if(BOOKCASE_UNANCHORED)
 			if(I.tool_behaviour == TOOL_WRENCH)
@@ -115,11 +115,10 @@
 				to_chat(user, span_notice("You empty \the [I] into \the [src]."))
 				update_appearance()
 			else if(istype(I, /obj/item/pen))
-				if(!user.is_literate())
-					to_chat(user, span_notice("You scribble illegibly on the side of [src]!"))
+				if(!user.can_perform_action(src) || !user.can_write(I))
 					return
 				var/newname = stripped_input(user, "What would you like to title this bookshelf?")
-				if(!user.canUseTopic(src, BE_CLOSE))
+				if(!user.can_perform_action(src) || !user.can_write(I))
 					return
 				if(!newname)
 					return
@@ -223,8 +222,8 @@
 	throw_range = 5
 	w_class = WEIGHT_CLASS_NORMAL		 //upped to three because books are, y'know, pretty big. (and you could hide them inside eachother recursively forever)
 	item_flags = ISWEAPON
-	drop_sound = 'sound/items/handling/book_drop.ogg'
-	pickup_sound =  'sound/items/handling/book_pickup.ogg'
+	drop_sound = 'sound/items/handling/book/book_drop.ogg'
+	pickup_sound =  'sound/items/handling/book/book_pickup.ogg'
 	attack_verb_continuous = list("bashes", "whacks", "educates")
 	attack_verb_simple = list("bash", "whack", "educate")
 	resistance_flags = FLAMMABLE
@@ -239,6 +238,9 @@
 
 
 /obj/item/book/attack_self(mob/user)
+	if(user.is_blind())
+		to_chat(user, span_warning("You are blind and can't read anything!"))
+		return
 	if(!user.can_read(src))
 		return
 	user.visible_message(span_notice("[user] opens a book titled \"[title]\" and begins reading intently."))
@@ -253,7 +255,7 @@
 		to_chat(user, span_notice("This book is completely blank!"))
 
 
-/obj/item/book/attackby(obj/item/I, mob/user, params)
+/obj/item/book/attackby(obj/item/I, mob/user, list/modifiers)
 	if(attackby_skip) // some books are not for this behaviour
 		return ..()
 	if(istype(I, /obj/item/pen))
@@ -263,17 +265,16 @@
 		if(unique)
 			to_chat(user, span_warning("These pages don't seem to take the ink well! Looks like you can't modify it."))
 			return
-		var/literate = user.is_literate()
-		if(!literate)
+		if(!user.is_literate())
 			to_chat(user, span_notice("You scribble illegibly on the cover of [src]!"))
 			return
 		var/choice = input("What would you like to change?") in list("Title", "Contents", "Author", "Cancel")
-		if(!user.canUseTopic(src, BE_CLOSE, literate))
+		if(!user.can_perform_action(src))
 			return
 		switch(choice)
 			if("Title")
 				var/newtitle = reject_bad_text(stripped_input(user, "Write a new title:"))
-				if(!user.canUseTopic(src, BE_CLOSE, literate))
+				if(!user.can_perform_action(src))
 					return
 				if (length(newtitle) > 50)
 					to_chat(user, "That title won't fit on the cover!")
@@ -286,7 +287,7 @@
 					title = newtitle
 			if("Contents")
 				var/content = stripped_input(user, "Write your book's contents (HTML NOT allowed):","","",8192)
-				if(!user.canUseTopic(src, BE_CLOSE, literate))
+				if(!user.can_perform_action(src))
 					return
 				if(!content)
 					to_chat(user, "The content is invalid.")
@@ -295,7 +296,7 @@
 					dat += content
 			if("Author")
 				var/newauthor = stripped_input(user, "Write the author's name:")
-				if(!user.canUseTopic(src, BE_CLOSE, literate))
+				if(!user.can_perform_action(src))
 					return
 				if(!newauthor)
 					to_chat(user, "The name is invalid.")
@@ -306,6 +307,7 @@
 					author = newauthor
 			else
 				return
+		playsound(src, /datum/sound_effect/writing_pen, 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE, SOUND_FALLOFF_EXPONENT + 3, ignore_walls = FALSE)
 
 	else if(istype(I, /obj/item/barcodescanner))
 		var/obj/item/barcodescanner/scanner = I

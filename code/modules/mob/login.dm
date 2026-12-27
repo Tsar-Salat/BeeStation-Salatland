@@ -5,7 +5,7 @@
   * * Adds player to player_list
   * * sets lastKnownIP
   * * sets computer_id
-  * * call _set_eye() to manually manage atom/list/eye_users
+  * * calls set_client_eye_to()/OR/_on_setting_mob_eye() to manually manage /atom/list/eye_users AND /eye_mobs
   * * logs the login
   * * tells the world to update it's status (for player count)
   * * create mob huds for the mob if needed
@@ -29,6 +29,9 @@
 /mob/Login()
 	if(!client)
 		return FALSE
+
+	canon_client = client
+		
 	// This can happen in some cases, mainly when a client logs in with the same CKEY as another client
 	// Both clients will get deleted which should ensure nobody uses a mob they don't have access to...
 	if(!istype(src, /mob/dead/new_player/pre_auth) && !client.logged_in)
@@ -66,6 +69,8 @@
 		client.set_client_eye_to(current_mob_eye)
 	update_eye_features()
 	client.set_right_click_menu_mode(shift_to_open_context_menu)
+	client.create_parallax()
+	client.eye_parallax.set_perspective(client.eye)
 
 	if(!hud_used)
 		create_mob_hud() // creating a hud will add it to the client's screen, which can process a disconnect
@@ -97,8 +102,6 @@
 	if(!client)
 		return FALSE
 
-	//We do this here to prevent hanging refs from ghostize or whatever, since if we were in another mob before this'll take care of it
-	clear_important_client_contents(client)
 	enable_client_mobs_in_contents(client)
 
 	SEND_SIGNAL(src, COMSIG_MOB_LOGIN)
@@ -120,11 +123,8 @@
 	sync_mind()
 
 	//Reload alternate appearances
-	for(var/v in GLOB.active_alternate_appearances)
-		if(!v)
-			continue
-		var/datum/atom_hud/alternate_appearance/AA = v
-		AA.onNewMob(src)
+	for(var/datum/atom_hud/alternate_appearance/alt_hud as anything in GLOB.active_alternate_appearances)
+		alt_hud.check_hud(src)
 
 	update_client_colour()
 	update_mouse_pointer()
@@ -146,14 +146,12 @@
 			for(var/foo in client.player_details.post_login_callbacks)
 				var/datum/callback/CB = foo
 				CB.Invoke()
-			log_played_names(client.ckey,name,real_name)
+			if(!isdead(src))
+				log_played_names(client.ckey,name,real_name)
 		auto_deadmin_on_login()
 
 	//Sort verbs
 	add_verb(verbs.Copy(), TRUE)	//verbs.Copy() because otherwise you can't see the list
-
-	//Add the move relay
-	AddComponent(/datum/component/moved_relay)
 
 	log_message("Client [key_name(src)] has taken ownership of mob [src]([src.type])", LOG_OWNERSHIP)
 	SEND_SIGNAL(src, COMSIG_MOB_CLIENT_LOGIN, client)

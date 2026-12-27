@@ -115,7 +115,7 @@
 		start_time = world.time
 		QDEL_IN(src, timeout)
 
-/datum/tgui_list_input/Destroy(force, ...)
+/datum/tgui_list_input/Destroy(force)
 	SStgui.close_uis(src)
 	items?.Cut()
 	items_map?.Cut()
@@ -132,7 +132,7 @@
 /datum/tgui_list_input/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "ListInputModal")
+		ui = new(user, src, "ListInputWindow")
 		ui.open()
 		ui.set_autoupdate(timeout > 0)
 
@@ -190,9 +190,9 @@
 	..(user, message, title, items, default, timeout)
 	src.callback = callback
 
-/datum/tgui_list_input/async/Destroy(force, ...)
-	QDEL_NULL(callback)
-	. = ..()
+/datum/tgui_list_input/async/Destroy(force)
+	callback = null
+	return ..()
 
 /datum/tgui_list_input/async/set_choice(choice)
 	. = ..()

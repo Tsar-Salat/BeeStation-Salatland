@@ -1,6 +1,6 @@
 #define CREDIT_ROLL_SPEED 60
 #define CREDIT_SPAWN_SPEED 4
-#define CREDIT_ANIMATE_HEIGHT (16 * world.icon_size) //13 would cause credits to get stacked at the top of the screen, so we let them go past the top edge
+#define CREDIT_ANIMATE_HEIGHT (16 * ICON_SIZE_Y) //13 would cause credits to get stacked at the top of the screen, so we let them go past the top edge
 #define CREDIT_EASE_DURATION 12
 
 GLOBAL_LIST(end_titles)
@@ -14,9 +14,8 @@ GLOBAL_LIST(end_titles)
 
 		if(GLOB.soundtrack_this_round.len)
 			GLOB.end_titles += "<center><h1>Music Credits</h1>"
-			for(var/song_path in GLOB.soundtrack_this_round)
-				var/datum/soundtrack_song/song = song_path
-				GLOB.end_titles += "<center><h2>[sanitize(initial(song.artist))] - \"[sanitize(initial(song.title))]\" ([sanitize(initial(song.album))])</h2>"
+			for(var/datum/soundtrack_song/song_path as anything in GLOB.soundtrack_this_round)
+				GLOB.end_titles += "<center><h2>[sanitize(song_path::artist)] - \"[sanitize(song_path::title)]\" ([sanitize(song_path::album)])</h2>"
 			GLOB.end_titles += "<br>"
 			GLOB.end_titles += "<br>"
 
@@ -65,8 +64,8 @@ CREATION_TEST_IGNORE_SUBTYPES(/atom/movable/screen/credit)
 /atom/movable/screen/credit/Initialize(mapload, datum/hud/hud_owner, credited)
 	. = ..()
 	maptext = MAPTEXT("<font face='Verdana'>[credited]</font>")
-	maptext_height = world.icon_size * 2
-	maptext_width = world.icon_size * 13
+	maptext_height = ICON_SIZE_Y * 2
+	maptext_width = ICON_SIZE_X * 13
 	var/matrix/M = matrix(transform)
 	M.Translate(0, CREDIT_ANIMATE_HEIGHT)
 	animate(src, transform = M, time = CREDIT_ROLL_SPEED)

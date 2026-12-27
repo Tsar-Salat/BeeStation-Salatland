@@ -11,8 +11,7 @@
 	name = "soda can"
 	icon = 'icons/obj/drinks/soda.dmi'
 	icon_state_preview = "cola"
-	reagent_flags = NONE
-	spillable = FALSE
+	initial_reagent_flags = NONE
 	custom_price = PAYCHECK_MEDIUM * 0.9
 	obj_flags = CAN_BE_HIT
 	possible_transfer_amounts = list(5, 10, 15, 25, 30)
@@ -37,7 +36,7 @@
 		sleep(10)
 	H.visible_message(span_suicide("[H] takes a big sip from [src]! It looks like [H.p_theyre()] trying to commit suicide!"))
 	playsound(H,'sound/items/drink.ogg', 80, TRUE)
-	reagents.trans_to(H, src.reagents.total_volume, transfered_by = H) //a big sip
+	reagents.trans_to(H, src.reagents.total_volume, transferred_by = H) //a big sip
 	sleep(5)
 	H.say(pick("Now, Outbomb Cuban Pete, THAT was a game.", "All these new fangled arcade games are too slow. I prefer the classics.", "They don't make 'em like Orion Trail anymore.", "You know what they say. Worst day of spess carp fishing is better than the best day at work.", "They don't make 'em like good old-fashioned singularity engines anymore."))
 	if(H.age >= 30)
@@ -49,17 +48,24 @@
 	sleep(20) //dramatic pause
 	return TOXLOSS
 
-/obj/item/reagent_containers/cup/soda_cans/attack(mob/M, mob/living/user)
-	if(iscarbon(M) && !reagents.total_volume && user.combat_mode && user.is_zone_selected(BODY_ZONE_HEAD))
-		if(M == user)
-			user.visible_message(span_warning("[user] crushes the can of [src] on [user.p_their()] forehead!"), span_notice("You crush the can of [src] on your forehead."))
+/obj/item/reagent_containers/cup/soda_cans/interact_with_atom(atom/target, mob/living/user, list/modifiers)
+	if(iscarbon(target) && !reagents.total_volume && user.combat_mode && user.get_combat_bodyzone() == BODY_ZONE_HEAD)
+		if(target == user)
+			user.visible_message(
+				span_warning("[user] crushes the can of [src] on [user.p_their()] forehead!"),
+				span_notice("You crush the can of [src] on your forehead."),
+			)
 		else
-			user.visible_message(span_warning("[user] crushes the can of [src] on [M]'s forehead!"), span_notice("You crush the can of [src] on [M]'s forehead."))
-		playsound(M,'sound/weapons/pierce.ogg', rand(10,50), TRUE)
-		var/obj/item/trash/can/crushed_can = new /obj/item/trash/can(M.loc)
+			user.visible_message(
+				span_warning("[user] crushes the can of [src] on [target]'s forehead!"),
+				span_notice("You crush the can of [src] on [target]'s forehead."),
+			)
+		playsound(src, 'sound/weapons/pierce.ogg', rand(10, 50), TRUE)
+		var/obj/item/trash/can/crushed_can = new(target.drop_location())
 		crushed_can.icon_state = icon_state
 		qdel(src)
-		return TRUE
+		return ITEM_INTERACT_SUCCESS
+
 	return ..()
 
 /obj/item/reagent_containers/cup/soda_cans/bullet_act(obj/projectile/P)
@@ -74,13 +80,16 @@
 
 /obj/item/reagent_containers/cup/soda_cans/proc/open_soda(mob/user)
 	if(prob(fizziness))
-		user.visible_message(span_danger("[user] opens [src], and is suddenly sprayed by the fizzing contents!"), span_danger("You pull back the tab of [src], and are suddenly sprayed with a torrent of liquid! Ahhh!!"))
+		user.visible_message(
+			span_danger("[user] opens [src], and is suddenly sprayed by the fizzing contents!"),
+			span_danger("You pull back the tab of [src], and are suddenly sprayed with a torrent of liquid! Ahhh!!"),
+		)
 		burst_soda(user)
 		return
+
 	to_chat(user, "You pull back the tab of \the [src] with a satisfying pop.") //Ahhhhhhhh
-	reagents.flags |= OPENCONTAINER
-	playsound(src, "can_open", 50, TRUE)
-	spillable = TRUE
+	add_container_flags(OPENCONTAINER)
+	playsound(src, /datum/sound_effect/can_open, 50, TRUE)
 	throwforce = 0
 
 /**
@@ -101,18 +110,17 @@
 			if(iter_mob != target)
 				SEND_SIGNAL(iter_mob, COMSIG_ADD_MOOD_EVENT, "observed_soda_spill", /datum/mood_event/observed_soda_spill, target, src)
 
-	playsound(src, 'sound/effects/can_pop.ogg', 80, TRUE)
+	playsound(src, 'sound/items/can/can_pop.ogg', 80, TRUE)
 	if(!hide_message)
 		visible_message(span_danger("[src] spills over, fizzing its contents all over [target]!"))
-	spillable = TRUE
-	reagents.flags |= OPENCONTAINER
+	add_container_flags(OPENCONTAINER)
 	reagents.expose(target, TOUCH)
 	reagents.clear_reagents()
 	throwforce = 0
 
 /obj/item/reagent_containers/cup/soda_cans/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum)
 	. = ..()
-	if(. || spillable || !reagents.total_volume) // if it was caught, already opened, or has nothing in it
+	if(. || is_open_container() || !reagents.total_volume) // if it was caught, already opened, or has nothing in it
 		return
 
 	fizziness += SODA_FIZZINESS_THROWN
@@ -134,7 +142,7 @@
 
 /obj/item/reagent_containers/cup/soda_cans/attack_self_secondary(mob/user)
 	if(!is_drainable())
-		playsound(src, 'sound/effects/can_shake.ogg', 50, TRUE)
+		playsound(src, 'sound/items/can/can_shake.ogg', 50, TRUE)
 		user.visible_message("<span class='danger'>[user] shakes [src]!</span>", "<span class='danger'>You shake up [src]!</span>", vision_distance=2)
 		fizziness += SODA_FIZZINESS_SHAKE
 		return
@@ -162,6 +170,7 @@
 	name = "T-Borg's tonic water"
 	desc = "Quinine tastes funny, but at least it'll keep that Space Malaria away."
 	icon_state = "tonic"
+	volume = 50
 	list_reagents = list(/datum/reagent/consumable/tonic = 50)
 	drink_type = ALCOHOL
 
@@ -169,6 +178,7 @@
 	name = "soda water"
 	desc = "A can of soda water. Why not make a scotch and soda?"
 	icon_state = "sodawater"
+	volume = 50
 	list_reagents = list(/datum/reagent/consumable/sodawater = 50)
 
 /obj/item/reagent_containers/cup/soda_cans/lemon_lime
@@ -249,6 +259,7 @@
 	desc = "Unleash the ape!"
 	icon_state = "monkey_energy"
 	inhand_icon_state = "monkey_energy"
+	volume = 50
 	list_reagents = list(/datum/reagent/consumable/monkey_energy = 50)
 	drink_type = SUGAR | JUNKFOOD
 

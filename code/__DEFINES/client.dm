@@ -12,7 +12,7 @@
 
 /// If BYOND's HTTP API currently responding?
 /// Set to false on the first request failure
-#ifndef DISABLE_BYOND_AUTH
+#if !defined(DISABLE_BYOND_AUTH) && !defined(OPENDREAM)
 GLOBAL_VAR_INIT(byond_http, TRUE)
 #else
 GLOBAL_VAR_INIT(byond_http, FALSE)
@@ -20,6 +20,3 @@ GLOBAL_VAR_INIT(byond_http, FALSE)
 
 GLOBAL_LIST_EMPTY(disconnected_mobs)
 GLOBAL_PROTECT(disconnected_mobs)
-
-/// necessary for set_eye() proc. This is used to compare a value. This exists because 'null' cannot be actually managed.
-#define CLIENT_OLD_EYE_NULL "client_eye_null_hint"

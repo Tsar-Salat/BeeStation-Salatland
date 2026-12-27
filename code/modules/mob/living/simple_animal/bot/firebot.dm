@@ -7,7 +7,7 @@
 /mob/living/simple_animal/bot/firebot
 	name = "\improper Firebot"
 	desc = "A little fire extinguishing bot. He looks rather anxious."
-	icon = 'icons/mob/aibots.dmi'
+	icon = 'icons/mob/silicon/aibots.dmi'
 	icon_state = "firebot0"
 	density = FALSE
 	anchored = FALSE
@@ -43,7 +43,7 @@
 	ADD_TRAIT(src, TRAIT_SPACEWALK, INNATE_TRAIT)
 	update_icon()
 
-	var/datum/job/J = SSjob.GetJob(JOB_NAME_STATIONENGINEER)
+	var/datum/job/J = SSjob.get_job(JOB_NAME_STATIONENGINEER)
 	access_card.access = J.get_access()
 	prev_access = access_card.access.Copy()
 
@@ -121,7 +121,7 @@
 		if(user)
 			to_chat(user, span_danger("[src] buzzes and beeps."))
 		audible_message(span_danger("[src] buzzes oddly!"))
-		playsound(src, "sparks", 75, TRUE)
+		playsound(src, /datum/sound_effect/sparks, 75, TRUE)
 		if(user)
 			old_target_fire = user
 		extinguish_fires = FALSE
@@ -171,10 +171,10 @@
 		return
 
 	if(prob(1) && target_fire == null)
-		var/list/messagevoice = list("No fires detected." = 'sound/voice/firebot/nofires.ogg',
-		"Only you can prevent station fires." = 'sound/voice/firebot/onlyyou.ogg',
-		"Temperature nominal." = 'sound/voice/firebot/tempnominal.ogg',
-		"Keep it cool." = 'sound/voice/firebot/keepitcool.ogg')
+		var/list/messagevoice = list("No fires detected." = 'sound/mobs/non-humanoids/firebot/nofires.ogg',
+		"Only you can prevent station fires." = 'sound/mobs/non-humanoids/firebot/onlyyou.ogg',
+		"Temperature nominal." = 'sound/mobs/non-humanoids/firebot/tempnominal.ogg',
+		"Keep it cool." = 'sound/mobs/non-humanoids/firebot/keepitcool.ogg')
 		var/message = pick(messagevoice)
 		speak(message)
 		playsound(src, messagevoice[message], 50)
@@ -204,13 +204,13 @@
 		if((speech_cooldown + SPEECH_INTERVAL) < world.time)
 			if(ishuman(target_fire))
 				speak("Stop, drop and roll!")
-				playsound(src, "sound/voice/firebot/stopdropnroll.ogg", 50, 0)
+				playsound(src, 'sound/mobs/non-humanoids/firebot/stopdropnroll.ogg', 50, 0)
 			else
 				speak("Extinguishing!")
-				playsound(src, "sound/voice/firebot/extinguishing.ogg", 50, 0)
+				playsound(src, 'sound/mobs/non-humanoids/firebot/extinguishing.ogg', 50, 0)
 			speech_cooldown = world.time
 
-			flick("firebot1_use", src)
+			z_flick("firebot1_use", src)
 			spray_water(target_fire, src)
 
 		soft_reset()
@@ -260,7 +260,7 @@
 	if(is_burning(scan_target))
 		if((detected_cooldown + DETECTED_VOICE_INTERVAL) < world.time)
 			speak("Fire detected!")
-			playsound(src, "sound/voice/firebot/detected.ogg", 50, 0)
+			playsound(src, 'sound/mobs/non-humanoids/firebot/detected.ogg', 50, 0)
 			detected_cooldown = world.time
 		result = scan_target
 
@@ -276,9 +276,9 @@
 
 /mob/living/simple_animal/bot/firebot/proc/spray_water(atom/target, mob/user)
 	if(stationary_mode)
-		flick("firebots_use", user)
+		z_flick("firebots_use", user)
 	else
-		flick("firebot1_use", user)
+		z_flick("firebot1_use", user)
 	internal_ext.afterattack(target, user, null)
 
 /mob/living/simple_animal/bot/firebot/update_icon()

@@ -44,7 +44,7 @@
 			continue
 
 		// Compatible job?
-		if(candidate.mind.assigned_role && (candidate.mind.assigned_role in restricted_roles))
+		if(candidate.mind.assigned_role.title in restricted_roles)
 			candidates -= candidate
 			continue
 
@@ -81,7 +81,7 @@
 	drafted_players_amount = 1
 	weight = 6
 	points_cost = 8
-	restricted_roles = list(JOB_NAME_AI, JOB_NAME_CYBORG)
+	restricted_roles = list(JOB_NAME_AI, JOB_NAME_CYBORG, JOB_NAME_PRISONER)
 
 	var/datum/team/brother_team/team
 

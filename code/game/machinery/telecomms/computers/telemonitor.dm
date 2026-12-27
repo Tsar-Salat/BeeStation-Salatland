@@ -12,6 +12,7 @@
 	network_id = "tcommsat"
 
 /obj/machinery/computer/telecomms/monitor/ui_interact(mob/user, datum/tgui/ui)
+	. = ..()
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "Telemonitor")
@@ -25,9 +26,7 @@
 	data["current_time"] = world.time
 
 	data["servers"] = list()
-	for(var/obj/machinery/telecomms/machine as anything in GLOB.telecomms_list)
-		if(!istype(machine, /obj/machinery/telecomms))
-			continue
+	for(var/obj/machinery/telecomms/machine as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/telecomms))
 		if(machine.network != network_id)
 			continue
 

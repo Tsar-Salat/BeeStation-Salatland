@@ -118,7 +118,7 @@
 	else
 		to_chat(user, span_notice("You try to pet [src], but it has no stuffing. Aww..."))
 
-/obj/item/toy/plush/attackby(obj/item/I, mob/living/user, params)
+/obj/item/toy/plush/attackby(obj/item/I, mob/living/user, list/modifiers)
 	if(I.get_sharpness())
 		if(!grenade)
 			if(!stuffed)
@@ -398,7 +398,7 @@
 	var/obj/item/toy/plush/narplush/clash_target
 	gender = MALE	//he's a boy, right?
 
-/obj/item/toy/plush/plushvar/Moved()
+/obj/item/toy/plush/plushvar/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change = TRUE)
 	. = ..()
 	if(clash_target)
 		return
@@ -494,7 +494,7 @@
 	if(IS_CULTIST(user))
 		. += span_warning("She has [invoker_charges] [invoker_charges == 1 ? "charge" : "charges"] left!")
 
-/obj/item/toy/plush/narplush/Moved()
+/obj/item/toy/plush/narplush/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change = TRUE)
 	. = ..()
 	var/obj/item/toy/plush/plushvar/P = locate() in range(1, src)
 	if(P && istype(P.loc, /turf/open) && !P.clash_target && !clashing)
@@ -644,7 +644,7 @@
 	attack_verb_continuous = list("stings")
 	attack_verb_simple = list("sting")
 	gender = FEMALE
-	squeak_override = list('sound/voice/moth/scream_moth.ogg' = 1)
+	squeak_override = list('sound/mobs/humanoids/moth/scream_moth.ogg' = 1)
 
 /obj/item/toy/plush/rouny
 	name = "runner plushie"
@@ -660,7 +660,7 @@
 	icon_state = "moffplush"
 	attack_verb_continuous = list("flutters", "flaps")
 	attack_verb_simple = list("flutter", "flap")
-	squeak_override = list('sound/voice/moth/scream_moth.ogg' = 1)
+	squeak_override = list('sound/mobs/humanoids/moth/scream_moth.ogg' = 1)
 ///Used to track how many people killed themselves with item/toy/plush/moth
 	var/suicide_count = 0
 
@@ -931,7 +931,7 @@
 	var/static/list/item_list
 	if(!item_list)
 		item_list = list()
-		for(var/obj/item/toy/plush/I as() in plushie_list)
+		for(var/obj/item/toy/plush/I as anything in plushie_list)
 			var/image/plushie_icon = image(initial(I.icon), initial(I.icon_state))
 			var/datum/radial_menu_choice/choice = new
 			choice.image = plushie_icon

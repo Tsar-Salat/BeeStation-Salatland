@@ -71,8 +71,8 @@
 	if(date)
 		new /obj/effect/temp_visual/love_heart/invisible(get_turf(date.loc), owner)
 		if(get_dist(get_turf(owner), get_turf(date)) < 7)
-			owner.heal_overall_damage(1, 1, BODYTYPE_ORGANIC)
-			date.heal_overall_damage(1, 1, BODYTYPE_ORGANIC)
+			owner.heal_overall_damage(1, 1, required_bodytype = BODYTYPE_ORGANIC)
+			date.heal_overall_damage(1, 1, required_bodytype = BODYTYPE_ORGANIC)
 
 /datum/status_effect/throat_soothed
 	id = "throat_soothed"
@@ -101,7 +101,7 @@
 
 /datum/status_effect/bounty/on_apply()
 	to_chat(owner, "[span_boldnotice("You hear something behind you talking...")] [span_notice("You have been marked for death by [rewarded]. If you die, they will be rewarded.")]")
-	playsound(owner, 'sound/weapons/shotgunpump.ogg', 75, 0)
+	playsound(owner, 'sound/weapons/gun/shotgun/rack.ogg', 75)
 	return ..()
 
 /datum/status_effect/bounty/tick(seconds_between_ticks)
@@ -112,7 +112,7 @@
 /datum/status_effect/bounty/proc/rewards()
 	if(rewarded && rewarded.mind && rewarded.stat != DEAD)
 		to_chat(owner, "[span_boldnotice("You hear something behind you talking...")] [span_notice("Bounty claimed.")]")
-		playsound(owner, 'sound/weapons/shotgunshot.ogg', 75, 0)
+		playsound(owner, 'sound/weapons/gun/shotgun/shot.ogg', 75)
 		to_chat(rewarded, span_greentext("You feel a surge of mana flow into you!"))
 		for(var/datum/action/spell/spell in rewarded.actions)
 			spell.reset_spell_cooldown()
@@ -148,11 +148,11 @@
 	if(give_alert_override)
 		give_alert_type = give_alert_override
 
-	if(offered && owner.CanReach(offered) && !IS_DEAD_OR_INCAP(offered) && offered.can_hold_items())
+	if(offered && offered.IsReachableBy(owner) && !IS_DEAD_OR_INCAP(offered) && offered.can_hold_items())
 		register_candidate(offered)
 	else
 		for(var/mob/living/carbon/possible_taker in orange(1, owner))
-			if(!owner.CanReach(possible_taker) || IS_DEAD_OR_INCAP(possible_taker) || !possible_taker.can_hold_items())
+			if(!possible_taker.IsReachableBy(owner) || IS_DEAD_OR_INCAP(possible_taker) || !possible_taker.can_hold_items())
 				continue
 
 			register_candidate(possible_taker)
@@ -192,7 +192,7 @@
 /// One of our possible takers moved, see if they left us hanging
 /datum/status_effect/offering/proc/check_taker_in_range(mob/living/carbon/taker)
 	SIGNAL_HANDLER
-	if(owner.CanReach(taker) && !IS_DEAD_OR_INCAP(taker))
+	if(taker.IsReachableBy(owner) && !IS_DEAD_OR_INCAP(taker))
 		return
 
 	taker.balloon_alert(taker, "You moved out of range of [owner]!")
@@ -201,9 +201,9 @@
 /// The offerer moved, see if anyone is out of range now
 /datum/status_effect/offering/proc/check_owner_in_range(mob/living/carbon/source)
 	SIGNAL_HANDLER
-	for(var/i in possible_takers)
-		var/mob/living/carbon/checking_taker = i
-		if(!istype(checking_taker) || !owner.CanReach(checking_taker) || IS_DEAD_OR_INCAP(checking_taker))
+
+	for(var/mob/living/checking_taker as anything in possible_takers)
+		if(!istype(checking_taker) || !checking_taker.IsReachableBy(owner) || IS_DEAD_OR_INCAP(checking_taker))
 			remove_candidate(checking_taker)
 
 /// We lost the item, give it up
@@ -227,7 +227,6 @@
 	status_type = STATUS_EFFECT_REFRESH
 	alert_type = null
 
-
 /atom/movable/screen/alert/status_effect/leaning
 	name = "Leaning"
 	desc = "You're leaning on something!"
@@ -235,12 +234,15 @@
 	clickable_glow = TRUE
 
 /atom/movable/screen/alert/status_effect/leaning/Click()
-	var/mob/living/L = usr
-	if(!istype(L) || L != owner)
+	. = ..()
+	if(!.)
 		return
-	L.changeNext_move(CLICK_CD_RESIST)
-	if(L.last_special <= world.time)
-		return L.stop_leaning()
+
+	var/mob/living/living_owner = owner
+
+	living_owner.changeNext_move(CLICK_CD_RESIST)
+	if(living_owner.last_special <= world.time)
+		return living_owner.stop_leaning()
 
 /datum/status_effect/leaning
 	id = "leaning"
@@ -255,6 +257,41 @@
 		return
 	new_owner.start_leaning(object, leaning_offset)
 
+//this effect gives the user an alert they can use to surrender quickly
+/datum/status_effect/grouped/surrender
+	id = "surrender"
+	duration = -1
+	tick_interval = -1
+	status_type = STATUS_EFFECT_UNIQUE
+	alert_type = /atom/movable/screen/alert/status_effect/surrender
+
+/atom/movable/screen/alert/status_effect/surrender
+	name = "Surrender"
+	desc = "Looks like you're in trouble now, bud. Click here to surrender. (Warning: You will be incapacitated.)"
+	icon_state = "surrender"
+
+/atom/movable/screen/alert/status_effect/surrender/Click(location, control, params)
+	. = ..()
+	if(!.)
+		return
+
+	owner.emote("surrender")
+
+///For when you need to make someone be prompted for surrender, but not forever
+/datum/status_effect/surrender_timed
+	id = "surrender_timed"
+	duration = 30 SECONDS
+	status_type = STATUS_EFFECT_UNIQUE
+	alert_type = null
+
+/datum/status_effect/surrender_timed/on_apply()
+	owner.apply_status_effect(/datum/status_effect/grouped/surrender, REF(src))
+	return ..()
+
+/datum/status_effect/surrender_timed/on_remove()
+	owner.remove_status_effect(/datum/status_effect/grouped/surrender, REF(src))
+	return ..()
+
 /atom/movable/screen/alert/status_effect/morph_cooldown
 	name = "Chameleon Recharge"
 	desc = "Your ability to transform is recovering!"
@@ -267,20 +304,34 @@
 
 /atom/movable/screen/alert/status_effect/cyborg_sentry
 	name = "Sentry-mode Active"
-	desc = "Your armor is active but slowing you down!"
+	desc = "Your armor plating is engaged, granting you significant damage resistance but reducing your movement speed. Use the Toggle Sentry Mode action to control this."
 	icon_state = "sentry"
 
 /datum/status_effect/cyborg_sentry
 	id = "cyborg_sentry"
 	duration = STATUS_EFFECT_PERMANENT
 	alert_type = /atom/movable/screen/alert/status_effect/cyborg_sentry
+	/// The shield overlay shown on the cyborg while sentry mode is active
+	var/mutable_appearance/shield_overlay
 
 /datum/status_effect/cyborg_sentry/on_apply(mob/living/new_owner, ...)
 	. = ..()
 	owner.add_movespeed_modifier(/datum/movespeed_modifier/cyborg_sentry)
 	owner.set_armor(/datum/armor/cyborg)
 
+	shield_overlay = mutable_appearance('icons/effects/effects.dmi', "shield-old", MOB_SHIELD_LAYER)
+	shield_overlay.alpha = 160
+	owner.add_overlay(shield_overlay)
+	playsound(owner, 'sound/mecha/mech_shield_raise.ogg', 50, TRUE)
+	owner.visible_message(span_warning("[owner]'s armor plating locks into place!"))
+
 /datum/status_effect/cyborg_sentry/on_remove()
+
+	if(shield_overlay)
+		owner.cut_overlay(shield_overlay)
+		shield_overlay = null
+	playsound(owner, 'sound/mecha/mech_shield_drop.ogg', 50, TRUE)
+	owner.visible_message(span_notice("[owner]'s armor plating retracts."))
 	. = ..()
 	owner.remove_movespeed_modifier(/datum/movespeed_modifier/cyborg_sentry)
 	owner.set_armor(/datum/armor/none)

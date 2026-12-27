@@ -1,7 +1,7 @@
 SUBSYSTEM_DEF(pai)
 	name = "pAI"
 
-	flags = SS_NO_INIT|SS_NO_FIRE
+	ss_flags = SS_NO_INIT|SS_NO_FIRE
 
 	/// List of pAI candidates, including those not submitted.
 	var/list/candidates = list()
@@ -31,7 +31,14 @@ SUBSYSTEM_DEF(pai)
 	playsound(src, 'sound/machines/ping.ogg', 20, TRUE)
 	to_chat(user, span_notice("You have requested pAI assistance."))
 	var/mutable_appearance/alert_overlay = mutable_appearance('icons/obj/aicards.dmi', "pai")
-	notify_ghosts("[user] is requesting a pAI personality! Use the pAI button to submit yourself as one.", source=user, alert_overlay = alert_overlay, action=NOTIFY_ORBIT, header="pAI Request!", ignore_key = POLL_IGNORE_PAI)
+	notify_ghosts(
+		"[user] is requesting a pAI companion! Use the pAI button to submit yourself as one.",
+		source = user,
+		header = "pAI Request!",
+		alert_overlay = alert_overlay,
+		notify_flags = NOTIFY_CATEGORY_NOFLASH,
+		ignore_key = POLL_IGNORE_PAI,
+	)
 	addtimer(VARSET_LIST_CALLBACK(request_spam, user.ckey, FALSE), 10 SECONDS)
 	return TRUE
 
@@ -105,16 +112,16 @@ SUBSYSTEM_DEF(pai)
 		return FALSE
 	switch(action)
 		if("submit")
-			candidate.comments = params["candidate"]["comments"]
-			candidate.description = params["candidate"]["description"]
-			candidate.name = params["candidate"]["name"]
+			candidate.comments = trim(params["candidate"]["comments"], MAX_BROADCAST_LEN)
+			candidate.description = trim(params["candidate"]["description"], MAX_BROADCAST_LEN)
+			candidate.name = reject_bad_name(params["candidate"]["name"], allow_numbers = TRUE, cap_after_symbols = FALSE)
 			candidate.ready = TRUE
 			ui.close()
 			submit_alert()
 		if("save")
-			candidate.comments = params["candidate"]["comments"]
-			candidate.description = params["candidate"]["description"]
-			candidate.name = params["candidate"]["name"]
+			candidate.comments = trim(params["candidate"]["comments"], MAX_BROADCAST_LEN)
+			candidate.description = trim(params["candidate"]["description"], MAX_BROADCAST_LEN)
+			candidate.name = reject_bad_name(params["candidate"]["name"], allow_numbers = TRUE, cap_after_symbols = FALSE)
 			candidate.save(usr)
 		if("delete")
 			if(!candidate.ready)

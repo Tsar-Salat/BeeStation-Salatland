@@ -30,18 +30,20 @@
 	return list()
 
 /obj/item/choice_beacon/proc/canUseBeacon(mob/living/user)
-	if(user.canUseTopic(src, BE_CLOSE, FALSE, NO_TK))
+	if(user.can_perform_action(src, FORBID_TELEKINESIS_REACH))
 		return TRUE
-	else
-		playsound(src, 'sound/machines/buzz-sigh.ogg', 40, 1)
-		return FALSE
+
+	playsound(src, 'sound/machines/buzz-sigh.ogg', 40, TRUE)
+	return FALSE
 
 /obj/item/choice_beacon/proc/generate_options(mob/living/M)
 	var/list/display_names = generate_display_names()
-	if(!display_names.len)
+	if(!length(display_names))
 		return
-	var/choice = tgui_input_list(M,"Which item would you like to order?","Select an Item", sort_list(display_names))
-	if(!choice || !M.canUseTopic(src, BE_CLOSE, FALSE, NO_TK))
+	var/choice = tgui_input_list(M, "Which item would you like to order?", "Select an Item", display_names)
+	if(isnull(choice) || isnull(display_names[choice]))
+		return
+	if(!canUseBeacon(M))
 		return
 
 	spawn_option(display_names[choice],M)
@@ -211,7 +213,7 @@
 		/obj/item/organ/cyberimp/arm/surgery,
 		/obj/item/organ/cyberimp/chest/thrusters,
 		/obj/item/organ/lungs/cybernetic/upgraded,
-		/obj/item/organ/liver/cybernetic/upgraded) //cyberimplants range from a nice bonus to fucking broken bullshit so no subtypesof
+		/obj/item/organ/liver/cybernetic/tier2) //cyberimplants range from a nice bonus to fucking broken bullshit so no subtypesof
 		for(var/V in templist)
 			var/atom/A = V
 			augment_list[initial(A.name)] = A
@@ -293,7 +295,7 @@
 	var/maximum_size = 2 //one human, two pets, unlimited tiny mobs, but no big boys like megafauna
 	var/kidnappingcoefficient = 1
 
-/obj/item/clothing/head/hats/tophat/bluespace/attackby(obj/item/W, mob/user, params)
+/obj/item/clothing/head/hats/tophat/bluespace/attackby(obj/item/W, mob/user, list/modifiers)
 	. = ..()
 	if(istype(W, /obj/item/upgradewand))
 		var/obj/item/upgradewand/wand = W
@@ -305,7 +307,7 @@
 			to_chat(user, span_notice("You upgrade the [src] with the [wand]."))
 			playsound(user, 'sound/weapons/emitter2.ogg', 25, 1, -1)
 
-/obj/item/clothing/head/hats/tophat/bluespace/afterattack(atom/target, mob/user, proximity_flag, click_parameters)
+/obj/item/clothing/head/hats/tophat/bluespace/afterattack(atom/target, mob/user, proximity_flag, list/modifiers)
 	. = ..()
 	if(!proximity_flag)
 		return
@@ -473,7 +475,7 @@
 /obj/item/choice_beacon/pet/hamster
 	name = "hamster delivery beacon"
 	default_name = "Doctor"
-	mob_choice = /mob/living/simple_animal/pet/hamster
+	mob_choice = /mob/living/basic/pet/hamster
 
 /obj/item/choice_beacon/pet/pug
 	name = "pug delivery beacon"
@@ -488,7 +490,7 @@
 /obj/item/choice_beacon/pet/pingu
 	name = "penguin delivery beacon"
 	default_name = "Pingu"
-	mob_choice = /mob/living/simple_animal/pet/penguin/baby
+	mob_choice = /mob/living/basic/pet/penguin/baby
 
 /obj/item/choice_beacon/pet/clown
 	name = "living lube delivery beacon"
@@ -498,7 +500,7 @@
 /obj/item/choice_beacon/pet/goat
 	name = "goat delivery beacon"
 	default_name = "Billy"
-	mob_choice = /mob/living/simple_animal/hostile/retaliate/goat
+	mob_choice = /mob/living/basic/goat
 
 /obj/item/choice_beacon/janicart
 	name = "janicart delivery beacon"

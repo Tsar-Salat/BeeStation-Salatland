@@ -91,7 +91,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack)
 	context.add_left_click_action("Open stack crafting")
 	context.add_right_click_action("Split Stack")
 
-/obj/item/stack/Moved(atom/old_loc, dir)
+/obj/item/stack/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change)
 	. = ..()
 	if((!throwing || throwing.target_turf == loc) && old_loc != loc && (flags_1 & INITIALIZED_1))
 		merge_with_loc(merge_into_ourselves = !isnull(pulledby))
@@ -165,7 +165,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack)
 		return TRUE
 
 	if(reagents)
-		reagents.trans_to(target_holder, reagents.total_volume, transfered_by = user)
+		reagents.trans_to(target_holder, reagents.total_volume, transferred_by = user)
 	var/available_volume = target_holder.maximum_volume - target_holder.total_volume
 
 	//compute total volume of reagents that will be occupied by grind_results
@@ -433,7 +433,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack)
 		var/turf/covered_turf = builder.drop_location()
 		if(!isturf(covered_turf))
 			return
-		covered_turf.PlaceOnTop(recipe.result_type, flags = CHANGETURF_INHERIT_AIR)
+		covered_turf.place_on_top(recipe.result_type, flags = CHANGETURF_INHERIT_AIR)
 		builder.balloon_alert(builder, "placed [ispath(recipe.result_type, /turf/open) ? "floor" : "wall"]")
 
 	else
@@ -587,12 +587,12 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack)
   * Arguments:
   * - [check][/obj/item/stack]: The stack to check for mergeability.
   */
-/obj/item/stack/proc/can_merge(obj/item/stack/check)
-	if(!istype(check, merge_type))
+/obj/item/stack/proc/can_merge(obj/item/stack/check, inhand = FALSE)
+	if(!istype(check, merge_type) || check.merge_type != merge_type)
 		return FALSE
 	if(mats_per_unit != check.mats_per_unit)
 		return FALSE
-	if(is_cyborg)	// No merging cyborg stacks into other stacks
+	if(is_cyborg) // No merging cyborg stacks into other stacks
 		return FALSE
 	return TRUE
 
@@ -660,13 +660,13 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack)
 	if(. == SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN)
 		return
 
-	if(is_cyborg || !user.canUseTopic(src, BE_CLOSE, NO_DEXTERITY, FALSE, !iscyborg(user)))
+	if(is_cyborg || !user.can_perform_action(src, NEED_DEXTERITY))
 		return SECONDARY_ATTACK_CONTINUE_CHAIN
 	if(is_zero_amount(delete_if_zero = TRUE))
 		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 	var/max = get_amount()
 	var/stackmaterial = tgui_input_number(user, "How many sheets do you wish to take out of this stack?", "Stack Split", max_value = max)
-	if(!stackmaterial || QDELETED(user) || QDELETED(src) || !usr.canUseTopic(src, BE_CLOSE, FALSE, NO_TK, !iscyborg(user)))
+	if(!stackmaterial || QDELETED(user) || QDELETED(src) || !usr.can_perform_action(src, FORBID_TELEKINESIS_REACH))
 		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 	split_stack(user, stackmaterial)
 	to_chat(user, span_notice("You take [stackmaterial] sheets out of the stack."))
@@ -694,7 +694,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack)
 
 	is_zero_amount(delete_if_zero = TRUE)
 
-/obj/item/stack/attackby(obj/item/W, mob/user, params)
+/obj/item/stack/attackby(obj/item/W, mob/user, list/modifiers)
 	if(can_merge(W))
 		var/obj/item/stack/S = W
 		if(merge(S))

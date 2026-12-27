@@ -225,7 +225,7 @@ const ProductDisplay = (props: {
           )}
           <Stack.Item>
             <Input
-              onInput={(_, value) => setStockSearch(value)}
+              onChange={(value) => setStockSearch(value)}
               placeholder="Search..."
               value={stockSearch}
             />
@@ -291,7 +291,7 @@ const Product = (props) => {
     onClick: () => {
       custom
         ? act('dispense', {
-            item: product.path,
+            item: product.name,
           })
         : act('vend', {
             ref: product.ref,

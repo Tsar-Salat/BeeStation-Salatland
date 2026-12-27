@@ -11,6 +11,7 @@
 
 	pipe_state = "pvent"
 	vent_movement = VENTCRAWL_ALLOWED | VENTCRAWL_CAN_SEE | VENTCRAWL_ENTRANCE_ALLOWED
+	interaction_flags_click = NEED_VENTCRAWL
 
 /obj/machinery/atmospherics/components/unary/passive_vent/update_icon_nopipes()
 	cut_overlays()
@@ -26,6 +27,9 @@
 
 	var/datum/gas_mixture/external = location.return_air()
 	var/datum/gas_mixture/internal = airs[1]
+
+	if(!internal.volume || !external.volume)
+		return
 
 	if(internal.equalize(external))
 		air_update_turf(FALSE, FALSE)

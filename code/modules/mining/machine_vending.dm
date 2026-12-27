@@ -83,10 +83,11 @@
 	.["user"]["job"] = "No Job"
 	.["user"]["points"] = 0
 	.["user"]["currency_type"] = currency_type
+	.["stock"] = list()
 
 	if(isliving(user))
-		var/mob/living/carbon/human/H = user
-		var/obj/item/card/id/id_card = H?.get_idcard(TRUE)
+		var/mob/living/living_user = user
+		var/obj/item/card/id/id_card = living_user.get_idcard(TRUE)
 		if(!target_account)
 			target_account = id_card?.registered_account
 		if(target_account)
@@ -100,11 +101,11 @@
 			.["user"]["name"] = id_card.registered_name || id_card.registered_account?.account_holder || "Unknown"
 			var/datum/record/crew/R = find_record(id_card.registered_name, GLOB.manifest.general)
 			if(!R)
-				R = find_record(id_card.registered_account.account_holder, GLOB.manifest.general)
+				R = find_record(id_card.registered_account?.account_holder, GLOB.manifest.general)
 			if(R)
 				.["user"]["job"] = R.rank
-			else if(id_card.assignment)
-				.["user"]["job"] = id_card.assignment
+			else if(id_card.get_assignment())
+				.["user"]["job"] = id_card.get_assignment()
 			else if(id_card.registered_account?.account_job)
 				.["user"]["job"] = id_card.registered_account.account_job.title
 
@@ -136,32 +137,35 @@
 		if("vend") // Changed from "purchase" to "vend" for compatibility
 			var/datum/bank_account/target_account = bound_bank_account
 			if(!target_account) // if bound_bank_account is null, it means you need to get a new account
-				var/obj/item/card/id/I = M.get_idcard(TRUE)
+				var/obj/item/card/id/I
+				if(isliving(M))
+					var/mob/living/living_user = M
+					I = living_user.get_idcard(TRUE)
 				if(!istype(I))
 					to_chat(usr, span_alert("Error: An ID is required!"))
-					flick(icon_deny, src)
+					z_flick(icon_deny, src)
 					return
 				if(!I.registered_account)
 					to_chat(usr, span_alert("Error: Bank account is required on your card!"))
-					flick(icon_deny, src)
+					z_flick(icon_deny, src)
 					return
 				target_account = I.registered_account
 			if(!target_account)
 				to_chat(usr, span_alert("Error: Something's bugged. Tell a coder!"))
-				flick(icon_deny, src)
+				z_flick(icon_deny, src)
 				CRASH("the mining vendor failed to find a target account for purchase.")
 			var/datum/data/requisition_equipment/prize = locate(params["ref"]) in prize_list
 			if(!prize || !(prize in prize_list))
 				to_chat(usr, span_alert("Error: Invalid choice!"))
-				flick(icon_deny, src)
+				z_flick(icon_deny, src)
 				return
 			if(!target_account.adjust_currency(currency_type, -prize.cost)) // this checks if you can buy it first. if you have points, you buy it. if not, this error message comes.
 				to_chat(usr, span_alert("Error: Insufficient points for [prize.equipment_name] on [target_account.account_holder]'s bank account!"))
-				flick(icon_deny, src)
+				z_flick(icon_deny, src)
 				return
 			to_chat(usr, span_notice("[src] clanks to life briefly before vending [prize.equipment_name]!"))
 			var/obj/created = new prize.equipment_path(loc)
-			if (M.CanReach(src) && isitem(created))
+			if (IsReachableBy(M) && isitem(created))
 				M.put_in_hands(created)
 			SSblackbox.record_feedback("nested tally", "mining_equipment_bought", 1, list("[type]", "[prize.equipment_path]"))
 			. = TRUE
@@ -171,7 +175,7 @@
 /obj/machinery/gear_requisition/proc/RedeemVoucher(obj/item/mining_voucher/voucher, mob/redeemer)
 	return
 
-/obj/machinery/gear_requisition/attackby(obj/item/I, mob/user, params)
+/obj/machinery/gear_requisition/attackby(obj/item/I, mob/user, list/modifiers)
 	if(default_deconstruction_screwdriver(user, "mining-open", "mining", I))
 		return
 	if(default_deconstruction_crowbar(I))
@@ -248,7 +252,7 @@
 		new /datum/data/requisition_equipment("Minebot Upgrade: Armor", /obj/item/minebot_upgrade/health, 400, "Mining Bot"),
 		new /datum/data/requisition_equipment("Minebot Upgrade: Ore Scoop", /obj/item/minebot_upgrade/ore_pickup, 400, "Mining Bot"),
 		new /datum/data/requisition_equipment("Minebot Upgrade: Medical", /obj/item/minebot_upgrade/medical, 800, "Mining Bot"),
-		new /datum/data/requisition_equipment("Minebot Upgrade: A.I.", /obj/item/slimepotion/slime/sentience/mining, 1000, "Mining Bot"),
+		new /datum/data/requisition_equipment("Minebot Upgrade: A.I.", /obj/item/slimepotion/sentience/mining, 1000, "Mining Bot"),
 		new /datum/data/requisition_equipment("Minebot Weatherproof Chassis", /obj/item/minebot_upgrade/antiweather, 1200, "Mining Bot"),
 	//Various novelty items
 		new /datum/data/requisition_equipment("1000 Space Cash", /obj/item/stack/spacecash/c1000, 2000, "Novelty"),
@@ -276,7 +280,7 @@
 	src.cost = cost
 	src.category = category
 
-/obj/machinery/gear_requisition/mining/attackby(obj/item/I, mob/user, params)
+/obj/machinery/gear_requisition/mining/attackby(obj/item/I, mob/user, list/modifiers)
 	if(istype(I, /obj/item/mining_voucher))
 		var/obj/item/mining_voucher/V = I
 		if(src.vendor_type == V.voucher_type)
@@ -358,7 +362,7 @@
 	icon_state = "data_1"
 	var/points = 500
 
-/obj/item/card/mining_point_card/attackby(obj/item/I, mob/user, params)
+/obj/item/card/mining_point_card/attackby(obj/item/I, mob/user, list/modifiers)
 	if(istype(I, /obj/item/card/id))
 		if(points)
 			var/obj/item/card/id/C = I

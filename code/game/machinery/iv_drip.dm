@@ -2,12 +2,14 @@
 #define IV_INJECTING 1
 
 /obj/machinery/iv_drip
+	interaction_flags_mouse_drop = NEED_HANDS
 	name = "\improper IV drip"
 	desc = "An IV drip with an advanced infusion pump that can both drain blood into and inject liquids from attached containers. Blood packs are processed at an accelerated rate."
 	icon = 'icons/obj/iv_drip.dmi'
 	icon_state = "iv_drip"
 	anchored = FALSE
 	mouse_drag_pointer = MOUSE_ACTIVE_POINTER
+	use_power = NO_POWER_USE
 	///Who are we sticking our needle in?
 	var/mob/living/carbon/attached
 	///Are we donating or injecting?
@@ -35,8 +37,9 @@
 
 /obj/machinery/iv_drip/atom_destruction()
 	if(beaker)
-		beaker.forceMove(drop_location())
-		beaker.SplashReagents(drop_location())
+		var/atom/drop_loc = drop_location()
+		beaker.forceMove(drop_loc)
+		beaker.splash_reagents(drop_loc)
 		beaker.visible_message(span_notice("[beaker] falls to the ground from the destroyed IV drip."))
 		beaker = null
 	return ..()
@@ -83,11 +86,12 @@
 			filling_overlay.color = list("#0000", "#0000", "#0000", "#000f", mix_color_from_reagents(beaker.reagents.reagent_list))
 			add_overlay(filling_overlay)
 
-/obj/machinery/iv_drip/MouseDrop(mob/living/target)
-	. = ..()
-	if(!ishuman(usr) || !usr.canUseTopic(src, BE_CLOSE) || !isliving(target))
+/obj/machinery/iv_drip/mouse_drop_dragged(mob/living/target, mob/user)
+	if(!isliving(user))
+		to_chat(user, span_warning("You can't do that!"))
 		return
-
+	if(!isliving(target))
+		return
 	if(attached)
 		visible_message(span_warning("[attached] is detached from [src]."))
 		attached = null
@@ -95,22 +99,22 @@
 		return
 
 	if(!target.has_dna())
-		to_chat(usr, span_danger("The drip beeps: Warning, incompatible creature!"))
+		to_chat(user, span_danger("The drip beeps: Warning, incompatible creature!"))
 		return
 
-	if(Adjacent(target) && usr.Adjacent(target))
+	if(Adjacent(target) && user.Adjacent(target))
 		if(beaker)
-			usr.visible_message(span_warning("[usr] attaches [src] to [target]."), span_notice("You attach [src] to [target]."))
-			log_combat(usr, target, "attached", src, "containing: [beaker.name] - ([beaker.reagents.log_list()])", important = FALSE)
-			add_fingerprint(usr)
+			user.visible_message(span_warning("[user] attaches [src] to [target]."), span_notice("You attach [src] to [target]."))
+			log_combat(user, target, "attached", src, "containing: [beaker.name] - ([beaker.reagents.get_reagent_log_string()])", important = FALSE)
+			add_fingerprint(user)
 			attached = target
 			START_PROCESSING(SSmachines, src)
 			update_icon()
 		else
-			to_chat(usr, span_warning("There's nothing attached to the IV drip!"))
+			to_chat(user, span_warning("There's nothing attached to the IV drip!"))
 
 
-/obj/machinery/iv_drip/attackby(obj/item/W, mob/user, params)
+/obj/machinery/iv_drip/attackby(obj/item/W, mob/user, list/modifiers)
 	if(is_type_in_typecache(W, drip_containers) || IS_EDIBLE(W))
 		if(beaker)
 			to_chat(user, span_warning("There is already a reagent container loaded!"))
@@ -119,7 +123,7 @@
 			return
 		beaker = W
 		to_chat(user, span_notice("You attach [W] to [src]."))
-		user.log_message("attached a [W] to [src] at [AREACOORD(src)] containing ([beaker.reagents.log_list()])", LOG_ATTACK)
+		user.log_message("attached a [W] to [src] at [AREACOORD(src)] containing ([beaker.reagents.get_reagent_log_string()])", LOG_ATTACK)
 		add_fingerprint(user)
 		update_icon()
 		return
@@ -150,7 +154,7 @@
 				if(istype(beaker, /obj/item/reagent_containers/blood))
 					// speed up transfer on blood packs
 					transfer_amount *= 2
-				beaker.reagents.trans_to(attached, transfer_amount * delta_time * 0.5, method = INJECT, show_message = FALSE) //make reagents reacts, but don't spam messages
+				beaker.reagents.trans_to(attached, transfer_amount * delta_time * 0.5, methods = INJECT, show_message = FALSE) //make reagents reacts, but don't spam messages
 				update_icon()
 
 		// Take blood
@@ -164,7 +168,7 @@
 				return
 
 			// If the human is losing too much blood, beep.
-			if(attached.blood_volume < BLOOD_VOLUME_SAFE && prob(5))
+			if(attached.get_blood_volume(apply_modifiers = TRUE) < BLOOD_VOLUME_SAFE && prob(5))
 				visible_message("[src] beeps loudly.")
 				playsound(loc, 'sound/machines/twobeep_high.ogg', 50, 1)
 			attached.transfer_blood_to(beaker, amount)
@@ -202,7 +206,7 @@
 	if(!isliving(usr))
 		to_chat(usr, span_warning("You can't do that!"))
 		return
-	if (!usr.canUseTopic())
+	if(!usr.can_perform_action(src))
 		return
 	if(usr.incapacitated)
 		return
@@ -219,7 +223,7 @@
 	if(!isliving(usr))
 		to_chat(usr, span_warning("You can't do that!"))
 		return
-	if (!usr.canUseTopic())
+	if(!usr.can_perform_action(src))
 		return
 	if(usr.incapacitated)
 		return

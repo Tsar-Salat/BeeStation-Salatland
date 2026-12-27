@@ -79,7 +79,7 @@
 	user.visible_message("[user] draws a card from the deck.", span_notice("You draw a card from the deck."))
 	update_icon()
 
-/obj/item/toy/cards/deck/cas/attackby(obj/item/I, mob/living/user, params)
+/obj/item/toy/cards/deck/cas/attackby(obj/item/I, mob/living/user, list/modifiers)
 	if(istype(I, /obj/item/toy/cards/singlecard/cas))
 		var/obj/item/toy/cards/singlecard/cas/SC = I
 		if(!user.temporarilyRemoveItemFromInventory(SC))
@@ -121,7 +121,7 @@
 	set name = "Flip Card"
 	set category = "Object"
 	set src in range(1)
-	if(!ishuman(usr) || !usr.canUseTopic(src, BE_CLOSE))
+	if(!ishuman(usr) || !usr.can_perform_action(src))
 		return
 	if(!flipped)
 		name = "CAS card"
@@ -130,10 +130,11 @@
 	flipped = !flipped
 	update_icon()
 
-/obj/item/toy/cards/singlecard/cas/AltClick(mob/living/user)
-	if(!ishuman(user) || !user.canUseTopic(src, BE_CLOSE))
-		return
+/obj/item/toy/cards/singlecard/cas/click_alt(mob/user)
+	if(!ishuman(user))
+		return NONE
 	Flip()
+	return CLICK_ACTION_SUCCESS
 
 /obj/item/toy/cards/singlecard/cas/update_icon()
 	if(flipped)
@@ -141,7 +142,7 @@
 	else
 		icon_state = "[card_face]"
 
-/obj/item/toy/cards/singlecard/cas/attackby(obj/item/I, mob/living/user, params)
+/obj/item/toy/cards/singlecard/cas/attackby(obj/item/I, mob/living/user, list/modifiers)
 	if(istype(I, /obj/item/pen))
 		if(!user.is_literate())
 			to_chat(user, span_notice("You scribble illegibly on [src]!"))
@@ -150,8 +151,9 @@
 			to_chat(user, "You cannot write on that card.")
 			return
 		var/cardtext = stripped_input(user, "What do you wish to write on the card?", "Card Writing", "", 50)
-		if(!cardtext || !user.canUseTopic(src, BE_CLOSE))
+		if(!cardtext || !user.can_perform_action(src))
 			return
+		playsound(src, /datum/sound_effect/writing_pen, 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE, SOUND_FALLOFF_EXPONENT + 3, ignore_walls = FALSE)
 		name = cardtext
 		buffertext = cardtext
 		blank = 0

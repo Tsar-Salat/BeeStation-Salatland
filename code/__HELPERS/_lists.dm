@@ -5,10 +5,6 @@
  *			Sorting
  */
 
-// The highest number of "for()" loop iterations before infinite loop detection triggers
-// +1 for "while()" loops, for some reason
-#define INFINITE_LOOP_DETECTION_THRESHOLD 1048574
-
 /*
  * Misc
  */
@@ -21,48 +17,79 @@
 ///Remove an untyped item to a list, taking care to handle list items by wrapping them in a list to remove the footgun
 #define UNTYPED_LIST_REMOVE(list, item) (list -= LIST_VALUE_WRAP_LISTS(item))
 
+/*
+ * ## Lazylists
+ *
+ * * What is a lazylist?
+ *
+ * True to its name a lazylist is a lazy instantiated list.
+ * It is a list that is only created when necessary (when it has elements) and is null when empty.
+ *
+ * * Why use a lazylist?
+ *
+ * Lazylists save memory - an empty list that is never used takes up more memory than just `null`.
+ *
+ * * When to use a lazylist?
+ *
+ * Lazylists are best used on hot types when making lists that are not always used.
+ *
+ * For example, if you were adding a list to all atoms that tracks the names of people who touched it,
+ * you would want to use a lazylist because most atoms will never be touched by anyone.
+ *
+ * * How do I use a lazylist?
+ *
+ * A lazylist is just a list you defined as `null` rather than `list()`.
+ * Then, you use the LAZY* macros to interact with it, which are essentially null-safe ways to interact with a list.
+ *
+ * Note that you probably should not be using these macros if your list is not a lazylist.
+ * This will obfuscate the code and make it a bit harder to read and debug.
+ *
+ * Generally speaking you shouldn't be checking if your lazylist is `null` yourself, the macros will do that for you.
+ * Remember that LAZYLEN (and by extension, length) will return 0 if the list is null.
+ */
+
 ///Initialize the lazylist
-#define LAZYINITLIST(L) if (!L) { L = list(); }
+#define LAZYINITLIST(L) L ||= list()
 ///If the provided list is empty, set it to null
 #define UNSETEMPTY(L) if (L && !length(L)) L = null
 ///If the provided key -> list is empty, remove it from the list
 #define ASSOC_UNSETEMPTY(L, K) if (!length(L[K])) L -= K;
 ///Like LAZYCOPY - copies an input list if the list has entries, If it doesn't the assigned list is nulled
-#define LAZYLISTDUPLICATE(L) (L ? L.Copy() : null )
+#define LAZYLISTDUPLICATE(L) L?.Copy()
 ///copies an input list if the list has entries
-#define LAZYCOPY(L) (L ? L.Copy() : list() )
+#define LAZYCOPY(L) (L?.Copy() || list())
 ///Remove an item from the list, set the list to null if empty
 #define LAZYREMOVE(L, I) if(L) { L -= I; if(!length(L)) { L = null; } }
 ///Add an item to the list, if the list is null it will initialize it
-#define LAZYADD(L, I) if(!L) { L = list(); } L += I;
+#define LAZYADD(L, I) L ||= list(); L += I;
 ///Add an item to the list if not already present, if the list is null it will initialize it
-#define LAZYOR(L, I) if(!L) { L = list(); } L |= I;
+#define LAZYOR(L, I) L ||= list(); L |= I;
 ///Returns the key of the submitted item in the list
-#define LAZYFIND(L, V) L ? L.Find(V) : 0
+#define LAZYFIND(L, V) (L?.Find(V) || 0)
 ///returns L[I] if L exists and I is a valid index of L, runtimes if L is not a list
-#define LAZYACCESS(L, I) (L ? (isnum_safe(I) ? (I > 0 && I <= length(L) ? L[I] : null) : L[I]) : null)
+#define LAZYACCESS(L, I) (L ? (IS_FINITE(I) ? (I > 0 && I <= length(L) ? L[I] : null) : L[I]) : null)
 ///Sets the item K to the value V, if the list is null it will initialize it
-#define LAZYSET(L, K, V) if(!L) { L = list(); } L[K] = V;
+#define LAZYSET(L, K, V) L ||= list(); L[K] = V;
 ///Sets the length of a lazylist
-#define LAZYSETLEN(L, V) if (!L) { L = list(); } L.len = V;
-///Returns the lenght of the list
-#define LAZYLEN(L) length(L) // should only be used for lazy lists. Using this with non-lazy lists is bad
+#define LAZYSETLEN(L, V) L ||= list(); L.len = V;
+///Returns the length of the list
+#define LAZYLEN(L) length(L)
 ///Sets a list to null
 #define LAZYNULL(L) L = null
 ///Adds to the item K the value V, if the list is null it will initialize it
-#define LAZYADDASSOC(L, K, V) if(!L) { L = list(); } L[K] += V;
+#define LAZYADDASSOC(L, K, V) L ||= list(); L[K] += V;
 ///This is used to add onto lazy assoc list when the value you're adding is a /list/. This one has extra safety over lazyaddassoc because the value could be null (and thus cant be used to += objects)
-#define LAZYADDASSOCLIST(L, K, V) if(!L) { L = list(); } L[K] += list(V);
+#define LAZYADDASSOCLIST(L, K, V) L ||= list(); L[K] += list(V);
 ///Removes the value V from the item K, if the item K is empty will remove it from the list, if the list is empty will set the list to null
 #define LAZYREMOVEASSOC(L, K, V) if(L) { if(L[K]) { L[K] -= V; if(!length(L[K])) L -= K; } if(!length(L)) L = null; }
 ///Accesses an associative list, returns null if nothing is found
-#define LAZYACCESSASSOC(L, I, K) L ? L[I] ? L[I][K] ? L[I][K] : null : null : null
+#define LAZYACCESSASSOC(L, I, K) L?[I]?[K]
 ///Qdel every item in the list before setting the list to null
 #define QDEL_LAZYLIST(L) for(var/I in L) qdel(I); L = null;
 
 //These methods don't null the list
 /// Consider LAZYNULL instead
-#define LAZYCLEARLIST(L) if(L) L.Cut()
+#define LAZYCLEARLIST(L) L?.Cut()
 ///Returns the list if it's actually a valid list, otherwise will initialize it
 #define SANITIZE_LIST(L) ( islist(L) ? L : list() )
 #define reverseList(L) reverse_range(L.Copy())
@@ -197,6 +224,41 @@
 		};\
 	} while(FALSE)
 
+/**
+ * Custom binary search sorted insert utilising comparison procs instead of vars.
+ * INPUT: Object to be inserted
+ * LIST: List to insert object into
+ * TYPECONT: The typepath of the contents of the list
+ * COMPARE: The object to compare against, usualy the same as INPUT
+ * COMPARISON: The plaintext name of a proc on INPUT that takes a single argument to accept a single element from LIST and returns a positive, negative or zero number to perform a comparison.
+ * COMPTYPE: How should the values be compared? Either COMPARE_KEY or COMPARE_VALUE.
+ */
+#define BINARY_INSERT_PROC_COMPARE(INPUT, LIST, TYPECONT, COMPARE, COMPARISON, COMPTYPE) \
+	do {\
+		var/list/__BIN_LIST = LIST;\
+		var/__BIN_CTTL = length(__BIN_LIST);\
+		if(!__BIN_CTTL) {\
+			__BIN_LIST += INPUT;\
+		} else {\
+			var/__BIN_LEFT = 1;\
+			var/__BIN_RIGHT = __BIN_CTTL;\
+			var/__BIN_MID = (__BIN_LEFT + __BIN_RIGHT) >> 1;\
+			var ##TYPECONT/__BIN_ITEM;\
+			while(__BIN_LEFT < __BIN_RIGHT) {\
+				__BIN_ITEM = COMPTYPE;\
+				if(__BIN_ITEM.##COMPARISON(COMPARE) <= 0) {\
+					__BIN_LEFT = __BIN_MID + 1;\
+				} else {\
+					__BIN_RIGHT = __BIN_MID;\
+				};\
+				__BIN_MID = (__BIN_LEFT + __BIN_RIGHT) >> 1;\
+			};\
+			__BIN_ITEM = COMPTYPE;\
+			__BIN_MID = __BIN_ITEM.##COMPARISON(COMPARE) > 0 ? __BIN_MID : __BIN_MID + 1;\
+			__BIN_LIST.Insert(__BIN_MID, INPUT);\
+		};\
+	} while(FALSE)
+
 /// Returns a list in plain english as a string
 /proc/english_list(list/input, nothing_text = "nothing", and_text = " and ", comma_text = ", ", final_comma_text = "" )
 	var/total = length(input)
@@ -240,9 +302,9 @@
 /proc/is_type_in_list(datum/type_to_check, list/list_to_check, zebra = FALSE)
 	if(!LAZYLEN(list_to_check) || !type_to_check)
 		return FALSE
-	for(var/type in list_to_check)
+	for(var/type, zebra_info in list_to_check)
 		if(istype(type_to_check, type))
-			return !zebra || list_to_check[type] // Subtypes must come first in zebra lists.
+			return !zebra || zebra_info // Subtypes must come first in zebra lists.
 	return FALSE
 
 /// Checks for specific types in specifically structured (Assoc "type" = TRUE) lists ('typecaches')
@@ -417,22 +479,16 @@
  * Will output null sometimes if you use decimals (e.g. 0.1 instead of 10) as rand() uses integers, not floats
 **/
 /proc/pick_weight(list/list_to_pick)
-	var/total = 0
-	var/item
-	for(item in list_to_pick)
-		total += list_to_pick[item]
-
+	var/total = values_sum(list_to_pick)
 	// If everything has no weight set, then perform a standard pick
 	if (!total)
 		return pick(list_to_pick)
 
 	total *= rand()
-	for(item in list_to_pick)
-		total -= list_to_pick[item]
+	for(var/item, weight in list_to_pick)
+		total -= weight
 		if(total <= 0)
 			return item
-
-	return null
 
 
 /**
@@ -464,11 +520,8 @@
 
 	var/list/final_list = list()
 
-	for (var/key in list_to_pad)
-		if (list_to_pad[key])
-			final_list[key] = list_to_pad[key]
-		else
-			final_list[key] = 1
+	for (var/key, value in list_to_pad)
+		final_list[key] = value || 1
 
 	return final_list
 
@@ -476,8 +529,7 @@
 /// This eats more memory, but saves time when actually picking from it
 /proc/expand_weights(list/list_to_pick)
 	var/list/values = list()
-	for(var/item in list_to_pick)
-		var/value = list_to_pick[item]
+	for(var/item, value in list_to_pick)
 		if(!value)
 			continue
 		values += value
@@ -485,8 +537,7 @@
 	var/gcf = greatest_common_factor(values)
 
 	var/list/output = list()
-	for(var/item in list_to_pick)
-		var/value = list_to_pick[item]
+	for(var/item, value in list_to_pick)
 		if(!value)
 			continue
 		for(var/i in 1 to value / gcf)
@@ -513,7 +564,7 @@
 	if(list_to_pick.len)
 		var/picked = rand(1,list_to_pick.len)
 		. = list_to_pick[picked]
-		list_to_pick.Cut(picked,picked+1)			//Cut is far more efficient that Remove()
+		list_to_pick.Cut(picked,picked+1) //Cut is far more efficient that Remove()
 
 /// Returns the top(last) element from the list and removes it from the list (typical stack function)
 /proc/pop(list/L)
@@ -559,7 +610,7 @@
 		return
 	inserted_list = inserted_list.Copy()
 
-	for(var/i = 1, i < inserted_list.len, ++i)
+	for(var/i in 1 to inserted_list.len - 1)
 		inserted_list.Swap(i, rand(i, inserted_list.len))
 
 	return inserted_list
@@ -569,8 +620,10 @@
 	if(!inserted_list)
 		return
 
-	for(var/i = 1, i < inserted_list.len, ++i)
+	for(var/i in 1 to inserted_list.len - 1)
 		inserted_list.Swap(i, rand(i, inserted_list.len))
+
+	return inserted_list
 
 /// Return a list with no duplicate entries
 /proc/unique_list(list/inserted_list)
@@ -582,11 +635,11 @@
 /proc/unique_list_in_place(list/inserted_list)
 	var/temp = inserted_list.Copy()
 	inserted_list.len = 0
-	for(var/key in temp)
-		if (isnum_safe(key))
+	for(var/key, value in temp)
+		if (IS_FINITE(key))
 			inserted_list |= key
 		else
-			inserted_list[key] = temp[key]
+			inserted_list[key] = value
 
 /// for sorting clients or mobs by ckey
 /proc/sort_key(list/ckey_list, order = 1)
@@ -771,7 +824,7 @@
 	. = inserted_list.Copy()
 	for(var/i in 1 to inserted_list.len)
 		var/key = .[i]
-		if(isnum_safe(key))
+		if(IS_FINITE(key))
 			// numbers cannot ever be associative keys
 			continue
 		var/value = .[key]
@@ -789,14 +842,13 @@
 		return inserted_list
 	var/copied_list = inserted_list.Copy()
 	. = copied_list
-	for(var/key_or_value in inserted_list)
-		if(isnum_safe(key_or_value) || !inserted_list[key_or_value])
+	for(var/key, value in inserted_list)
+		if(IS_FINITE(key) || !value)
 			continue
-		var/value = inserted_list[key_or_value]
 		var/new_value = value
 		if(islist(value))
 			new_value = deep_copy_list_alt(value)
-		copied_list[key_or_value] = new_value
+		copied_list[key] = new_value
 
 /**
  * takes an input_key, as text, and the list of keys already used, outputting a replacement key in the format of "[input_key] ([number_of_duplicates])" if it finds a duplicate
@@ -814,12 +866,12 @@
 	return input_key
 
 /// Flattens a keyed list into a list of it's contents
-/proc/flatten_list(list/key_list)
+/proc/assoc_to_values(list/key_list)
 	if(!islist(key_list))
 		return null
 	. = list()
-	for(var/key in key_list)
-		. |= LIST_VALUE_WRAP_LISTS(key_list[key])
+	for(var/key, value in key_list)
+		. |= LIST_VALUE_WRAP_LISTS(value)
 
 /proc/make_associative(list/flat_list)
 	. = list()
@@ -834,25 +886,19 @@
 
 /proc/counterlist_scale(list/L, scalar)
 	var/list/out = list()
-	for(var/key in L)
-		out[key] = L[key] * scalar
+	for(var/key, value in L)
+		out[key] = value * scalar
 	. = out
 
-/proc/counterlist_sum(list/L)
-	. = 0
-	for(var/key in L)
-		. += L[key]
-
 /proc/counterlist_normalise(list/L)
-	var/avg = counterlist_sum(L)
+	var/avg = values_sum(L)
 	if(avg != 0)
 		. = counterlist_scale(L, 1 / avg)
 	else
 		. = L
 
 /proc/counterlist_combine(list/L1, list/L2)
-	for(var/key in L2)
-		var/other_value = L2[key]
+	for(var/key, other_value in L2)
 		if(key in L1)
 			L1[key] += other_value
 		else
@@ -868,8 +914,8 @@
 /// Turns an associative list into a flat list of keys, but for sprite accessories, respecting the locked variable
 /proc/assoc_to_keys_features(list/input)
 	var/list/keys = list()
-	for(var/key in input)
-		var/datum/sprite_accessory/value = input[key]
+	for(var/key, _value in input)
+		var/datum/sprite_accessory/value = _value
 		if(value?.locked)
 			continue
 		UNTYPED_LIST_ADD(keys, key)
@@ -877,10 +923,9 @@
 
 /// Gets the first key that contains the given value in an associative list, otherwise, returns null.
 /proc/assoc_key_for_value(list/input, check_for)
-	for(var/key in input)
-		if(input[key] == check_for)
+	for(var/key, value in input)
+		if(value == check_for)
 			return key
-	return null
 
 /proc/compare_list(list/l,list/d)
 	if(!islist(l) || !islist(d))

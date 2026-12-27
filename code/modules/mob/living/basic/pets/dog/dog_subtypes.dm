@@ -4,7 +4,7 @@
 	name = "\improper pug"
 	real_name = "pug"
 	desc = "They're a pug."
-	icon = 'icons/mob/pets.dmi'
+	icon = 'icons/mob/simple/pets.dmi'
 	icon_state = "pug"
 	icon_living = "pug"
 	icon_dead = "pug_dead"
@@ -24,7 +24,7 @@
 	name = "\improper bull terrier"
 	real_name = "bull terrier"
 	desc = "They're a bull terrier."
-	icon = 'icons/mob/pets.dmi'
+	icon = 'icons/mob/simple/pets.dmi'
 	icon_state = "bullterrier"
 	icon_living = "bullterrier"
 	icon_dead = "bullterrier_dead"
@@ -32,14 +32,6 @@
 	gold_core_spawnable = FRIENDLY_SPAWN
 	collar_icon_state = "bullterrier"
 	held_state = "bullterrier"
-
-/mob/living/basic/pet/dog/bullterrier/tyson
-	name = "Tyson"
-	real_name = "Tyson"
-	gender = MALE
-	desc = "A sturdy bullterrier with a friendly but watchful demeanor. His intelligent eyes belies his trustworthiness, despite what a goofy face and frame might suggest."
-	gold_core_spawnable = NO_SPAWN
-	unique_pet = TRUE
 
 /mob/living/basic/pet/dog/corgi/capybara
 	name = "\improper capybara"

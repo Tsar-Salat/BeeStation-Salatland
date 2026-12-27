@@ -38,14 +38,13 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_SPIRIT)
 	var/ghostvision = 1 //is the ghost able to see things humans can't?
 	var/mob/observetarget = null	//The target mob that the ghost is observing. Used as a reference in logout()
 	var/ghost_hud_enabled = 1 //did this ghost disable the on-screen HUD?
-	var/data_huds_on = 0 //Are data HUDs currently enabled?
+	var/data_huds_on = FALSE //Are data HUDs currently enabled?
 	var/ai_hud_on = FALSE //Is the AI Viewrange HUD currently enabled?
 	var/health_scan = FALSE //Are health scans currently enabled?
 	var/gas_scan = FALSE //Are gas scans currently enabled?
 	var/virus_scan = FALSE //Are virus extrapolator scans currently enabled?
 	var/genetics_scan = FALSE //Are genetic scans currently enabled?
 	var/nanite_scan = FALSE //Are nanite scans currently enabled?
-	var/list/datahuds = list(DATA_HUD_SECURITY_ADVANCED, DATA_HUD_MEDICAL_ADVANCED, DATA_HUD_DIAGNOSTIC_ADVANCED, DATA_HUD_HACKED_APC) //list of data HUDs shown to ghosts.
 	var/ghost_orbit = GHOST_ORBIT_CIRCLE
 
 	/// TRUE if this ghost has a mob-based appearance (copied from a body or character prefs).
@@ -55,7 +54,17 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_SPIRIT)
 	// Used for displaying in ghost chat, without changing the actual name
 	// of the mob
 	var/deadchat_name
-	var/datum/orbit_menu/orbit_menu
+
+	/// The POI we're orbiting (orbit menu)
+	var/orbiting_ref
+
+	var/static/list/observer_hud_traits = list(
+		TRAIT_SECURITY_HUD,
+		TRAIT_MEDICAL_HUD,
+		TRAIT_DIAGNOSTIC_HUD,
+		TRAIT_BOT_PATH_HUD,
+		TRAIT_HACKED_APC_HUD,
+	)
 
 /mob/dead/observer/Initialize(mapload)
 	set_invisibility(GLOB.observer_default_invisibility)
@@ -107,24 +116,21 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_SPIRIT)
 
 	add_to_dead_mob_list()
 
-	for(var/v in GLOB.active_alternate_appearances)
-		if(!v)
-			continue
-		var/datum/atom_hud/alternate_appearance/AA = v
-		AA.onNewMob(src)
+	for(var/datum/atom_hud/alternate_appearance/alt_hud as anything in GLOB.active_alternate_appearances)
+		alt_hud.apply_to_new_mob(src)
 
 	. = ..()
 
 	grant_all_languages()
+	setup_hud_traits()
 	show_data_huds()
-	data_huds_on = 1
+	data_huds_on = TRUE
 
+
+	SSpoints_of_interest.make_point_of_interest(src)
 	AddComponent(/datum/component/tracking_beacon, "ghost", null, null, TRUE, "#9e4d91", TRUE, TRUE, "#490066")
 	AddElement(/datum/element/movetype_handler)
 	ADD_TRAIT(src, TRAIT_MOVE_FLOATING, "ghost")
-	ADD_TRAIT(src, TRAIT_SECURITY_HUD, ref(src))
-	ADD_TRAIT(src, TRAIT_HEAR_THROUGH_DARKNESS, INNATE_TRAIT)
-	ADD_TRAIT(src, TRAIT_GOOD_HEARING, INNATE_TRAIT)
 
 	remove_verb(/mob/dead/observer/verb/cancel_camera_ghosts) //we only add it when observing
 
@@ -133,9 +139,9 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_SPIRIT)
 
 /mob/dead/observer/narsie_act()
 	var/old_color = color
-	color = "#960000"
+	color = COLOR_CULT_RED
 	animate(src, color = old_color, time = 10, flags = ANIMATION_PARALLEL)
-	addtimer(CALLBACK(src, TYPE_PROC_REF(/atom, update_atom_colour)), 10)
+	addtimer(CALLBACK(src, TYPE_PROC_REF(/atom, update_atom_colour)), 1 SECONDS)
 
 /mob/dead/observer/Destroy()
 	UnregisterSignal(src, COMSIG_MOB_MOUSE_SCROLL_ON)
@@ -146,8 +152,6 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_SPIRIT)
 		remove_data_huds()
 	if(ai_hud_on)
 		remove_ai_hud()
-
-	QDEL_NULL(orbit_menu)
 
 	var/datum/component/tracking_beacon/beacon = GetComponent(/datum/component/tracking_beacon)
 	if(beacon)
@@ -216,7 +220,7 @@ Works together with spawning an observer, noted above.
 
 			// Client is now available, if appearance wasn't set, fall back to charslot appearance
 			if(!ghost.has_mob_appearance)
-				ghost.set_ghost_appearance()
+				INVOKE_ASYNC(ghost, TYPE_PROC_REF(/mob/dead/observer, set_ghost_appearance))
 
 			var/recordable_time = world.time
 			var/mob/living/former_mob = ghost.mind?.current
@@ -390,10 +394,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	set name = "Orbit" // "Haunt"
 	set desc = "Follow and orbit a mob."
 
-	if(!orbit_menu)
-		orbit_menu = new(src)
-
-	orbit_menu.ui_interact(src)
+	GLOB.orbit_menu.show(src)
 
 
 // This is the ghost's follow verb with an argument
@@ -404,7 +405,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 
 	var/list/icon_dimensions = get_icon_dimensions(target.icon)
 	var/orbitsize = (icon_dimensions["width"] + icon_dimensions["height"]) * 0.5
-	orbitsize -= (orbitsize/world.icon_size)*(world.icon_size*0.25)
+	orbitsize -= (orbitsize/ICON_SIZE_X)*(ICON_SIZE_Y*0.25)
 
 	var/rot_seg
 
@@ -430,32 +431,38 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	. = ..()
 	//restart our floating animation after orbit is done.
 	pixel_y = base_pixel_y
+	// if we were autoobserving, reset perspective
+	set_mob_eye_to(MOB_EYE_SELF)
 
 /mob/dead/observer/verb/jumptomob() //Moves the ghost instead of just changing the ghosts's eye -Nodrak
 	set category = "Ghost"
 	set name = "Jump to Mob"
 	set desc = "Teleport to a mob"
 
-	if(isobserver(usr)) //Make sure they're an observer!
+	if(!isobserver(usr)) //Make sure they're an observer!
+		return
 
+	var/list/possible_destinations = SSpoints_of_interest.get_mob_pois()
+	var/target = null
 
-		var/list/dest = list() //List of possible destinations (mobs)
-		var/target = null	   //Chosen target.
+	target = tgui_input_list(usr, "Please, select a player!", "Jump to Mob", possible_destinations)
+	if(isnull(target))
+		return
+	if (!isobserver(usr))
+		return
 
-		dest += getpois(mobs_only=1) //Fill list, prompt user with list
-		target = tgui_input_list(src, "Please, select a player!", "Jump to Mob", dest)
+	var/mob/destination_mob = possible_destinations[target] //Destination mob
 
-		if (!target)//Make sure we actually have a target
-			return
-		else
-			var/mob/M = dest[target] //Destination mob
-			var/mob/A = src			 //Source mob
-			var/turf/T = get_turf(M) //Turf of the destination mob
+	// During the break between opening the input menu and selecting our target, has this become an invalid option?
+	if(!SSpoints_of_interest.is_valid_poi(destination_mob))
+		return
 
-			if(T && isturf(T))	//Make sure the turf exists, then move the source to that destination.
-				A.abstract_move(T)
-			else
-				to_chat(A, "This mob is not located in the game world.")
+	var/turf/destination_turf = get_turf(destination_mob) //Turf of the destination mob
+
+	if(isturf(destination_turf))
+		abstract_move(destination_turf)
+	else
+		to_chat(src, "This mob is not located in the game world.")
 
 /mob/dead/observer/verb/change_view_range()
 	set category = "Ghost"
@@ -589,14 +596,9 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	GLOB.crew_manifest_tgui.ui_interact(src)
 
 //this is called when a ghost is drag clicked to something.
-/mob/dead/observer/MouseDrop(atom/over)
-	if(!usr || !over)
-		return
-	if (isobserver(usr) && usr.client.holder && (isliving(over) || iscameramob(over)) )
-		if (usr.client.holder.cmd_ghost_drag(src,over))
-			return
-
-	return ..()
+/mob/dead/observer/mouse_drop_dragged(atom/over, mob/user)
+	if (isobserver(user) && user.client.holder && (isliving(over) || iscameramob(over)))
+		user.client.holder.cmd_ghost_drag(src, over)
 
 /mob/dead/observer/Topic(href, href_list)
 	..()
@@ -606,6 +608,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 			if(istype(target) && (target != src))
 				check_orbitable(target)
 				return
+
 		if(href_list["x"] && href_list["y"] && href_list["z"])
 			var/tx = text2num(href_list["x"])
 			var/ty = text2num(href_list["y"])
@@ -618,6 +621,34 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 			reenter_corpse()
 			return
 
+		if(href_list["view"])
+			var/atom/target = locate(href_list["view"])
+			observer_view(target)
+			return
+
+		if(href_list["play"])
+			var/atom/movable/target = locate(href_list["play"])
+			jump_to_interact(target)
+
+/// We orbit and interact with the target
+/mob/dead/observer/proc/jump_to_interact(atom/target)
+	if(isnull(target) || target == src)
+		return
+
+	check_orbitable(target)
+	target.attack_ghost(usr)
+
+/// We orbit the target or jump if its a turf
+/mob/dead/observer/proc/observer_view(atom/target)
+	if(isnull(target) || target == src)
+		return
+
+	if(isturf(target))
+		abstract_move(target)
+		return
+
+	check_orbitable(target)
+
 //We don't want to update the current var
 //But we will still carry a mind.
 /mob/dead/observer/mind_initialize()
@@ -625,11 +656,11 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 
 /mob/dead/observer/proc/show_ai_hud()
 	var/datum/atom_hud/H = GLOB.huds[DATA_HUD_AI_DETECT]
-	H.add_hud_to(src)
+	H.show_to(src)
 
 /mob/dead/observer/proc/remove_ai_hud()
 	var/datum/atom_hud/H = GLOB.huds[DATA_HUD_AI_DETECT]
-	H.remove_hud_from(src)
+	H.hide_from(src)
 
 /mob/dead/observer/verb/toggle_ai_hud()
 	set name = "Toggle AI HUD"
@@ -646,88 +677,63 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		ai_hud_on = TRUE
 
 /mob/dead/observer/proc/show_data_huds()
-	for(var/hudtype in datahuds)
-		var/datum/atom_hud/H = GLOB.huds[hudtype]
-		H.add_hud_to(src)
+	add_traits(observer_hud_traits, REF(src))
 
 /mob/dead/observer/proc/remove_data_huds()
-	for(var/hudtype in datahuds)
-		var/datum/atom_hud/H = GLOB.huds[hudtype]
-		H.remove_hud_from(src)
+	remove_traits(observer_hud_traits, REF(src))
 
 /mob/dead/observer/verb/toggle_data_huds()
 	set name = "Toggle Sec/Med/Diag HUD"
 	set desc = "Toggles whether you see medical/security/diagnostic HUDs"
 	set category = "Ghost"
 
-	if(data_huds_on) //remove old huds
-		remove_data_huds()
-		to_chat(src, span_notice("Data HUDs disabled."))
-		data_huds_on = 0
-	else
+	data_huds_on = !data_huds_on
+	if(data_huds_on)
 		show_data_huds()
 		to_chat(src, span_notice("Data HUDs enabled."))
-		data_huds_on = 1
+	else
+		remove_data_huds()
+		to_chat(src, span_notice("Data HUDs disabled."))
 
 /mob/dead/observer/verb/toggle_health_scan()
 	set name = "Toggle Health Scan"
 	set desc = "Toggles whether you health-scan living beings on click"
 	set category = "Ghost"
 
-	if(health_scan) //remove old huds
-		to_chat(src, span_notice("Health scan disabled."))
-		health_scan = FALSE
-	else
-		to_chat(src, span_notice("Health scan enabled."))
-		health_scan = TRUE
+	health_scan = !health_scan
+	to_chat(src, span_notice("Health scan [health_scan ? "enabled" :"disabled"]."))
 
 /mob/dead/observer/verb/toggle_gas_scan()
 	set name = "Toggle Gas Scan"
 	set desc = "Toggles whether you analyze gas contents on click"
 	set category = "Ghost"
 
-	if(gas_scan)
-		to_chat(src, span_notice("Gas scan disabled."))
-		gas_scan = FALSE
-	else
-		to_chat(src, span_notice("Gas scan enabled."))
-		gas_scan = TRUE
+	gas_scan = !gas_scan
+	to_chat(src, span_notice("Gas scan [gas_scan ? "enabled" :"disabled"]."))
 
 /mob/dead/observer/verb/toggle_virus_scan()
 	set name = "Toggle Virus Scan"
 	set desc = "Toggles whether you scan for viruses on click"
 	set category = "Ghost"
 
-	if(virus_scan)
-		to_chat(src, span_notice("Virus scan disabled."))
-		virus_scan = FALSE
-	else
-		to_chat(src, span_notice("Virus scan enabled."))
-		virus_scan = TRUE
+	virus_scan = !virus_scan
+	to_chat(src, span_notice("Virus scan [virus_scan ? "enabled" :"disabled"]."))
 
 /mob/dead/observer/verb/toggle_genetics_scan()
 	set name = "Toggle Genetics Scan"
 	set desc = "Toggles whether you can scan the genetics of a living beings on click"
 	set category = "Ghost"
 
-	if(genetics_scan)
-		to_chat(src, span_notice("Genetics scan disabled."))
-		genetics_scan = FALSE
-	else
-		to_chat(src, span_notice("Genetics scan enabled."))
-		genetics_scan = TRUE
+	genetics_scan = !genetics_scan
+	to_chat(src, span_notice("Genetics scan [genetics_scan ? "enabled" :"disabled"]."))
 
 /mob/dead/observer/verb/toggle_nanite_scan()
 	set name = "Toggle Nanite Scan"
 	set desc = "Toggles whether you can scan the nanties of a living beings on click"
 	set category = "Ghost"
 
-	if(nanite_scan)
-		to_chat(src, span_notice("Nanite scan disabled."))
-		nanite_scan = FALSE
-	else
-		to_chat(src, span_notice("Nanite scan enabled."))
-		nanite_scan = TRUE
+	nanite_scan = !nanite_scan
+	to_chat(src, span_notice("Nanite scan [nanite_scan ? "enabled" :"disabled"]."))
 
 /mob/dead/observer/verb/restore_ghost_appearance()
 	set name = "Restore Ghost Character"
@@ -756,24 +762,20 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	mannequin.wipe_state()
 
 	client.prefs.apply_prefs_to(mannequin, TRUE, log = FALSE)
-	apply_loadout_to_mob(mannequin, mannequin, preference_source = client, on_dummy = TRUE)
-	COMPILE_OVERLAYS(mannequin)
+	mannequin.job = /datum/job/unassigned::title // Hides role-locked loadout gear
+	mannequin.equip_outfit_and_loadout(preference_source = client.prefs, visuals_only = TRUE)
 
 	set_appearance(mannequin)
-	// copy_overlays() inside set_appearance() only queues overlays for SSoverlays.
-	// For lobby observers (created outside Initialize), SSoverlays may not process
-	// the queue before the client first renders the ghost. Compile immediately.
-	COMPILE_OVERLAYS(src)
 	unset_busy_human_dummy("ghost_appearance")
 
-/mob/dead/observer/canUseTopic(atom/movable/M, be_close=FALSE, no_dexterity=FALSE, no_tk=FALSE, need_hands = FALSE, floor_okay=FALSE)
+/mob/dead/observer/can_perform_action(atom/target, action_bitflags)
 	return IsAdminGhost(usr)
 
 /mob/dead/observer/is_literate()
 	return TRUE
 
-/mob/dead/observer/can_read(obj/O)
-	return TRUE
+/mob/dead/observer/can_read(obj/O, check_for_light = FALSE)
+	return TRUE // we want to bypass all the checks
 
 /mob/dead/observer/vv_edit_var(var_name, var_value)
 	. = ..()
@@ -803,30 +805,59 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 
 	remove_verb(/mob/dead/observer/verb/cancel_camera_ghosts)
 
+/mob/dead/observer/proc/cleanup_observe()
+	var/mob/target = observetarget
+	observetarget = null
+	sight = initial(sight)
+	if(target)
+		LAZYREMOVE(target.observers, src)
+	set_mob_eye_to(MOB_EYE_SELF)
+
 /mob/dead/observer/verb/observe()
 	set name = "Observe"
 	set category = "Ghost"
 
+	if(!isobserver(usr)) //Make sure they're an observer!
+		return
+
 	if(observetarget) // stop observing
 		to_chat(src, span_notice("You stopped observing [observetarget]"))
-		LAZYREMOVE(observetarget.observers, src)
-		observetarget = null
-		set_mob_eye_to(MOB_EYE_SELF)
+		cleanup_observe()
 		if(hud_used)
 			client.screen = list()
 			hud_used.show_hud(hud_used.hud_version)
 		return
 
-	var/list/creatures = getpois()
-
-	var/eye_name = null
-
-	eye_name = tgui_input_list(src, "Please, select a player!", "Observe", creatures)
-
-	if (!eye_name)
+	var/list/possible_destinations = SSpoints_of_interest.get_mob_pois()
+	var/target = tgui_input_list(usr, "Please, select a player!", "Observe", possible_destinations)
+	if(isnull(target))
+		return
+	if (!isobserver(usr))
 		return
 
-	var/mob/mob_eye = creatures[eye_name]
+	var/mob/chosen_target = possible_destinations[target]
+
+	// During the break between opening the input menu and selecting our target, has this become an invalid option?
+	if(!SSpoints_of_interest.is_valid_poi(chosen_target))
+		return
+
+	if (chosen_target == usr)
+		return
+
+	do_observe(chosen_target)
+
+/mob/dead/observer/proc/do_observe(mob/mob_eye)
+	if(isnewplayer(mob_eye))
+		stack_trace("/mob/dead/new_player: \[[mob_eye]\] is being observed by [key_name(src)]. This should never happen and has been blocked.")
+		message_admins("[ADMIN_LOOKUPFLW(src)] attempted to observe someone in the lobby: [ADMIN_LOOKUPFLW(mob_eye)]. This should not be possible and has been blocked.")
+		return
+
+	if(!isnull(observetarget))
+		stack_trace("do_observe called on an observer ([src]) who was already observing something! (observing: [observetarget], new target: [mob_eye])")
+		message_admins("[ADMIN_LOOKUPFLW(src)] attempted to observe someone while already observing someone, \
+			this is a bug (and a past exploit) and should be investigated.")
+		return
+
 	//Istype so we filter out points of interest that are not mobs
 	if(client && mob_eye && ismob(mob_eye))
 		observetarget = mob_eye
@@ -850,9 +881,13 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	else
 		to_chat(usr, "Can't become a pAI candidate while not dead!")
 
-/mob/dead/observer/CtrlShiftClick(mob/user)
-	if(isobserver(user) && check_rights(R_SPAWN))
-		change_mob_type( /mob/living/carbon/human , null, null, TRUE) //always delmob, ghosts shouldn't be left lingering
+/mob/dead/observer/AltClickOn(atom/target)
+	if(!base_click_alt(target))
+		list_turf_contents(target)
+
+/mob/dead/observer/AltClickSecondaryOn(atom/target)
+	if(client && check_rights_for(client, R_DEBUG))
+		client.toggle_tag_datum(target)
 
 /mob/dead/observer/examine(mob/user)
 	. = ..()
@@ -865,7 +900,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 
 
 // Ghosts have no momentum, being massless ectoplasm
-/mob/dead/observer/Process_Spacemove(movement_dir)
+/mob/dead/observer/Process_Spacemove(movement_dir, continuous_move = FALSE)
 	return TRUE
 
 /mob/dead/observer/vv_edit_var(var_name, var_value)

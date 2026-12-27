@@ -7,16 +7,30 @@
 	use_power = IDLE_POWER_USE
 	idle_power_usage = 40
 	circuit = /obj/item/circuitboard/machine/biogenerator
+	interaction_flags_click = FORBID_TELEKINESIS_REACH
 
-
+	/// Whether the biogenerator is currently processing biomass or not.
 	var/processing = FALSE
+	/// The reagent container that is currently inside of the biomass generator. Can be null.
 	var/obj/item/reagent_containers/cup/beaker = null
-	var/points = 0
-	var/efficiency = 0
-	var/productivity = 0
+	/// The amount of biomass that's currently stored in the biogenerator.
+	var/biomass = 0
+	/// The amount by which the biomass consumption will be divided.
+	var/efficiency = 1
+	/// The conversion factor for nutrient to biomass, and the amount of additional items that will be processed at once per cycle.
+	var/productivity = 1
+	/// The maximum amount of items the biogenerator can hold for biomass conversion purposes.
 	var/max_items = 40
+	/// The maximum amount of products that the biogenerator can output at once.
+	var/max_output = 10
+	/// The research that is stored within this biogenerator.
 	var/datum/techweb/stored_research
-	var/list/show_categories = list("Food", "Botany Chemicals", "Organic Materials")
+	/// The different visual categories for the biogenerator, for the tabs.
+	var/list/show_categories = list(
+		RND_CATEGORY_FOOD,
+		RND_CATEGORY_BOTANY_CHEMICALS,
+		RND_CATEGORY_ORGANIC_MATERIALS,
+	)
 	/// Currently selected category in the UI
 	var/selected_cat
 	/// Cooldown for creating materials
@@ -24,10 +38,12 @@
 
 /obj/machinery/biogenerator/Initialize(mapload)
 	. = ..()
-	stored_research = new /datum/techweb/specialized/autounlocking/biogenerator
+	GLOB.autounlock_techwebs[/datum/techweb/autounlocking/biogenerator] ||= new /datum/techweb/autounlocking/biogenerator()
+	stored_research = GLOB.autounlock_techwebs[/datum/techweb/autounlocking/biogenerator]
 	create_reagents(1000)
 
 /obj/machinery/biogenerator/Destroy()
+	stored_research = null
 	QDEL_NULL(beaker)
 	return ..()
 
@@ -42,22 +58,23 @@
 			if(EXPLODE_LIGHT)
 				SSexplosions.low_mov_atom += beaker
 
-/obj/machinery/biogenerator/handle_atom_del(atom/A)
-	..()
-	if(A == beaker)
+/obj/machinery/biogenerator/Exited(atom/movable/gone, direction)
+	. = ..()
+	if(gone == beaker)
 		beaker = null
-		update_icon()
+		update_appearance(UPDATE_ICON_STATE)
 		ui_update()
 
 /obj/machinery/biogenerator/RefreshParts()
+	. = ..()
 	var/E = 0
 	var/P = 0
 	var/max_storage = 40
-	for(var/obj/item/stock_parts/matter_bin/B in component_parts)
-		P += B.rating
-		max_storage = 40 * B.rating
-	for(var/obj/item/stock_parts/manipulator/M in component_parts)
-		E += M.rating
+	for(var/datum/stock_part/matter_bin/B in component_parts)
+		P += B.tier
+		max_storage = 40 * B.tier
+	for(var/datum/stock_part/manipulator/M in component_parts)
+		E += M.tier
 	efficiency = E
 	productivity = P
 	max_items = max_storage
@@ -67,21 +84,18 @@
 	if(in_range(user, src) || isobserver(user))
 		. += span_notice("The status display reads: Productivity at <b>[productivity*100]%</b>.<br>Matter consumption reduced by <b>[(efficiency*25)-25]</b>%.<br>Machine can hold up to <b>[max_items]</b> pieces of produce.")
 
-/obj/machinery/biogenerator/on_reagent_change(changetype)			//When the reagents change, change the icon as well.
-	update_icon()
-
-/obj/machinery/biogenerator/update_icon()
+/obj/machinery/biogenerator/update_icon_state()
+	. = ..()
 	if(panel_open)
 		icon_state = "biogen-empty-o"
-	else if(!src.beaker)
+	else if(!beaker)
 		icon_state = "biogen-empty"
-	else if(!src.processing)
+	else if(!processing)
 		icon_state = "biogen-stand"
 	else
 		icon_state = "biogen-work"
-	return
 
-/obj/machinery/biogenerator/attackby(obj/item/O, mob/living/user, params)
+/obj/machinery/biogenerator/attackby(obj/item/O, mob/living/user, list/modifiers)
 	if(user.combat_mode)
 		return ..()
 
@@ -93,9 +107,8 @@
 		if(beaker)
 			var/obj/item/reagent_containers/cup/B = beaker
 			B.forceMove(drop_location())
-			beaker = null
 			ui_update()
-		update_icon()
+		update_appearance(UPDATE_ICON_STATE)
 		return
 
 	if(default_deconstruction_crowbar(O))
@@ -111,7 +124,7 @@
 					return
 				beaker = O
 				to_chat(user, span_notice("You add the container to the machine."))
-				update_icon()
+				update_appearance(UPDATE_ICON_STATE)
 				ui_update()
 		else
 			to_chat(user, span_warning("Close the maintenance panel first."))
@@ -150,26 +163,12 @@
 				to_chat(user, span_info("You put [O.name] in [src.name]"))
 		ui_update()
 		return TRUE //no afterattack
-	else if (istype(O, /obj/item/disk/design_disk))
-		user.visible_message("[user] begins to load \the [O] in \the [src]...",
-			"You begin to load a design from \the [O]...",
-			"You hear the chatter of a floppy drive.")
-		processing = TRUE
-		ui_update()
-		var/obj/item/disk/design_disk/D = O
-		if(do_after(user, 10, target = src))
-			for(var/B in D.blueprints)
-				if(B)
-					stored_research.add_design(B)
-		processing = FALSE
-		ui_update()
-		return TRUE
 	else
 		to_chat(user, span_warning("You cannot put this in [src.name]!"))
 
-/obj/machinery/biogenerator/AltClick(mob/living/user)
-	if(user.canUseTopic(src, BE_CLOSE, FALSE, NO_TK) && can_interact(user))
-		detach(user)
+/obj/machinery/biogenerator/click_alt(mob/living/user)
+	eject_beaker(user)
+	return CLICK_ACTION_SUCCESS
 
 /**
   * activate: Activates biomass processing and converts all inserted grown products into biomass
@@ -189,81 +188,83 @@
 	for(var/obj/item/food/grown/I in contents)
 		S += 5
 		if(I.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment) < 0.1)
-			points += 1 * productivity
+			biomass += 1 * productivity
 			ui_update()
 		else
-			points += I.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment) * 10 * productivity
+			biomass += I.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment) * 10 * productivity
 			ui_update()
 		qdel(I)
 	if(S)
 		processing = TRUE
 		ui_update()
-		update_icon()
+		update_appearance(UPDATE_ICON_STATE)
 		playsound(loc, 'sound/machines/blender.ogg', 50, TRUE)
 		use_power(S * 30)
 		sleep(S + 15 / productivity)
 		processing = FALSE
 		ui_update()
-		update_icon()
+		update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/biogenerator/proc/check_cost(list/materials, multiplier = 1, remove_points = TRUE)
 	if(materials.len != 1 || materials[1] != SSmaterials.GetMaterialRef(/datum/material/biomass))
 		return FALSE
-	if (materials[SSmaterials.GetMaterialRef(/datum/material/biomass)]*multiplier/efficiency > points)
+	if (materials[SSmaterials.GetMaterialRef(/datum/material/biomass)]*multiplier/efficiency > biomass)
 		return FALSE
 	else
 		if(remove_points)
-			points -= materials[SSmaterials.GetMaterialRef(/datum/material/biomass)]*multiplier/efficiency
+			biomass -= materials[SSmaterials.GetMaterialRef(/datum/material/biomass)]*multiplier/efficiency
 			ui_update()
-		update_icon()
+		update_appearance(UPDATE_ICON_STATE)
 		return TRUE
 
-/obj/machinery/biogenerator/proc/check_container_volume(list/reagents, multiplier = 1)
-	var/sum_reagents = 0
-	for(var/R in reagents)
-		sum_reagents += reagents[R]
-	sum_reagents *= multiplier
+/obj/machinery/biogenerator/proc/create_product(datum/design/design, amount)
+	if(design.make_reagent)
+		if(!beaker)
+			return FALSE
 
-	if(beaker.reagents.total_volume + sum_reagents > beaker.reagents.maximum_volume)
-		return FALSE
+		if(beaker.reagents.maximum_volume - beaker.reagents.total_volume < amount)
+			say("Warning: Attached container does not have enough free capacity!")
+			return FALSE
 
+		if(!check_cost(design.materials, amount))
+			return FALSE
+
+		beaker.reagents.add_reagent(design.make_reagent, amount)
+
+	if(design.build_path)
+		if(!check_cost(design.materials, amount))
+			return FALSE
+
+		var/drop_location = drop_location()
+		if(ispath(design.build_path, /obj/item/stack))
+			new design.build_path(drop_location, amount)
+		else
+			for(var/i in 1 to amount)
+				new design.build_path(drop_location)
+
+	update_appearance(UPDATE_ICON_STATE)
 	return TRUE
 
-/obj/machinery/biogenerator/proc/create_product(datum/design/D, amount)
-	if(!beaker || !loc)
-		return FALSE
+/*
+ * Eject the current stored beaker either into the user's hands or onto the ground.
+ *
+ * user - the mob ejecting the beaker
+ * silent - whether to give a message to the user that the beaker was ejected.
+ */
+/obj/machinery/biogenerator/proc/eject_beaker(mob/living/user, silent = FALSE)
+	if(!beaker || !can_interact(user))
+		return
 
-	if(ispath(D.build_path, /obj/item/stack))
-		if(!check_container_volume(D.make_reagents, amount))
-			return FALSE
-		if(!check_cost(D.materials, amount))
-			return FALSE
-
-		new D.build_path(drop_location(), amount)
-		for(var/R in D.make_reagents)
-			beaker.reagents.add_reagent(R, D.make_reagents[R]*amount)
+	var/obj/item/ejected_beaker = beaker
+	if(user.put_in_hands(ejected_beaker))
+		if(!silent)
+			to_chat(user, span_notice("You eject [ejected_beaker] from [src]."))
 	else
-		var/i = amount
-		while(i > 0)
-			if(!check_container_volume(D.make_reagents))
-				say("Warning: Attached container does not have enough free capacity!")
-				return .
-			if(!check_cost(D.materials))
-				return .
-			if(D.build_path)
-				new D.build_path(loc)
-			for(var/R in D.make_reagents)
-				beaker.reagents.add_reagent(R, D.make_reagents[R])
-			. = 1
-			--i
-	update_icon()
-	return .
+		if(!silent)
+			to_chat(user, span_notice("You eject [ejected_beaker] from [src] onto the ground."))
+		ejected_beaker.forceMove(drop_location())
 
-/obj/machinery/biogenerator/proc/detach()
-	if(beaker)
-		beaker.forceMove(drop_location())
-		beaker = null
-		update_icon()
+	update_appearance(UPDATE_ICON_STATE)
 	ui_update()
 
 /obj/machinery/biogenerator/ui_status(mob/user)
@@ -288,75 +289,86 @@
 
 /obj/machinery/biogenerator/ui_data(mob/user)
 	var/list/data = list()
-	data["beaker"] = beaker ? TRUE : FALSE
-	data["biomass"] = points
+	data["beaker"] = !!beaker
+	data["biomass"] = biomass
 	data["processing"] = processing
-	if(locate(/obj/item/food/grown) in contents)
-		data["can_process"] = TRUE
-	else
-		data["can_process"] = FALSE
+	data["max_output"] = max_output
+	data["efficiency"] = efficiency
+	data["can_process"] = !!(locate(/obj/item/food/grown) in contents)
+
+	if(beaker)
+		data["beakerCurrentVolume"] = round(beaker.reagents.total_volume, 0.01)
+		data["beakerMaxVolume"] = beaker.volume
+		data["reagent_color"] = mix_color_from_reagents(beaker.reagents.reagent_list)
+
 	return data
 
 /obj/machinery/biogenerator/ui_static_data(mob/user)
 	var/list/data = list()
 	data["categories"] = list()
 
-	var/categories = show_categories.Copy()
-	for(var/V in categories)
-		categories[V] = list()
-	for(var/V in stored_research.researched_designs)
-		var/datum/design/D = SSresearch.techweb_design_by_id(V)
-		for(var/C in categories)
-			if(C in D.category)
-				categories[C] += D
-
+	var/list/categories = show_categories.Copy()
 	for(var/category in categories)
+		categories[category] = list()
+
+	for(var/design_path in stored_research.researched_designs)
+		var/datum/design/design = SSresearch.techweb_designs[design_path]
+		for(var/category in categories)
+			if(category in design.category)
+				categories[category] += design
+
+	for(var/category, category_designs in categories)
 		var/list/cat = list(
 			"name" = category,
 			"items" = (category == selected_cat ? list() : null))
-		for(var/item in categories[category])
-			var/datum/design/D = item
+
+		for(var/datum/design/design as anything in category_designs)
 			cat["items"] += list(list(
-				"id" = D.id,
-				"name" = D.name,
-				"cost" = D.materials[SSmaterials.GetMaterialRef(/datum/material/biomass)]/efficiency,
+				"path" = design.type,
+				"name" = design.name,
+				"icon" = design.asset_id,
+				"is_reagent" = !isnull(design.make_reagent),
+				"cost" = design.materials[SSmaterials.GetMaterialRef(/datum/material/biomass)] / efficiency,
 			))
 		data["categories"] += list(cat)
 
 	return data
 
-/obj/machinery/biogenerator/ui_act(action, list/params)
-	if(..())
+/obj/machinery/biogenerator/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(.)
 		return
 
 	switch(action)
 		if("activate")
 			activate(usr)
 			return TRUE
-		if("detach")
-			detach(usr)
+		if("eject")
+			eject_beaker(usr)
 			return TRUE
 		if("create")
+			var/design_path = text2path(params["design_path"])
+			if(!design_path)
+				return
+
+			if(!stored_research.researched_designs[design_path])
+				return
+
+			var/datum/design/design = SSresearch.techweb_designs[design_path]
+			if(!istype(design))
+				stack_trace("Invalid design path ([design_path]) passed into biogenerator ui_act()")
+				return
+
 			var/amount = text2num(params["amount"])
-			if(amount > 10)
-				log_href_exploit(usr, " attempted to create [amount] of [params["id"]] in the biogenerator. Setting it to 10.")
-			amount = clamp(amount, 1, 10)
 			if(!amount)
 				return
+			amount = clamp(amount, 1, (design.make_reagent && beaker ? beaker.reagents.maximum_volume - beaker.reagents.total_volume : max_output))
+
 			if(!COOLDOWN_FINISHED(src, production_cooldown))
 				say("Warning: Biogenerator is cooling down.")
 				return
 			COOLDOWN_START(src, production_cooldown, 5 SECONDS)
-			var/id = params["id"]
-			if(!stored_research.researched_designs.Find(id))
-				stack_trace("ID did not map to a researched datum [id]")
-				return
-			var/datum/design/D = SSresearch.techweb_design_by_id(id)
-			if(D && !istype(D, /datum/design/error_design))
-				create_product(D, amount)
-			else
-				stack_trace("ID could not be turned into a valid techweb design datum [id]")
-				return
+			create_product(design, amount)
 			return TRUE
 		if("select")
 			selected_cat = params["category"]

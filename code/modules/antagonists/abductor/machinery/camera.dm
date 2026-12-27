@@ -4,66 +4,39 @@
 	icon_state = "camera"
 	base_icon_state = null
 
-	lock_override = TRUE
+	lock_override = CAMERA_LOCK_STATION
 	smoothing_flags = NONE
 	smoothing_groups = null
 	canSmoothWith = null
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | ACID_PROOF
 
 	reveal_camera_mob = TRUE
-	networks = list("ss13", "abductor")
+	compatible_camera_networks = list(CAMERA_NETWORK_STATION)
 	camera_mob_icon_state = "abductor_camera"
 
 	// Set in 'console.dm'
 	var/obj/machinery/abductor/console/console
 	var/team_number = 0
-
-	var/datum/action/innate/teleport_in/tele_in_action
-	var/datum/action/innate/teleport_out/tele_out_action
-	var/datum/action/innate/teleport_self/tele_self_action
-	var/datum/action/innate/vest_mode_swap/vest_mode_action
-	var/datum/action/innate/vest_disguise_swap/vest_disguise_action
-	var/datum/action/innate/set_droppoint/set_droppoint_action
+	/// We can't create our actions until after LateInitialize
+	/// So we instead do it on the first call to GrantActions
+	var/actions_created = FALSE
 
 /obj/machinery/computer/camera_advanced/abductor/Destroy()
 	if(console)
 		console.camera = null
 		console = null
-	. = ..()
+	return..()
 
 /obj/machinery/computer/camera_advanced/abductor/GrantActions(mob/living/carbon/user)
-	. = ..()
-
-	tele_in_action = new(console.pad)
-	tele_out_action = new(console)
-	tele_self_action = new(console.pad)
-	vest_mode_action = new(console)
-	vest_disguise_action = new(console)
-	set_droppoint_action = new(console)
-
-	if(tele_in_action)
-		tele_in_action.Grant(user)
-		actions += tele_in_action
-
-	if(tele_out_action)
-		tele_out_action.Grant(user)
-		actions += tele_out_action
-
-	if(tele_self_action)
-		tele_self_action.Grant(user)
-		actions += tele_self_action
-
-	if(vest_mode_action)
-		vest_mode_action.Grant(user)
-		actions += vest_mode_action
-
-	if(vest_disguise_action)
-		vest_disguise_action.Grant(user)
-		actions += vest_disguise_action
-
-	if(set_droppoint_action)
-		set_droppoint_action.Grant(user)
-		actions += set_droppoint_action
+	if(!actions_created)
+		actions_created = TRUE
+		actions += new /datum/action/innate/teleport_in(console.pad)
+		actions += new /datum/action/innate/teleport_out(console)
+		actions += new /datum/action/innate/teleport_self(console.pad)
+		actions += new /datum/action/innate/vest_mode_swap(console)
+		actions += new /datum/action/innate/vest_disguise_swap(console)
+		actions += new /datum/action/innate/set_droppoint(console)
+	return ..()
 
 /obj/machinery/computer/camera_advanced/abductor/proc/IsScientist(mob/living/carbon/human/H)
 	return HAS_TRAIT(H, TRAIT_ABDUCTOR_SCIENTIST_TRAINING)

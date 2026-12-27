@@ -1,4 +1,3 @@
-import { useBackend, useLocalState } from '../backend';
 import {
   Box,
   Button,
@@ -7,9 +6,11 @@ import {
   NoticeBox,
   Section,
   Tabs,
-} from '../components';
+} from 'tgui-core/components';
+
+import { useBackend, useLocalState } from '../backend';
 import { NtosWindow } from '../layouts';
-import { AccessList } from './common/AccessList';
+import { AccessConfig } from './common/AccessConfig';
 
 export const NtosCard = (props) => {
   return (
@@ -56,7 +57,8 @@ export const NtosCardContent = (props) => {
             <Input
               value={id_owner}
               width="250px"
-              onInput={(e, value) =>
+              expensive
+              onChange={(value) =>
                 act('PRG_edit', {
                   name: value,
                 })
@@ -103,7 +105,7 @@ export const NtosCardContent = (props) => {
             </Tabs.Tab>
           </Tabs>
           {tab === 1 && (
-            <AccessList
+            <AccessConfig
               accesses={regions}
               selectedList={access_on_card}
               accessMod={(ref) =>
@@ -139,8 +141,8 @@ export const NtosCardContent = (props) => {
             >
               <Button.Input
                 fluid
-                content="Custom..."
-                onCommit={(e, value) =>
+                buttonText="Custom..."
+                onCommit={(value) =>
                   act('PRG_assign', {
                     assign_target: 'Custom',
                     custom_name: value,

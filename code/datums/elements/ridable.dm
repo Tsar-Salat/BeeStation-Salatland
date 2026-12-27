@@ -39,6 +39,11 @@
 /datum/element/ridable/proc/check_mounting(atom/movable/target_movable, mob/living/potential_rider, force = FALSE, ride_check_flags = NONE)
 	SIGNAL_HANDLER
 
+	if(HAS_TRAIT(potential_rider, TRAIT_CANT_RIDE))
+		//Do not prevent buckle, but stop any riding, do not block buckle here
+		//There are things that are supposed to buckle (like slimes) but not ride the creature
+		return NONE
+
 	var/arms_needed = 0
 	if(ride_check_flags & RIDER_NEEDS_ARMS)
 		arms_needed = 2
@@ -105,7 +110,7 @@
 		return FALSE
 
 /// Checks to see if we've been hit with a red xenobio potion to make us faster. This is only registered if we're a vehicle
-/datum/element/ridable/proc/check_potion(atom/movable/ridable_atom, obj/item/slimepotion/speed/speed_potion, mob/living/user, params)
+/datum/element/ridable/proc/check_potion(atom/movable/ridable_atom, obj/item/slimepotion/speed/speed_potion, mob/living/user, list/modifiers)
 	SIGNAL_HANDLER
 
 	if(!istype(speed_potion))

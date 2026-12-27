@@ -291,12 +291,12 @@
 	process_aim()
 	if(aiming_time_left <= aiming_time_fire_threshold && check_user())
 		sync_ammo()
-		pull_trigger(object, M, params, passthrough = TRUE)
+		pull_trigger(object, M, params2list(params), passthrough = TRUE)
 	stop_aiming()
 	QDEL_LIST(current_tracers)
 	return ..()
 
-/obj/item/gun/energy/beam_rifle/pull_trigger(atom/target, mob/living/user, params, aimed, passthrough = FALSE)
+/obj/item/gun/energy/beam_rifle/pull_trigger(atom/target, mob/living/user, list/modifiers, aimed, passthrough = FALSE)
 	if(!passthrough && (aiming_time > aiming_time_fire_threshold))
 		return FALSE
 	if(lastfire > world.time + delay)
@@ -374,7 +374,7 @@
 	HS_BB.do_pierce = do_pierce
 	HS_BB.gun = host
 
-/obj/item/ammo_casing/energy/beam_rifle/throw_proj(atom/target, turf/targloc, mob/living/user, params, spread)
+/obj/item/ammo_casing/energy/beam_rifle/throw_proj(atom/target, turf/targloc, mob/living/user, list/modifiers, spread)
 	var/turf/current_location = get_turf(user)
 	if(!istype(current_location) || !BB)
 		return FALSE
@@ -388,7 +388,6 @@
 		firing_dir = BB.firer.dir
 	if(!BB.suppressed && firing_effect_type)
 		new firing_effect_type(get_turf(src), firing_dir)
-	var/modifiers = params2list(params)
 	BB.preparePixelProjectile(target, user, modifiers, spread)
 	BB.fire(gun? gun.lastangle : null, null)
 	BB = null
@@ -403,7 +402,7 @@
 /obj/projectile/beam/beam_rifle
 	name = "particle beam"
 	icon = null
-	hitsound = 'sound/effects/explosion3.ogg'
+	hitsound = 'sound/effects/explosion/explosion3.ogg'
 	damage = 0				//Handled manually.
 	damage_type = BURN
 	armor_flag = ENERGY
@@ -478,7 +477,7 @@
 	set waitfor = FALSE
 	if(nodamage)
 		return FALSE
-	playsound(src, 'sound/effects/explosion3.ogg', 100, TRUE)
+	playsound(src, 'sound/effects/explosion/explosion3.ogg', 100, TRUE)
 	if(!piercing_hit)
 		AOE(get_turf(target) || get_turf(src))
 	if(!QDELETED(target))

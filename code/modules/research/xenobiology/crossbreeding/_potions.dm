@@ -27,7 +27,7 @@ Slimecrossing Potions
 		return
 	var/path = S.type
 	var/obj/item/slime_extract/C = new path(get_turf(target))
-	C.Uses = S.Uses
+	C.extract_uses = S.extract_uses
 	to_chat(user, span_notice("You pour the potion onto [target], and the fluid solidifies into a copy of it!"))
 	qdel(src)
 	return
@@ -183,7 +183,7 @@ Slimecrossing Potions
 	icon = 'icons/obj/chemical.dmi'
 	icon_state = "potsilver"
 
-/obj/item/slimepotion/slime_reviver/attack(mob/living/simple_animal/slime/M, mob/user)
+/obj/item/slimepotion/slime_reviver/attack(mob/living/basic/slime/M, mob/user)
 	if(!isslime(M))
 		to_chat(user, span_warning("The potion only works on slimes!"))
 		return ..()
@@ -207,7 +207,7 @@ Slimecrossing Potions
 	icon = 'icons/obj/chemical.dmi'
 	icon_state = "potcyan"
 
-/obj/item/slimepotion/slime/chargedstabilizer/attack(mob/living/simple_animal/slime/M, mob/user)
+/obj/item/slimepotion/slime/chargedstabilizer/attack(mob/living/basic/slime/M, mob/user)
 	if(!isslime(M))
 		to_chat(user, span_warning("The stabilizer only works on slimes!"))
 		return ..()

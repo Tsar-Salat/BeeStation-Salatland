@@ -67,9 +67,9 @@
 		return
 	var/aggression = min(((damage / 800) * (internal_energy / 2500)), 1.0) * 100
 	if(damage >= 300)
-		playsound(src, "smdelam", max(50, aggression), FALSE, 40, 30, falloff_distance = 10)
+		playsound(src, /datum/sound_effect/sm_delam, max(50, aggression), FALSE, 40, 30, falloff_distance = 10)
 	else
-		playsound(src, "smcalm", max(50, aggression), FALSE, 25, 25, falloff_distance = 10)
+		playsound(src, /datum/sound_effect/sm_calm, max(50, aggression), FALSE, 25, 25, falloff_distance = 10)
 	var/next_sound = round((100 - aggression) * 5)
 	last_accent_sound = world.time + max(SUPERMATTER_ACCENT_SOUND_MIN_COOLDOWN, next_sound)
 
@@ -174,7 +174,7 @@
 		if(ANOMALY_HALLUCINATION)
 			new /obj/effect/anomaly/hallucination(local_turf, has_changed_lifespan ? rand(15 SECONDS, 25 SECONDS) : null, FALSE)
 		if(ANOMALY_VORTEX)
-			new /obj/effect/anomaly/bhole(local_turf, 2 SECONDS, FALSE)
+			new /obj/effect/anomaly/vortex(local_turf, 2 SECONDS, FALSE)
 		if(ANOMALY_BIOSCRAMBLER)
 			new /obj/effect/anomaly/bioscrambler(local_turf, null, FALSE)
 

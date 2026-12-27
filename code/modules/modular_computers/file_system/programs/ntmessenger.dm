@@ -113,7 +113,7 @@
 			if(!in_range(computer, usr_mob) || computer.loc != usr_mob)
 				return
 			var/new_ringtone = stripped_input(usr, "Enter a new ringtone", "Ringtone", ringtone, 20)
-			if(!new_ringtone)
+			if(!new_ringtone || !computer) // Our drive may have been removed while they were typing
 				return
 			if(SEND_SIGNAL(computer, COMSIG_TABLET_CHANGE_RINGTONE, usr_mob, new_ringtone) & COMPONENT_STOP_RINGTONE_CHANGE)
 				ui.close(can_be_suspended = FALSE)
@@ -165,7 +165,7 @@
 			for(var/obj/item/modular_computer/mc in GetViewableDevices())
 				targets += mc
 
-			if(targets.len > 0)
+			if(length(targets))
 				if(last_text_everyone && world.time < (last_text_everyone + PDA_SPAM_DELAY * drive.spam_delay))
 					computer.balloon_alert_to_viewers("Send To All function is still on cooldown. Enabled in [(last_text_everyone + PDA_SPAM_DELAY * drive.spam_delay - world.time)/10] seconds.")
 					to_chat(usr, span_warning("Send To All function is still on cooldown. Enabled in [(last_text_everyone + PDA_SPAM_DELAY * drive.spam_delay - world.time)/10] seconds."))
@@ -220,7 +220,7 @@
 			if(!length(user.aicamera.stored))
 				to_chat(user, span_notice("ERROR: No stored photos located."))
 				if(ringer_status)
-					playsound(computer, 'sound/machines/terminal_error.ogg', 15, TRUE)
+					playsound(computer, 'sound/machines/terminal/terminal_error.ogg', 15, TRUE)
 				return
 			var/datum/picture/selected_photo = user.aicamera.selectpicture(user, title = "Select Message Attachment")
 			if(!istype(selected_photo, /datum/picture))
@@ -240,7 +240,7 @@
 
 	data["owner"] = computer.saved_identification
 	// Convert the photo object into a file so it can be rendered properly in Show Messages
-	for(var/list/message as() in messages)
+	for(var/list/message as anything in messages)
 		var/datum/picture/pic = message["photo_obj"]
 		if(!message["photo"] && istype(pic))
 			message["photo"] = pda_rsc_image(pic, message["ref"], user)
@@ -288,18 +288,18 @@
 	var/message = null
 
 	if(mime_mode)
-		message = emoji_sanitize(tgui_input_emoji(user, "NT Messaging"))
+		message = sanitize(emoji_sanitize(tgui_input_emoji(user, "NT Messaging")))
 	else
 		message = tgui_input_text(user, "Enter a message", "NT Messaging[target_name ? " ([target_name])" : ""]")
 
-	if (!message || !sending_and_receiving)
+	if (!message || !sending_and_receiving || !computer)
 		return
-	if(!user.canUseTopic(computer, BE_CLOSE))
+	if(!user.can_perform_action(computer))
 		return
-	return sanitize(message)
+	return message
 
 /datum/computer_file/program/messenger/proc/send_message(mob/living/user, list/obj/item/modular_computer/targets, everyone = FALSE, fake_name = null, fake_job = null, multi_delay = 0)
-	if(!targets.len)
+	if(!length(targets))
 		return FALSE
 	var/target_name = length(targets) == 1 ? targets[1].saved_identification : "Everyone"
 	var/message = msg_input(user, target_name)
@@ -335,7 +335,7 @@
 	var/datum/signal/subspace/messaging/tablet_msg/signal = new(computer, list(
 		"name" = fake_name || computer.saved_identification,
 		"job" = fake_job || computer.saved_job,
-		"message" = html_decode(message),
+		"message" = message,
 		"ref" = REF(computer),
 		"targets" = targets,
 		"emojis" = allow_emojis,
@@ -349,7 +349,7 @@
 	if (!signal.data["done"])
 		to_chat(user, span_notice("ERROR: Server isn't responding."))
 		if(ringer_status)
-			playsound(computer, 'sound/machines/terminal_error.ogg', 15, TRUE)
+			playsound(computer, 'sound/machines/terminal/terminal_error.ogg', 15, TRUE)
 		return FALSE
 
 	var/target_text = signal.format_target()
@@ -426,10 +426,11 @@
 	else if(computer)
 		L = get(computer, /mob/living/silicon)
 
-	if(L && (L.stat == CONSCIOUS || L.stat == SOFT_CRIT))
+	if(L && L.stat < UNCONSCIOUS && L.is_literate())
 		var/reply = "(<a href='byond://?src=[REF(src)];choice=Message;skiprefresh=1;target=[signal.data["ref"]]'>Reply</a>)"
 		var/hrefstart
 		var/hrefend
+
 		if (isAI(L))
 			hrefstart = "<a href='byond://?src=[REF(L)];track=[html_encode(signal.data["name"])]'>"
 			hrefend = "</a>"
@@ -443,14 +444,13 @@
 
 		to_chat(L, span_infoplain("[icon2html(src)] <b>PDA message from [hrefstart][signal.data["name"]] ([signal.data["job"]])[hrefend], </b>[inbound_message] [reply]"))
 
-
 	if (ringer_status)
 		computer.ring(ringtone)
 
 /// topic call that answers to people pressing "(Reply)" in chat
 /datum/computer_file/program/messenger/Topic(href, href_list)
 	..()
-	if(QDELETED(src))
+	if(QDELETED(src) || !computer)
 		return
 	// Open messenger in the background
 	if(!computer.enabled)
@@ -459,7 +459,7 @@
 	if(computer.active_program != src)
 		if(!computer.open_program(usr, src, in_background = TRUE))
 			return
-	if(!href_list["close"] && usr.canUseTopic(computer, BE_CLOSE, FALSE, NO_TK))
+	if(!href_list["close"] && usr.can_perform_action(computer, FORBID_TELEKINESIS_REACH))
 		switch(href_list["choice"])
 			if("Message")
 				send_message(usr, list(locate(href_list["target"])))

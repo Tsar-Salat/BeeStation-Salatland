@@ -21,7 +21,7 @@
 
 /datum/ntnet_conversation/Destroy()
 	SSmodular_computers.chat_channels.Remove(src)
-	for(var/datum/computer_file/program/chatclient/chatterbox as() in (active_clients | offline_clients | muted_clients))
+	for(var/datum/computer_file/program/chatclient/chatterbox as anything in (active_clients | offline_clients | muted_clients))
 		purge_client(chatterbox)
 	return ..()
 
@@ -81,16 +81,16 @@
 		return
 	if(muted in muted_clients)
 		muted_clients.Remove(muted)
-		muted.computer.alert_call(muted, "You have been unmuted from [title]!", 'sound/machines/ping.ogg')
+		muted.computer?.alert_call(muted, "You have been unmuted from [title]!", 'sound/machines/ping.ogg')
 	else
 		muted_clients.Add(muted)
-		muted.computer.alert_call(muted, "You have been muted from [title]!")
+		muted.computer?.alert_call(muted, "You have been muted from [title]!")
 
 /datum/ntnet_conversation/proc/ping_user(datum/computer_file/program/chatclient/pinger, datum/computer_file/program/chatclient/pinged)
 	if(pinger in muted_clients)
 		return
 	add_status_message("[pinger.username] pinged [pinged.username].")
-	pinged.computer.alert_call(pinged, "You have been pinged in [title] by [pinger.username]!", 'sound/machines/ping.ogg')
+	pinged.computer?.alert_call(pinged, "You have been pinged in [title] by [pinger.username]!", 'sound/machines/ping.ogg')
 
 /datum/ntnet_conversation/proc/changeop(datum/computer_file/program/chatclient/newop)
 	if(istype(newop))

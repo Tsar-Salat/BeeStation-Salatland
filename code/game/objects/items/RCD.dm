@@ -66,7 +66,7 @@ RLD
 	silo_mats = null
 	return ..()
 
-/obj/item/construction/attackby(obj/item/W, mob/user, params)
+/obj/item/construction/attackby(obj/item/W, mob/user, list/modifiers)
 	if(istype(W, /obj/item/rcd_upgrade))
 		install_upgrade(W, user)
 		return TRUE
@@ -146,6 +146,8 @@ RLD
 		update_appearance()
 		return TRUE
 	else
+		if(silo_mats.silo && !silo_mats.silo.can_user_access(user))
+			return FALSE
 		var/list/matlist = list(SSmaterials.GetMaterialRef(/datum/material/iron) = 500)
 		if(silo_mats.on_hold())
 			if(user)
@@ -160,13 +162,15 @@ RLD
 			return FALSE
 
 		silo_mats.mat_container.use_materials(matlist, amount)
-		silo_mats.silo_log(src, "consume", -amount, "build", matlist)
+		silo_mats.silo_log(src, "consume", -amount, "build", matlist, user)
 		return TRUE
 
 /obj/item/construction/proc/checkResource(amount, mob/user)
 	if(!silo_link || !silo_mats || !silo_mats.mat_container)
 		. = matter >= amount
 	else
+		if(silo_mats.silo && !silo_mats.silo.can_user_access(user))
+			return FALSE
 		if(silo_mats.on_hold())
 			if(user)
 				to_chat(user, "Mineral access is on hold, please contact the quartermaster.")
@@ -175,7 +179,7 @@ RLD
 	if(!. && user)
 		to_chat(user, no_ammo_message)
 		if(has_ammobar)
-			flick("[icon_state]_empty", src)	//somewhat hacky thing to make RCDs with ammo counters actually have a blinking yellow light
+			z_flick("[icon_state]_empty", src)	//somewhat hacky thing to make RCDs with ammo counters actually have a blinking yellow light
 	return .
 
 /obj/item/construction/proc/range_check(atom/A, mob/user)
@@ -261,7 +265,7 @@ GLOBAL_VAR_INIT(icon_holographic_window, init_holographic_window())
 	. = ..()
 	AddElement(/datum/element/openspace_item_click_handler)
 
-/obj/item/construction/rcd/handle_openspace_click(turf/target, mob/user, proximity_flag, click_parameters)
+/obj/item/construction/rcd/handle_openspace_click(turf/target, mob/user, proximity_flag, list/modifiers)
 	if(proximity_flag)
 		mode = RCD_FLOORWALL
 		rcd_create(target, user)
@@ -310,6 +314,7 @@ GLOBAL_VAR_INIT(icon_holographic_window, init_holographic_window())
 
 		var/obj/effect/rcd_hologram/hologram = new(surrounding_turf)
 		hologram.icon = hologram_icon
+		hologram.makeHologram()
 		animate(hologram, alpha = 0, time = fade_time, easing = CIRCULAR_EASING | EASE_IN)
 
 /obj/effect/rcd_hologram
@@ -333,7 +338,7 @@ GLOBAL_VAR_INIT(icon_holographic_window, init_holographic_window())
 	set category = "Object"
 	set src in view(1)
 
-	if(!usr.canUseTopic(src, BE_CLOSE))
+	if(!usr.can_perform_action(src))
 		return
 
 	toggle_window_glass(usr)
@@ -343,7 +348,7 @@ GLOBAL_VAR_INIT(icon_holographic_window, init_holographic_window())
 	set category = "Object"
 	set src in view(1)
 
-	if(!usr.canUseTopic(src, BE_CLOSE))
+	if(!usr.can_perform_action(src))
 		return
 
 	toggle_window_size(usr)
@@ -726,7 +731,7 @@ GLOBAL_VAR_INIT(icon_holographic_window, init_holographic_window())
 	else
 		return FALSE
 
-/obj/item/construction/rcd/pre_attack(atom/A, mob/user, params)
+/obj/item/construction/rcd/pre_attack(atom/A, mob/user, list/modifiers)
 	. = ..()
 	mode = construction_mode
 	if(!A.rcd_vals(user, src))
@@ -734,7 +739,7 @@ GLOBAL_VAR_INIT(icon_holographic_window, init_holographic_window())
 	rcd_create(A, user)
 	return FALSE
 
-/obj/item/construction/rcd/pre_attack_secondary(atom/target, mob/living/user, params)
+/obj/item/construction/rcd/pre_attack_secondary(atom/target, mob/living/user, list/modifiers)
 	. = ..()
 	mode = RCD_DECONSTRUCT
 	if(!target.rcd_vals(user, src))
@@ -754,7 +759,7 @@ GLOBAL_VAR_INIT(icon_holographic_window, init_holographic_window())
 /obj/item/construction/rcd/update_overlays()
 	. = ..()
 	if(has_ammobar)
-		var/ratio = CEILING((matter / max_matter) * ammo_sections, 1)
+		var/ratio = ceil((matter / max_matter) * ammo_sections)
 		. += "[icon_state]_charge[ratio]"
 
 /obj/item/construction/rcd/Initialize(mapload)
@@ -855,7 +860,7 @@ GLOBAL_VAR_INIT(icon_holographic_window, init_holographic_window())
 	if(range_check(A,user))
 		pre_attack(A, user)
 
-/obj/item/construction/rcd/arcd/afterattack_secondary(atom/target, mob/user, proximity_flag, click_parameters)
+/obj/item/construction/rcd/arcd/afterattack_secondary(atom/target, mob/user, proximity_flag, list/modifiers)
 	if(range_check(target,user))
 		pre_attack_secondary(target, user)
 	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
@@ -866,7 +871,7 @@ GLOBAL_VAR_INIT(icon_holographic_window, init_holographic_window())
 	if(.)
 		user.Beam(A,icon_state="rped_upgrade", time = delay_mod * 5 SECONDS) //5 SECONDS * 0.6 = 3 seconds
 
-/obj/item/construction/rcd/arcd/handle_openspace_click(turf/target, mob/user, proximity_flag, click_parameters)
+/obj/item/construction/rcd/arcd/handle_openspace_click(turf/target, mob/user, proximity_flag, list/modifiers)
 	if(ranged && range_check(target, user))
 		mode = RCD_FLOORWALL
 		rcd_create(target, user)
@@ -1025,7 +1030,7 @@ GLOBAL_VAR_INIT(icon_holographic_window, init_holographic_window())
 				G.color = color_choice
 				G.light_color = G.color
 				G.throw_at(A, 9, 3, user)
-				G.on = TRUE
+				G.light_on = TRUE
 				G.update_brightness()
 				return TRUE
 			return FALSE

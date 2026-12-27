@@ -1,7 +1,4 @@
-import { sortBy } from 'common/collections';
-import { capitalize } from 'common/string';
-
-import { useBackend, useLocalState } from '../backend';
+import { sortBy } from 'es-toolkit';
 import {
   Blink,
   Box,
@@ -14,9 +11,12 @@ import {
   Section,
   Stack,
   Tabs,
-  TextArea,
   Tooltip,
-} from '../components';
+} from 'tgui-core/components';
+import { capitalize } from 'tgui-core/string';
+
+import { useBackend, useLocalState } from '../backend';
+import { TextArea } from '../components';
 import { Window } from '../layouts';
 import { sanitizeText } from '../sanitize';
 import { StatusDisplayControls } from './common/StatusDisplayControls';
@@ -32,11 +32,10 @@ const ILLEGAL_SHUTTLE_NOTICE =
   'Warning: Safety features disabled. This shuttle is uncertified. Order at your own peril.';
 
 const sortShuttles = (shuttles) =>
-  sortBy(
-    shuttles,
+  sortBy(shuttles, [
     (shuttle) => !shuttle.illegal,
     (shuttle) => shuttle.creditCost,
-  );
+  ]);
 
 const AlertButton = (props) => {
   const { act, data } = useBackend();
@@ -89,7 +88,7 @@ const MessageModal = (props) => {
             height="20vh"
             backgroundColor="black"
             textColor="white"
-            onInput={(_, value) => {
+            onChange={(value) => {
               setInput(value.substring(0, maxMessageLength));
             }}
             value={input}

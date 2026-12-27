@@ -45,16 +45,15 @@
 /obj/machinery/microwave/Destroy()
 	eject()
 	QDEL_NULL(soundloop)
-	if(wires)
-		QDEL_NULL(wires)
-	. = ..()
+	return ..()
 
 /obj/machinery/microwave/RefreshParts()
+	. = ..()
 	efficiency = 0
-	for(var/obj/item/stock_parts/micro_laser/M in component_parts)
-		efficiency += M.rating
-	for(var/obj/item/stock_parts/matter_bin/M in component_parts)
-		max_n_of_items = 10 * M.rating
+	for(var/datum/stock_part/micro_laser/M in component_parts)
+		efficiency += M.tier
+	for(var/datum/stock_part/matter_bin/M in component_parts)
+		max_n_of_items = 10 * M.tier
 		break
 
 /obj/machinery/microwave/examine(mob/user)
@@ -117,11 +116,9 @@
 	for (var/atom/movable/ingredient as anything in ingredients)
 		var/image/ingredient_overlay = image(ingredient, src)
 
-		var/icon/ingredient_icon = icon(ingredient.icon, ingredient.icon_state)
-
 		ingredient_overlay.transform = ingredient_overlay.transform.Scale(
-			MICROWAVE_INGREDIENT_OVERLAY_SIZE / ingredient_icon.Width(),
-			MICROWAVE_INGREDIENT_OVERLAY_SIZE / ingredient_icon.Height(),
+			MICROWAVE_INGREDIENT_OVERLAY_SIZE / ingredient.get_cached_width(),
+			MICROWAVE_INGREDIENT_OVERLAY_SIZE / ingredient.get_cached_height(),
 		)
 
 		ingredient_overlay.pixel_y = -4
@@ -180,7 +177,16 @@
 
 	return ..()
 
-/obj/machinery/microwave/attackby(obj/item/O, mob/living/user, params)
+/obj/machinery/microwave/wash(clean_types)
+	. = ..()
+	if(operating || !(clean_types & CLEAN_SCRUB))
+		return .
+
+	dirty = 0
+	update_icon()
+	. |= COMPONENT_CLEANED|COMPONENT_CLEANED_GAIN_XP
+
+/obj/machinery/microwave/attackby(obj/item/O, mob/living/user, list/modifiers)
 	if(operating)
 		return
 	if(default_deconstruction_crowbar(O))
@@ -200,7 +206,7 @@
 			user.visible_message("[user] starts to fix part of \the [src].", span_notice("You start to fix part of \the [src]..."))
 			if(O.use_tool(src, user, 20))
 				user.visible_message("[user] fixes part of \the [src].", span_notice("You fix part of \the [src]."))
-				broken = 1 // Fix it a bit
+				broken = TRUE // Fix it a bit
 		else if(broken == 1 && O.tool_behaviour == TOOL_WELDER) // If it's broken and they're doing the wrench
 			user.visible_message("[user] starts to fix part of \the [src].", span_notice("You start to fix part of \the [src]..."))
 			if(O.use_tool(src, user, 20))
@@ -212,30 +218,6 @@
 			to_chat(user, span_warning("It's broken!"))
 			return TRUE
 		return
-
-	if(istype(O, /obj/item/reagent_containers/spray))
-		var/obj/item/reagent_containers/spray/clean_spray = O
-		if(clean_spray.reagents.has_reagent(/datum/reagent/space_cleaner, clean_spray.amount_per_transfer_from_this))
-			clean_spray.reagents.remove_reagent(/datum/reagent/space_cleaner, clean_spray.amount_per_transfer_from_this,1)
-			playsound(loc, 'sound/effects/spray3.ogg', 50, 1, -6)
-			user.visible_message("[user] has cleaned \the [src].", span_notice("You clean \the [src]."))
-			dirty = 0
-			update_icon()
-		else
-			to_chat(user, span_warning("You need more space cleaner!"))
-		return TRUE
-
-	if(istype(O, /obj/item/soap) || istype(O, /obj/item/reagent_containers/cup/rag))
-		var/cleanspeed = 50
-		if(istype(O, /obj/item/soap))
-			var/obj/item/soap/used_soap = O
-			cleanspeed = used_soap.cleanspeed
-		user.visible_message("[user] starts to clean \the [src].", span_notice("You start to clean \the [src]..."))
-		if(do_after(user, cleanspeed, target = src))
-			user.visible_message("[user] has cleaned \the [src].", span_notice("You clean \the [src]."))
-			dirty = 0
-			update_icon()
-		return TRUE
 
 	if(dirty == 100) // The microwave is all dirty so can't be used!
 		to_chat(user, span_warning("\The [src] is dirty!"))
@@ -274,14 +256,22 @@
 	..()
 
 /obj/machinery/microwave/attack_hand_secondary(mob/user, list/modifiers)
-	if(user.canUseTopic(src, !issilicon(usr)))
+	if(user.can_perform_action(src, ALLOW_SILICON_REACH))
+		if(!length(ingredients))
+			balloon_alert(user, "it's empty!")
+			return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+
 		cook(user)
+
 	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
 /obj/machinery/microwave/ui_interact(mob/user)
 	. = ..()
 
-	if(operating || panel_open || !anchored || !user.canUseTopic(src, !issilicon(user)))
+	if(!anchored)
+		balloon_alert(user, "not secured!")
+		return
+	if(operating || panel_open || !user.can_perform_action(src, ALLOW_SILICON_REACH))
 		return
 	if(isAI(user) && (machine_stat & NOPOWER))
 		return
@@ -296,7 +286,7 @@
 	var/choice = show_radial_menu(user, src, isAI(user) ? ai_radial_options : radial_options, require_near = !issilicon(user))
 
 	// post choice verification
-	if(operating || panel_open || !anchored || !user.canUseTopic(src, !issilicon(user)))
+	if(operating || panel_open || !anchored || !user.can_perform_action(src, ALLOW_SILICON_REACH))
 		return
 	if(isAI(user) && (machine_stat & NOPOWER))
 		return
@@ -390,8 +380,14 @@
 				pre_success()
 		return
 	time--
-	use_power(500)
+	use_power(active_power_usage)
 	addtimer(CALLBACK(src, PROC_REF(loop), type, time, wait), wait)
+
+/obj/machinery/microwave/power_change()
+	. = ..()
+	if((machine_stat & NOPOWER) && operating)
+		pre_fail()
+		eject()
 
 /obj/machinery/microwave/proc/loop_finish(mob/user)
 	operating = FALSE

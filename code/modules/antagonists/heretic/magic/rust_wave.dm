@@ -85,13 +85,13 @@
 	alpha = 180
 	damage = 30
 	damage_type = TOX
-	hitsound = 'sound/weapons/punch3.ogg'
+	hitsound = 'sound/weapons/punch/punch3.ogg'
 	trigger_range = 0
 	//ignored_factions = list(FACTION_HERETIC) I am not touching projectile code with a ten metre pole
 	range = 15
 	speed = 1
 
-/obj/projectile/magic/aoe/rust_wave/Moved(atom/OldLoc, Dir)
+/obj/projectile/magic/aoe/rust_wave/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change = TRUE)
 	. = ..()
 	playsound(src, 'sound/items/welder.ogg', 75, TRUE)
 	var/list/turflist = list()

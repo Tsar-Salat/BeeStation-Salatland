@@ -5,9 +5,6 @@
 	space_level.generating = FALSE
 
 /proc/_generate_exoplanet(center_z, datum/exoplanet_biome/biome)
-
-	SSair.pause_z(center_z)
-
 	var/perlin_noise_scale = 65
 	var/river_height = 0.25
 	var/beach_height = 0.32
@@ -16,7 +13,7 @@
 	var/seed = rand(0, 999999)
 	var/area/new_area = new biome.area_type
 	new_area.setup("Alien Planet")
-	for(var/turf/T as() in block(locate(1, 1, center_z), locate(world.maxx, world.maxy, center_z)))
+	for(var/turf/T as anything in block(locate(1, 1, center_z), locate(world.maxx, world.maxy, center_z)))
 		var/area/old_area = T.loc
 		if(istype(old_area, /area/misc/space) && new_area)
 			T.change_area(old_area, new_area)
@@ -52,5 +49,3 @@
 			T.baseturfs = list(biome.plains_type, biome.river_type)
 		CHECK_TICK
 	new_area.update_areasize()
-
-	SSair.unpause_z(center_z)

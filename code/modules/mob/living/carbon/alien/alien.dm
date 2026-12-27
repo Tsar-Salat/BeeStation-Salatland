@@ -3,6 +3,7 @@
 	name = "alien"
 	icon = 'icons/mob/alien.dmi'
 	gender = FEMALE //All xenos are girls!!
+	move_intents = list(/datum/move_intent/walk, /datum/move_intent/run) //no stamina to pay for sprinting
 	dna = null
 	faction = list(FACTION_ALIEN)
 	sight = SEE_MOBS
@@ -12,7 +13,7 @@
 	bubble_icon = "alien"
 	type_of_meat = /obj/item/food/meat/slab/xeno
 	status_flags = CANUNCONSCIOUS|CANPUSH
-	gib_type = /obj/effect/decal/cleanable/xenoblood/xgibs
+	gib_type = /obj/effect/decal/cleanable/blood/gibs/xeno
 	unique_name = 1
 	mobchatspan = "alienmobsay"
 
@@ -20,7 +21,6 @@
 	heat_protection = 0.5 // minor heat insulation
 
 	var/leaping = FALSE
-	var/move_delay_add = 0 // movement delay to add
 
 /mob/living/carbon/alien/Initialize(mapload)
 	add_verb(/mob/living/proc/mob_sleep)
@@ -67,42 +67,37 @@
 	else
 		clear_alert("alien_fire")
 
-/mob/living/carbon/alien/reagent_check(datum/reagent/R, delta_time, times_fired) //can metabolize all reagents
-	return FALSE
+/mob/living/carbon/alien/get_bloodtype()
+	RETURN_TYPE(/datum/blood_type)
+	return get_blood_type(BLOOD_TYPE_XENO)
 
-/mob/living/carbon/alien/getTrail()
-	if(getBruteLoss() < 200)
-		return pick (list("xltrails_1", "xltrails2"))
-	else
-		return pick (list("xttrails_1", "xttrails2"))
 /*----------------------------------------
 Proc: AddInfectionImages()
 Des: Gives the client of the alien an image on each infected mob.
 ----------------------------------------*/
 /mob/living/carbon/alien/proc/AddInfectionImages()
-	if(!client)
+	if (!client)
 		return
-	for(var/i in GLOB.mob_living_list)
-		var/mob/living/L = i
-		if(HAS_TRAIT(L, TRAIT_XENO_HOST))
-			var/obj/item/organ/body_egg/alien_embryo/A = L.get_organ_by_type(/obj/item/organ/body_egg/alien_embryo)
-			if(A)
-				var/I = image('icons/mob/alien.dmi', loc = L, icon_state = "infected[A.stage]")
-				client.images += I
 
+	for (var/mob/living/target as anything in GLOB.mob_living_list)
+		if(HAS_TRAIT(target, TRAIT_XENO_HOST))
+			var/obj/item/organ/body_egg/alien_embryo/embryo = target.get_organ_by_type(/obj/item/organ/body_egg/alien_embryo)
+			if(embryo)
+				client.images += image('icons/mob/alien.dmi', loc = target, icon_state = "infected[embryo.stage]")
 
 /*----------------------------------------
 Proc: RemoveInfectionImages()
 Des: Removes all infected images from the alien.
 ----------------------------------------*/
 /mob/living/carbon/alien/proc/RemoveInfectionImages()
-	if(client)
-		for(var/image/I in client.images)
-			var/searchfor = "infected"
-			if(findtext(I.icon_state, searchfor, 1, length(searchfor) + 1))
-				client.images -= I
-				qdel(I)
-	return
+	if(!client)
+		return
+	var/list/image/to_remove
+	for(var/image/client_image as anything in client.images)
+		var/searchfor = "infected"
+		if(findtext(client_image.icon_state, searchfor, 1, length(searchfor) + 1))
+			to_remove += client_image
+	client.images -= to_remove
 
 /mob/living/carbon/alien/canBeHandcuffed()
 	if(num_hands < 2)

@@ -28,6 +28,7 @@
 	new /obj/item/storage/backpack/duffelbag(src)
 	new /obj/item/storage/backpack/explorer(src)
 	new /obj/item/storage/backpack/satchel/explorer(src)
+	new /obj/item/storage/backpack/messenger/explorer(src)
 	new /obj/item/clothing/under/plasmaman/mining(src)
 	new /obj/item/clothing/under/plasmaman/mining(src)
 	new /obj/item/clothing/under/plasmaman/mining(src)
@@ -45,7 +46,7 @@
 	new /obj/item/clothing/gloves/color/black(src)
 
 /obj/structure/closet/secure_closet/miner
-	name = "miner's equipment"
+	name = "miner's equipment locker"
 	icon_state = "mining"
 	req_access = list(ACCESS_MINING)
 

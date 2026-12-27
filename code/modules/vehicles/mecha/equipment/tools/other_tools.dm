@@ -9,7 +9,7 @@
 	desc = "An exosuit module that allows exosuits to teleport to any position in view."
 	icon_state = "mecha_teleport"
 	equip_cooldown = 150
-	energy_drain = 1000
+	energy_drain = 10 KILOWATT
 	range = MECHA_RANGED
 
 /obj/item/mecha_parts/mecha_equipment/teleporter/action(mob/source, atom/target, list/modifiers)
@@ -30,7 +30,7 @@
 	desc = "An exosuit module that allows generating of small quasi-stable wormholes, allowing for long-range innaccurate teleportation."
 	icon_state = "mecha_wholegen"
 	equip_cooldown = 50
-	energy_drain = 300
+	energy_drain = 3 KILOWATT
 	range = MECHA_RANGED
 
 
@@ -72,7 +72,7 @@
 	desc = "An exosuit mounted Gravitational Catapult."
 	icon_state = "mecha_teleport"
 	equip_cooldown = 10
-	energy_drain = 100
+	energy_drain = 1 KILOWATT
 	range = MECHA_MELEE|MECHA_RANGED
 	///Which atom we are movable_target onto for
 	var/atom/movable/movable_target
@@ -150,6 +150,7 @@
 //////////////////////////// ARMOR BOOSTER MODULES //////////////////////////////////////////////////////////
 
 /obj/item/mecha_parts/mecha_equipment/armor
+	abstract_type = /obj/item/mecha_parts/mecha_equipment/armor
 	equipment_slot = MECHA_ARMOR
 	///short protection name to display in the UI
 	var/protect_name = "you're mome"
@@ -175,7 +176,7 @@
 	armor_mod = /datum/armor/mecha_equipment_ccw_boost
 
 /datum/armor/mecha_equipment_ccw_boost
-	melee = 15
+	melee = 20
 	acid = 15
 
 /obj/item/mecha_parts/mecha_equipment/armor/antiproj_armor_booster
@@ -187,8 +188,8 @@
 	armor_mod = /datum/armor/mecha_equipment_ranged_boost
 
 /datum/armor/mecha_equipment_ranged_boost
-	bullet = 10
-	laser = 10
+	bullet = 15
+	laser = 15
 
 
 ////////////////////////////////// REPAIR DROID //////////////////////////////////////////////////
@@ -198,7 +199,8 @@
 	name = "exosuit repair droid"
 	desc = "An automated repair droid for exosuits. Scans for damage and repairs it. Can fix almost all types of external or internal damage."
 	icon_state = "repair_droid"
-	energy_drain = 50
+	unstackable = TRUE
+	energy_drain = 500 WATT
 	range = 0
 	can_be_toggled = TRUE
 	active = FALSE
@@ -286,7 +288,7 @@
 	/// Fuel used per second while actively generating
 	var/fuelrate_active = 100
 	/// Energy recharged per second
-	var/rechargerate = 10
+	var/rechargerate = 100 WATT
 
 /obj/item/mecha_parts/mecha_equipment/generator/Initialize(mapload)
 	. = ..()
@@ -322,7 +324,7 @@
 			log_message("Deactivated.", LOG_MECHA)
 		return TRUE
 
-/obj/item/mecha_parts/mecha_equipment/generator/attackby(weapon, mob/user, params)
+/obj/item/mecha_parts/mecha_equipment/generator/attackby(weapon, mob/user, list/modifiers)
 	. = ..()
 	load_fuel(weapon, user)
 
@@ -342,7 +344,7 @@
 		to_chat(user, "[icon2html(src, user)][span_warning("[fuel] traces in target minimal! [P] cannot be used as fuel.")]")
 		return
 
-/obj/item/mecha_parts/mecha_equipment/generator/attackby(weapon,mob/user, params)
+/obj/item/mecha_parts/mecha_equipment/generator/attackby(weapon,mob/user, list/modifiers)
 	load_fuel(weapon)
 
 /obj/item/mecha_parts/mecha_equipment/generator/process(delta_time)
@@ -374,7 +376,7 @@
 	max_fuel = 50000
 	fuelrate_idle = 5
 	fuelrate_active = 15
-	rechargerate = 25
+	rechargerate = 250 WATT
 
 	/// How much radiation we release per second while active
 	var/radrate = 1
@@ -513,8 +515,7 @@
 		name = existing_equip.name
 		icon = existing_equip.icon
 		icon_state = existing_equip.icon_state
-		existing_equip.detach()
-		existing_equip.Destroy()
+		qdel(existing_equip)
 		user.visible_message(span_notice("[user] hollows out [src] and puts something in."), span_notice("You attach the concealed weapon bay to [mech] within the shell of [src]."))
 	else
 		user.visible_message(span_notice("[user] attaches [src] to [mech]."), span_notice("You attach [src] to [mech]."))

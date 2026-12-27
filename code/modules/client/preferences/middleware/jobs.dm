@@ -17,7 +17,7 @@
 	if (level != null && level != JP_LOW && level != JP_MEDIUM && level != JP_HIGH)
 		return FALSE
 
-	var/datum/job/job = SSjob.GetJob(job_title)
+	var/datum/job/job = SSjob.get_job(job_title)
 
 	if (isnull(job))
 		return FALSE
@@ -41,7 +41,7 @@
 	var/list/departments = list()
 	var/list/jobs = list()
 
-	for (var/datum/job/job as anything in SSjob.occupations)
+	for (var/datum/job/job as anything in SSjob.joinable_occupations)
 		if(!job.show_in_prefs)
 			continue
 		if(!(job.job_flags & JOB_NEW_PLAYER_JOINABLE)) // job is locked, check if it's only because of map
@@ -58,14 +58,11 @@
 			continue
 
 		var/datum/department_group/dept = SSdepartment.department_assoc[department_id]
-		var/department_name = dept ? dept.dept_name : department_id // a bit of hardcoding. Captain/Assistant department doesn't exist, but it has a fancy theme in TGUI side.
+		var/department_name = dept?.department_name || department_id // a bit of hardcoding. Captain/Assistant department doesn't exist, but it has a fancy theme in TGUI side.
 		if (isnull(departments[department_id]))
-			var/department_head_jobname = job.department_head_for_prefs || job.department_head
-			if(islist(department_head_jobname) && length(department_head_jobname))
-				department_head_jobname = department_head_jobname[1]
-			if(length(department_head_jobname))
+			if(length(job.department_head_for_prefs))
 				departments[department_id] = list(
-					"head" = department_head_jobname,
+					"head" = job.department_head_for_prefs,
 				)
 			else
 				departments[department_id] = list()
@@ -107,7 +104,7 @@
 	var/list/job_days_left = list()
 	var/list/job_required_experience = list()
 
-	for (var/datum/job/job as anything in SSjob.occupations)
+	for (var/datum/job/job as anything in SSjob.all_occupations)
 		if(!job.show_in_prefs)
 			continue
 		var/required_playtime_remaining = job.required_playtime_remaining(user.client)
@@ -133,7 +130,7 @@
 /datum/preference_middleware/jobs/proc/get_job_bans(mob/user)
 	var/list/data = list()
 
-	for (var/datum/job/job as anything in SSjob.occupations)
+	for (var/datum/job/job as anything in SSjob.all_occupations)
 		if (is_banned_from(user.client?.ckey, job.title))
 			data += job.title
 

@@ -51,7 +51,7 @@
 	rogue_types = list(/datum/nanite_program/shocking, /datum/nanite_program/nerve_decay)
 
 /datum/nanite_program/stun/on_trigger(comm_message)
-	playsound(host_mob, "sparks", 75, TRUE, -1)
+	playsound(host_mob, /datum/sound_effect/sparks, 75, TRUE, -1)
 	host_mob.Paralyze(80)
 
 /datum/nanite_program/pacifying
@@ -162,7 +162,7 @@
 	trigger_cooldown = 20
 	rogue_types = list(/datum/nanite_program/brain_misfire, /datum/nanite_program/brain_decay)
 	var/notice_colour = "#6c8086"
-	COOLDOWN_STATIC_DECLARE(ghost_notification_time) // to prevent ghost spam
+	STATIC_COOLDOWN_DECLARE(ghost_notification_time) // to prevent ghost spam
 
 /datum/nanite_program/comm/voice/register_extra_settings()
 	. = ..()
@@ -282,7 +282,7 @@
 			if("Health")
 				extra_settings[NES_HALLUCINATION_DETAIL] = new /datum/nanite_extra_setting/type("random", list("random","critical","dead","healthy"))
 			if("Alert")
-				extra_settings[NES_HALLUCINATION_DETAIL] = new /datum/nanite_extra_setting/type("random", list("random","not_enough_oxy","not_enough_tox","not_enough_co2","too_much_oxy","too_much_co2","too_much_tox","newlaw","nutrition","charge","gravity","fire","locked","hacked","temphot","tempcold","pressure"))
+				extra_settings[NES_HALLUCINATION_DETAIL] = new /datum/nanite_extra_setting/type("random", list("random",ALERT_NOT_ENOUGH_OXYGEN,ALERT_NOT_ENOUGH_PLASMA,ALERT_NOT_ENOUGH_CO2,ALERT_TOO_MUCH_OXYGEN,ALERT_TOO_MUCH_CO2,ALERT_TOO_MUCH_PLASMA,"newlaw","nutrition","charge","gravity","fire","locked","hacked","temphot","tempcold","pressure"))
 			else
 				extra_settings.Remove(NES_HALLUCINATION_DETAIL)
 
@@ -298,7 +298,7 @@
 
 /datum/nanite_program/good_mood/enable_passive_effect()
 	. = ..()
-	SEND_SIGNAL(host_mob, COMSIG_ADD_MOOD_EVENT, "nanite_happy", /datum/mood_event/nanite_happiness, get_extra_setting_value(NES_MOOD_MESSAGE))
+	SEND_SIGNAL(host_mob, COMSIG_ADD_MOOD_EVENT, "nanite_happy", /datum/mood_event/nanite_happiness, html_encode(get_extra_setting_value(NES_MOOD_MESSAGE)))
 
 /datum/nanite_program/good_mood/disable_passive_effect()
 	. = ..()
@@ -316,7 +316,7 @@
 
 /datum/nanite_program/bad_mood/enable_passive_effect()
 	. = ..()
-	SEND_SIGNAL(host_mob, COMSIG_ADD_MOOD_EVENT, "nanite_sadness", /datum/mood_event/nanite_sadness, get_extra_setting_value(NES_MOOD_MESSAGE))
+	SEND_SIGNAL(host_mob, COMSIG_ADD_MOOD_EVENT, "nanite_sadness", /datum/mood_event/nanite_sadness, html_encode(get_extra_setting_value(NES_MOOD_MESSAGE)))
 
 /datum/nanite_program/bad_mood/disable_passive_effect()
 	. = ..()

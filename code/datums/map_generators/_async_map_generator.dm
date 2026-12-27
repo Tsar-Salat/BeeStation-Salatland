@@ -20,10 +20,9 @@
 	late_completion_callbacks += completion_callback
 
 /// Execute a current run.
-/// Returns TRUE if finished
 /datum/async_map_generator/proc/execute_run()
 	ticks ++
-	return TRUE
+	return ASYNC_MAP_GENERATOR_FINISHED
 
 /datum/async_map_generator/proc/get_name()
 	return "Async Map generator"
@@ -33,8 +32,8 @@
 	var/list/arguments = list(src)
 	if (callback_args)
 		arguments += callback_args
-	for (var/datum/callback/on_completion as() in completion_callbacks)
+	for (var/datum/callback/on_completion as anything in completion_callbacks)
 		on_completion.Invoke(arglist(arguments))
-	for (var/datum/callback/on_completion as() in late_completion_callbacks)
+	for (var/datum/callback/on_completion as anything in late_completion_callbacks)
 		on_completion.Invoke(arglist(arguments))
 	//to_chat(world, span_announce("[get_name()] completed and loaded successfully."))

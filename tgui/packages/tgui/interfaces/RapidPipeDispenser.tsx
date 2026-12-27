@@ -1,7 +1,4 @@
-import { BooleanLike, classes } from 'common/react';
-import { toTitleCase } from 'common/string';
-
-import { useBackend, useLocalState } from '../backend';
+import { useState } from 'react';
 import {
   Box,
   Button,
@@ -11,7 +8,11 @@ import {
   Stack,
   Table,
   Tabs,
-} from '../components';
+} from 'tgui-core/components';
+import { BooleanLike, classes } from 'tgui-core/react';
+import { toTitleCase } from 'tgui-core/string';
+
+import { useBackend } from '../backend';
 import { Window } from '../layouts';
 
 const ROOT_CATEGORIES = ['Atmospherics', 'Disposals', 'Transit Tubes'];
@@ -287,11 +288,9 @@ const PreviewSelect = (props) => {
 
 const PipeTypeSection = (props) => {
   const { act, data } = useBackend<Data>();
-  const { categories = [], selected_category, selected_recipe } = data;
-  const [categoryName, setCategoryName] = useLocalState(
-    'selected_category',
-    selected_category,
-  );
+  const { categories = [], selected_category } = data;
+  const [categoryName, setCategoryName] = useState(selected_category);
+
   const shownCategory =
     categories.find((category) => category.cat_name === categoryName) ||
     categories[0];
