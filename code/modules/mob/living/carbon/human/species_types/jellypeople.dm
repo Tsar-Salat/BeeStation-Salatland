@@ -32,6 +32,17 @@
 		BODY_ZONE_CHEST = /obj/item/bodypart/chest/slime,
 	)
 
+/datum/species/oozeling/slime/on_species_loss(mob/living/carbon/C)
+	if(slime_split)
+		slime_split.Remove(C)
+	if(swap_body)
+		swap_body.Remove(C)
+	bodies -= C // This means that the other bodies maintain a link
+	// so if someone mindswapped into them, they'd still be shared.
+	bodies = null
+	C.set_blood_volume(min(C.get_blood_volume(), BLOOD_VOLUME_NORMAL))
+	..()
+
 /datum/species/oozeling/slime/on_species_gain(mob/living/carbon/C, datum/species/old_species)
 	..()
 	if(ishuman(C))
@@ -44,17 +55,6 @@
 			bodies = list(C)
 		else
 			bodies |= C
-
-/datum/species/oozeling/slime/on_species_loss(mob/living/carbon/C)
-	if(slime_split)
-		slime_split.Remove(C)
-	if(swap_body)
-		swap_body.Remove(C)
-	bodies -= C // This means that the other bodies maintain a link
-	// so if someone mindswapped into them, they'd still be shared.
-	bodies = null
-	C.set_blood_volume(min(C.get_blood_volume(), BLOOD_VOLUME_NORMAL))
-	..()
 
 /datum/species/oozeling/slime/spec_death(gibbed, mob/living/carbon/human/H)
 	if(slime_split)
