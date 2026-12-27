@@ -47,8 +47,7 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_SPIRIT)
 	var/nanite_scan = FALSE //Are nanite scans currently enabled?
 	var/ghost_orbit = GHOST_ORBIT_CIRCLE
 
-	/// TRUE if this ghost has a mob-based appearance (copied from a body or character prefs).
-	/// When TRUE, update_icon() will not override the copied appearance.
+	/// Stops update_icon() from overriding an appearance copied from a mob
 	var/has_mob_appearance = FALSE
 
 	// Used for displaying in ghost chat, without changing the actual name
@@ -76,18 +75,16 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_SPIRIT)
 		/mob/dead/observer/proc/open_spawners_menu,
 		/mob/dead/observer/proc/tray_view))
 
-	//Filters - Do this once on init because it shouldn't matter otherwise
-	add_filter("ghost_desaturation", 1, color_matrix_filter(list(0.5,0.25,0.25, //Colour
+	add_filter("ghost_desaturation", 1, color_matrix_filter(list(0.5,0.25,0.25,
 	0.25,0.5,0.25,
 	0.25,0.25,0.5,
 	0,0,0)))
-	add_filter("ghost_fade", 3, alpha_mask_filter(icon = icon('icons/effects/32x32.dmi', "ghost_fade"))) //Mask / fade
-	//Identity theft
+	add_filter("ghost_fade", 3, alpha_mask_filter(icon = icon('icons/effects/32x32.dmi', "ghost_fade")))
+
 	var/turf/T
 	var/mob/body = loc
 	if(ismob(body))
 		T = get_turf(body) //Where is the body located?
-		// Copy the body's full visual appearance onto the ghost
 		set_appearance(body)
 		gender = body.gender
 		if(body.mind && body.mind.name)
@@ -166,7 +163,6 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_SPIRIT)
 		return
 	. = ..()
 
-/// Copies the full visual appearance of a mob onto this ghost, using the living sprite for simple and basic mobs.
 /mob/dead/observer/proc/set_appearance(mob/target)
 	if(!target.icon) // Brains have no sprite
 		return
@@ -199,7 +195,6 @@ Works together with spawning an observer, noted above.
 			ghost.can_reenter_corpse = can_reenter_corpse
 			ghost.key = key
 
-			// Nothing to copy from the body, use our character slot instead
 			if(!ghost.has_mob_appearance)
 				INVOKE_ASYNC(ghost, TYPE_PROC_REF(/mob/dead/observer, set_ghost_appearance))
 
@@ -212,7 +207,7 @@ Works together with spawning an observer, noted above.
 
 			return ghost
 
-/mob/dead/observer/ghostize(can_reenter_corpse) //Sanity override
+/mob/dead/observer/ghostize(can_reenter_corpse)
 	return
 
 /*
@@ -730,9 +725,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 			mind.ghostname = real_name
 		name = real_name
 
-/**
- * Builds character appearance from client preferences using a dummy mob
- */
+/// Uses the client's character slot, for ghosts with no body to copy
 /mob/dead/observer/proc/set_ghost_appearance()
 	var/datum/preferences/prefs = client?.prefs // Our client can leave while we wait for the dummy
 	if(!prefs)

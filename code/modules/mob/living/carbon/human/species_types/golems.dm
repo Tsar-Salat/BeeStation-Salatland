@@ -51,7 +51,6 @@
 	var/list/special_names = list("Tarkus")
 	var/owner //dobby is a free golem
 
-/// Deletes a golem that leaves no corpse, for use while it is still dying
 /datum/species/golem/proc/remove_corpse(mob/living/carbon/human/golem, gibbed)
 	if(gibbed)
 		qdel(golem) // Before gib() can spill the brain

@@ -141,7 +141,7 @@
 
 	drone_ref = null
 	if(!gibbed)
-		// which death() and organ removal still are using the body
+		// death() and organ removal still need the body
 		addtimer(CALLBACK(split_ability, TYPE_PROC_REF(/datum/action/diona/split, split), FALSE, source), 0)
 
 /datum/species/diona/spec_gib(no_brain, no_organs, no_bodyparts, mob/living/carbon/human/H)
@@ -269,7 +269,7 @@
 	nymph.features = H.dna.features
 	H.mind?.transfer_to(nymph) //Move the player's mind datum to the player nymph
 	H.mind?.grab_ghost() // Throw the fucking ghost back into the nymph.
-	// Not gib(), our nymphs live on so this shouldn't count as a death
+	// Not gib(), that would count as a death
 	H.gib_animation()
 	H.spawn_gibs()
 	qdel(H)
