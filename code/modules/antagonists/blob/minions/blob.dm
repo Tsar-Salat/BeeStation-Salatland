@@ -46,6 +46,10 @@
 	else
 		pass_flags &= ~PASSBLOB
 
+/mob/living/simple_animal/hostile/blob/Destroy(force)
+	GLOB.blob_telepathy_mobs -= src
+	return ..()
+
 /mob/living/simple_animal/hostile/blob/death()
 	factory = null
 	if(overmind)

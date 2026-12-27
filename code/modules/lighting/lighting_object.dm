@@ -23,6 +23,9 @@ CREATION_TEST_IGNORE_SELF(/atom/movable/lighting_object)
 	///the turf that our light is applied to
 	var/turf/affected_turf
 
+// Lighting objects need to be initialized immediately or else the async map generator will complain
+INITIALIZE_IMMEDIATE(/atom/movable/lighting_object)
+
 /atom/movable/lighting_object/Initialize(mapload)
 	if(!isturf(loc))
 		stack_trace("Lighting object created in [loc?.type || "nullspace"]")
