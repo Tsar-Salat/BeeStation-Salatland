@@ -166,17 +166,13 @@
 		eye_users = null
 
 	if (chat_messages)
-		for (var/chatmessage in chat_messages)
-			qdel(chatmessage)
-		chat_messages = null
+		QDEL_LAZYLIST(chat_messages)
 	if (balloon_alerts)
-		for (var/balloon_alerts in balloon_alerts)
-			qdel(balloon_alerts)
-		balloon_alerts = null
+		QDEL_LAZYLIST(balloon_alerts)
 
 	if(alternate_appearances)
-		for(var/current_alternate_appearance in alternate_appearances)
-			var/datum/atom_hud/alternate_appearance/selected_alternate_appearance = alternate_appearances[current_alternate_appearance]
+		for(var/current_alternate_appearance, _selected_alternate_appearance in alternate_appearances)
+			var/datum/atom_hud/alternate_appearance/selected_alternate_appearance = _selected_alternate_appearance
 			selected_alternate_appearance.remove_atom_from_hud(src)
 
 	if(reagents)
@@ -187,6 +183,9 @@
 
 	if(atom_storage)
 		QDEL_NULL(atom_storage)
+
+	if(wires)
+		QDEL_NULL(wires)
 
 	orbit_datum = null // The component is attached to us normaly and will be deleted elsewhere
 
@@ -199,6 +198,7 @@
 		QDEL_NULL(ai_controller)
 	if(light)
 		QDEL_NULL(light)
+	LAZYNULL(light_sources)
 
 	if (hovered_user_count)
 		SSscreentips.deleted_hovered_atoms ++
@@ -337,7 +337,7 @@
 			if(!reagents)
 				reagents = new()
 			reagents.reagent_list.Add(A)
-			reagents.conditional_update()
+			reagents.update_total()
 		else if(ismovable(A))
 			var/atom/movable/M = A
 			if(isliving(M.loc))
@@ -407,17 +407,15 @@
   * Arguments:
   * - [reagents][/list]: The list of reagents the atom is being exposed to.
   * - [source][/datum/reagents]: The reagent holder the reagents are being sourced from.
-  * - method: How the atom is being exposed to the reagents.
-  * - volume_modifier: Volume multiplier.
+  * - methods: How the atom is being exposed to the reagents. Bitflags.
   * - show_message: Whether to display anything to mobs when they are exposed.
   */
-/atom/proc/expose_reagents(list/reagents, datum/reagents/source, method=TOUCH, volume_modifier=1, show_message=TRUE)
-	if((. = SEND_SIGNAL(src, COMSIG_ATOM_EXPOSE_REAGENTS, reagents, source, method, volume_modifier, show_message)) & COMPONENT_NO_EXPOSE_REAGENTS)
+/atom/proc/expose_reagents(list/reagents, datum/reagents/source, methods=TOUCH, show_message=TRUE, obj/item/bodypart/affecting)
+	if((. = SEND_SIGNAL(src, COMSIG_ATOM_EXPOSE_REAGENTS, reagents, source, methods, show_message)) & COMPONENT_NO_EXPOSE_REAGENTS)
 		return
 
-	for(var/reagent in reagents)
-		var/datum/reagent/R = reagent
-		. |= R.expose_atom(src, reagents[R])
+	for(var/datum/reagent/reagent as anything in reagents)
+		. |= reagent.expose_atom(src, reagents[reagent], methods)
 
 /// Is this atom grindable to get reagents
 /atom/proc/is_grindable()

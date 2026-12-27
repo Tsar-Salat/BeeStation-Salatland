@@ -30,6 +30,7 @@
 #include "combat.dm"
 #include "component_tests.dm"
 #include "connect_loc.dm"
+#include "container_sanity.dm"
 /*
 #include "create_and_destroy.dm"
 */
@@ -96,7 +97,9 @@
 #include "reagent_id_typos.dm"
 #include "reagent_mob_expose.dm"
 #include "reagent_mod_procs.dm"
+#include "reagent_names.dm"
 #include "reagent_recipe_collisions.dm"
+#include "reagent_transfer.dm"
 #include "say.dm"
 #include "screenshot_basic.dm"
 #include "screenshot_debrain.dm"
@@ -105,6 +108,7 @@
 #include "security_officer_distribution.dm"
 #include "serving_tray.dm"
 #include "shuttle_width_height_correctness.dm"
+#include "simple_animal_freeze.dm"
 #include "siunit.dm"
 #include "spawn_humans.dm"
 #include "species_change_clothing.dm"

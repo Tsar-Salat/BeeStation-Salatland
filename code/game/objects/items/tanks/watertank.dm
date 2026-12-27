@@ -37,6 +37,10 @@
 	AddElement(/datum/element/drag_pickup)
 	update_icon()
 
+/obj/item/watertank/Destroy()
+	QDEL_NULL(noz)
+	return ..()
+
 /obj/item/watertank/ui_action_click(mob/user)
 	toggle_mister(user)
 
@@ -44,7 +48,7 @@
 	if(slot == user.getBackSlot())
 		return 1
 
-/obj/item/watertank/on_reagent_change(changetype)
+/obj/item/watertank/on_reagent_change()
 	. = ..()
 	update_icon()
 	if (!QDELETED(noz))
@@ -140,10 +144,6 @@
 			M.temporarilyRemoveItemFromInventory(noz, TRUE)
 		noz.forceMove(src)
 		update_icon()
-
-/obj/item/watertank/Destroy()
-	QDEL_NULL(noz)
-	return ..()
 
 /obj/item/watertank/attack_hand(mob/user, list/modifiers)
 	if (user.get_item_by_slot(user.getBackSlot()) == src)
@@ -348,6 +348,7 @@
 	item_flags = ABSTRACT | ISWEAPON  // don't put in storage
 	// destroyed only when the backpack is
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF
+	chem = null //holds no chems of its own, it takes from the tank.
 	var/atom/tank
 	var/nozzle_mode = EXTINGUISHER
 	var/upgrade_flags = NONE
@@ -366,6 +367,11 @@
 		return INITIALIZE_HINT_QDEL
 	reagents = loc.reagents
 	max_water = reagents.maximum_volume
+
+/obj/item/extinguisher/mini/nozzle/Destroy()
+	reagents = null //This is a borrowed reference from the tank.
+	tank = null
+	return ..()
 
 /obj/item/extinguisher/mini/nozzle/examine(mob/user)
 	. = ..()
@@ -425,11 +431,6 @@
 		var/mob/living/carbon/wearer = tank.loc
 		wearer.update_worn_back()
 	return CLICK_ACTION_SUCCESS
-
-/obj/item/extinguisher/mini/nozzle/Destroy()
-	reagents = null
-	tank = null
-	return ..()
 
 /obj/item/extinguisher/mini/nozzle/attack_self(mob/user)
 	var/uses_pack = istype(tank, /obj/item/watertank/atmos)
@@ -494,7 +495,7 @@
 				balloon_alert(user, "Recharging")
 				return
 			COOLDOWN_START(src, resin_cooldown, nozzle_cooldown)
-			R.remove_any(resin_cost)
+			R.remove_all(resin_cost)
 			var/resin_projectile = new /obj/effect/resin_container(get_turf(src))
 			if(toggled)
 				QDEL_NULL(resin_projectile)

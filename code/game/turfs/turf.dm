@@ -243,11 +243,12 @@ CREATION_TEST_IGNORE_SELF(/turf)
 		vis_contents.Cut()
 
 /// WARNING WARNING
-/// Turfs DO NOT lose their signals when they get replaced, REMEMBER THIS
+/// Turfs DO NOT lose their external signal connections when they get replaced, REMEMBER THIS
 /// It's possible because turfs are fucked, and if you have one in a list and it's replaced with another one, the list ref points to the new turf
-/// We do it because moving signals over was needlessly expensive, and bloated a very commonly used bit of code
-/turf/clear_signal_refs()
-	return
+/// We do it to avoid unregistering and re-registering every signal in a very commonly used bit of code
+/// Signals registered by the turf on itself are cleared so the new type can register its own
+/turf/_clear_signal_refs()
+	UnregisterSignal(src, _signal_procs?[src])
 
 /turf/attack_hand(mob/user, list/modifiers)
 	// Show a zmove radial when clicked
@@ -556,7 +557,7 @@ CREATION_TEST_IGNORE_SELF(/turf)
 	else
 		vomit.create_reagents(chemicals_lost)
 
-	belly.reagents.trans_to(vomit, chemicals_lost, transfered_by = owner)
+	belly.reagents.trans_to(vomit, chemicals_lost, transferred_by = owner)
 	// Clear the stomach of anything even not food
 	for(var/bile in belly.reagents.reagent_list)
 		var/datum/reagent/reagent = bile

@@ -294,7 +294,6 @@
 			open()
 
 /obj/machinery/door/airlock/Destroy()
-	QDEL_NULL(wires)
 	QDEL_NULL(electronics)
 	if(charge)
 		QDEL_NULL(charge)
@@ -1218,6 +1217,8 @@
 	z_flags &= ~(Z_BLOCK_IN_DOWN | Z_BLOCK_IN_UP)
 	air_update_turf(TRUE, FALSE)
 	sleep(1)
+	if(QDELETED(src)) // We might have been destroyed while we were opening
+		return FALSE
 	layer = OPEN_DOOR_LAYER
 	update_icon(ALL, AIRLOCK_OPEN, TRUE)
 	operating = FALSE
@@ -1324,7 +1325,8 @@
 	update_appearance()
 
 /obj/machinery/door/airlock/CanAStarPass(to_dir, datum/can_pass_info/pass_info)
-//Airlock is passable if it is open (!density), bot has access, and is not bolted shut or powered off)
+	if(pass_info.can_pry_airlocks)
+		return !density || (!locked && !welded && (!protected_door || (hasPower() && check_access_list(pass_info.access))))
 	return !density || (check_access_list(pass_info.access) && !locked && hasPower() && !pass_info.no_id)
 
 ///This does not call parent because airlocks should be possible to emag multiple times. We only care that the door is closed, not protected and has power.
