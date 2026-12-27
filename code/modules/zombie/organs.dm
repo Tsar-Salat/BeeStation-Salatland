@@ -32,6 +32,7 @@
 /obj/item/organ/zombie_infection/on_mob_insert(mob/living/carbon/M, special = FALSE, movement_flags)
 	. = ..()
 	START_PROCESSING(SSobj, src)
+	RegisterSignal(M, COMSIG_LIVING_DEATH, PROC_REF(organ_owner_died))
 	// Find all antag datums and mark romerol objectives as complete
 	for (var/datum/antagonist/antagonist as anything in GLOB.active_antagonists)
 		for (var/datum/objective/romerol/objective in antagonist.objectives)
@@ -40,14 +41,22 @@
 /obj/item/organ/zombie_infection/on_mob_remove(mob/living/carbon/M, special = 0, movement_flags)
 	. = ..()
 	STOP_PROCESSING(SSobj, src)
+	UnregisterSignal(M, COMSIG_LIVING_DEATH)
 	if(iszombie(M) && old_species && !special)
 		// Could runtime and drop organs in null loc land, time unti after
 		addtimer(CALLBACK(M, TYPE_PROC_REF(/mob, set_species), old_species), 0)
 	if(timer_id)
 		deltimer(timer_id)
 
+/obj/item/organ/zombie_infection/proc/organ_owner_died(mob/living/carbon/source, gibbed)
+	SIGNAL_HANDLER
+	if(is_species(source, /datum/species/zombie/infectious))
+		qdel(src) // Congrats you somehow died so hard you stopped being a zombie
+
 /obj/item/organ/zombie_infection/on_find(mob/living/finder)
-	to_chat(finder, span_warning("Inside the head is a disgusting black web of pus and viscera, bound tightly around the brain like some biological harness."))
+	to_chat(finder, span_warning("Inside the head is a disgusting black \
+		web of pus and viscera, bound tightly around the brain like some \
+		biological harness."))
 
 /obj/item/organ/zombie_infection/process(delta_time)
 	if(!owner)

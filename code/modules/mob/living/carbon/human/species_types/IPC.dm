@@ -91,6 +91,7 @@
 
 	RegisterSignal(controller, COMSIG_QDELETING, PROC_REF(controller_deleted))
 	RegisterSignal(carbon, COMSIG_LIVING_REVIVE, PROC_REF(mechanical_revival))
+	RegisterSignal(carbon, COMSIG_LIVING_DEATH, PROC_REF(run_death_screen))
 
 /datum/species/ipc/on_species_loss(mob/living/carbon/C)
 	. = ..()
@@ -103,7 +104,7 @@
 
 	// controller should exist, but could be null at this point. This should handle action removal as well.
 	qdel(controller)
-	UnregisterSignal(C, COMSIG_LIVING_REVIVE)
+	UnregisterSignal(C, list(COMSIG_LIVING_REVIVE, COMSIG_LIVING_DEATH))
 
 /datum/species/ipc/handle_radiation(mob/living/carbon/human/source, intensity, delta_time)
 	if(intensity > RAD_MOB_KNOCKDOWN && DT_PROB(RAD_MOB_KNOCKDOWN_PROB, delta_time))
@@ -121,14 +122,16 @@
 /datum/species/ipc/proc/handle_speech(datum/source, list/speech_args)
 	speech_args[SPEECH_SPANS] |= SPAN_ROBOT //beep
 
-/datum/species/ipc/spec_death(gibbed, mob/living/carbon/C)
-	if(!gibbed)
-		controller?.shutdown_computer()
-	var/obj/item/organ/ipc_screen/screen = C.get_organ_slot(ORGAN_SLOT_EXTERNAL_IPC_SCREEN)
+/datum/species/ipc/proc/run_death_screen(mob/living/carbon/human/source, gibbed)
+	SIGNAL_HANDLER
+
+	if(!gibbed && controller)
+		INVOKE_ASYNC(controller, TYPE_PROC_REF(/obj/item/modular_computer, shutdown_computer))
+	var/obj/item/organ/ipc_screen/screen = source.get_organ_slot(ORGAN_SLOT_EXTERNAL_IPC_SCREEN)
 	if(screen)
 		saved_screen = screen.bodypart_overlay.sprite_datum.name
 		screen.set_screen("BSOD")
-	addtimer(CALLBACK(src, PROC_REF(post_death), C), 5 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(post_death), source), 5 SECONDS)
 
 /datum/species/ipc/proc/post_death(mob/living/carbon/C)
 	if(C.stat < DEAD)

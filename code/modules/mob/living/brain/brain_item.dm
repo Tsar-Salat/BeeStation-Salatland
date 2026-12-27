@@ -390,7 +390,9 @@
 	. = ..()
 	if(special)
 		return
-	organ_owner.dna.species.spec_death(FALSE, src)
+	if(isdiona(organ_owner))
+		var/datum/species/diona/diona_species = organ_owner.dna.species
+		diona_species.split_on_death(organ_owner)
 	QDEL_NULL(src)
 
 /obj/item/organ/brain/positron

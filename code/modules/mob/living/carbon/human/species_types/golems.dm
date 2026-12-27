@@ -51,6 +51,13 @@
 	var/list/special_names = list("Tarkus")
 	var/owner //dobby is a free golem
 
+/// Deletes a golem that leaves no corpse, for use while it is still dying
+/datum/species/golem/proc/remove_corpse(mob/living/carbon/human/golem, gibbed)
+	if(gibbed)
+		qdel(golem) // Before gib() can spill the brain
+	else
+		QDEL_IN(golem, 0) // death() still needs the mob
+
 /datum/species/golem/create_pref_unique_perks()
 	var/list/to_add = list()
 
@@ -481,13 +488,23 @@
 		BODY_ZONE_R_LEG = /obj/item/bodypart/leg/right/golem/sand
 	)
 
-/datum/species/golem/sand/spec_death(gibbed, mob/living/carbon/human/H)
-	H.visible_message(span_danger("[H] turns into a pile of sand!"))
-	for(var/obj/item/W in H)
-		H.dropItemToGround(W)
+/datum/species/golem/sand/on_species_gain(mob/living/carbon/C, datum/species/old_species)
+	. = ..()
+	RegisterSignal(C, COMSIG_LIVING_DEATH, PROC_REF(on_death))
+
+/datum/species/golem/sand/on_species_loss(mob/living/carbon/C)
+	. = ..()
+	UnregisterSignal(C, COMSIG_LIVING_DEATH)
+
+/datum/species/golem/sand/proc/on_death(mob/living/carbon/human/source, gibbed)
+	SIGNAL_HANDLER
+
+	source.visible_message(span_danger("[source] turns into a pile of sand!"))
+	for(var/obj/item/W in source)
+		source.dropItemToGround(W)
 	for(var/i in 1 to rand(3,5))
-		new /obj/item/stack/ore/glass(get_turf(H))
-	qdel(H)
+		new /obj/item/stack/ore/glass(get_turf(source))
+	remove_corpse(source, gibbed)
 
 /datum/species/golem/sand/bullet_act(obj/projectile/P, mob/living/carbon/human/H)
 	if(!(P.original == H && P.firer == H))
@@ -518,14 +535,24 @@
 		BODY_ZONE_R_LEG = /obj/item/bodypart/leg/right/golem/glass
 	)
 
-/datum/species/golem/glass/spec_death(gibbed, mob/living/carbon/human/H)
-	playsound(H, /datum/sound_effect/shatter, 70, 1)
-	H.visible_message(span_danger("[H] shatters!"))
-	for(var/obj/item/W in H)
-		H.dropItemToGround(W)
+/datum/species/golem/glass/on_species_gain(mob/living/carbon/C, datum/species/old_species)
+	. = ..()
+	RegisterSignal(C, COMSIG_LIVING_DEATH, PROC_REF(on_death))
+
+/datum/species/golem/glass/on_species_loss(mob/living/carbon/C)
+	. = ..()
+	UnregisterSignal(C, COMSIG_LIVING_DEATH)
+
+/datum/species/golem/glass/proc/on_death(mob/living/carbon/human/source, gibbed)
+	SIGNAL_HANDLER
+
+	playsound(source, /datum/sound_effect/shatter, 70, 1)
+	source.visible_message(span_danger("[source] shatters!"))
+	for(var/obj/item/W in source)
+		source.dropItemToGround(W)
 	for(var/i in 1 to rand(3,5))
-		new /obj/item/shard(get_turf(H))
-	qdel(H)
+		new /obj/item/shard(get_turf(source))
+	remove_corpse(source, gibbed)
 
 /datum/species/golem/glass/bullet_act(obj/projectile/P, mob/living/carbon/human/H)
 	if(!(P.original == H && P.firer == H)) //self-shots don't reflect
@@ -677,10 +704,11 @@
 	COOLDOWN_START(src, honkooldown, 0)
 	COOLDOWN_START(src, banana_cooldown, banana_delay)
 	RegisterSignal(C, COMSIG_MOB_SAY, PROC_REF(handle_speech))
+	RegisterSignal(C, COMSIG_LIVING_DEATH, PROC_REF(on_death))
 
 /datum/species/golem/bananium/on_species_loss(mob/living/carbon/C)
 	. = ..()
-	UnregisterSignal(C, COMSIG_MOB_SAY)
+	UnregisterSignal(C, list(COMSIG_MOB_SAY, COMSIG_LIVING_DEATH))
 
 /datum/species/golem/bananium/spec_attack_hand(mob/living/carbon/human/M, mob/living/carbon/human/H, datum/martial_art/attacker_style)
 	..()
@@ -714,8 +742,10 @@
 		active = FALSE
 	..()
 
-/datum/species/golem/bananium/spec_death(gibbed, mob/living/carbon/human/H)
-	playsound(get_turf(H), 'sound/misc/sadtrombone.ogg', 70, 0)
+/datum/species/golem/bananium/proc/on_death(mob/living/carbon/human/source, gibbed)
+	SIGNAL_HANDLER
+
+	playsound(get_turf(source), 'sound/misc/sadtrombone.ogg', 70, 0)
 
 /datum/species/golem/bananium/proc/handle_speech(datum/source, list/speech_args)
 	SIGNAL_HANDLER
@@ -766,15 +796,16 @@
 		BODY_ZONE_R_LEG = /obj/item/bodypart/leg/right/golem/runic
 	)
 
-/datum/species/golem/runic/spec_death(gibbed, mob/living/carbon/human/body)
+/datum/species/golem/runic/proc/on_death(mob/living/carbon/human/source, gibbed)
+	SIGNAL_HANDLER
 
-	for(var/obj/item/item in body.get_equipped_items(INCLUDE_POCKETS))
-		body.dropItemToGround(item)
-	body.visible_message(span_danger("[body] dissolves into a pile of blood, leaving behind a strange stone."))
-	var/obj/item/soulstone/new_stone = new(body.drop_location())
-	new_stone.init_shade(body)
-	new /obj/effect/decal/cleanable/blood/splatter(get_turf(body))
-	body.dust()
+	for(var/obj/item/item in source.get_equipped_items(INCLUDE_POCKETS))
+		source.dropItemToGround(item)
+	source.visible_message(span_danger("[source] dissolves into a pile of blood, leaving behind a strange stone."))
+	var/obj/item/soulstone/new_stone = new(source.drop_location())
+	new_stone.init_shade(source)
+	new /obj/effect/decal/cleanable/blood/splatter(get_turf(source))
+	source.dust()
 
 /datum/species/golem/runic/on_species_gain(mob/living/carbon/grant_to, datum/species/old_species)
 	. = ..()
@@ -790,12 +821,15 @@
 	dominate = new(grant_to)
 	dominate.Grant(grant_to)
 
+	RegisterSignal(grant_to, COMSIG_LIVING_DEATH, PROC_REF(on_death))
+
 /datum/species/golem/runic/on_species_loss(mob/living/carbon/C)
 	// Aaand cleanup our species specific spells.
 	// No free rides.
 	QDEL_NULL(jaunt)
 	QDEL_NULL(abyssal_gaze)
 	QDEL_NULL(dominate)
+	UnregisterSignal(C, COMSIG_LIVING_DEATH)
 	return ..()
 
 /datum/species/golem/runic/handle_chemical(datum/reagent/chem, mob/living/carbon/human/H, delta_time, times_fired)
@@ -853,25 +887,27 @@
 /datum/species/golem/clockwork/on_species_gain(mob/living/carbon/human/H)
 	. = ..()
 	RegisterSignal(H, COMSIG_MOB_SAY, PROC_REF(handle_speech))
+	RegisterSignal(H, COMSIG_LIVING_DEATH, PROC_REF(on_death))
 
 /datum/species/golem/clockwork/on_species_loss(mob/living/carbon/human/H)
-	UnregisterSignal(H, COMSIG_MOB_SAY)
+	UnregisterSignal(H, list(COMSIG_MOB_SAY, COMSIG_LIVING_DEATH))
 	. = ..()
 
 /datum/species/golem/clockwork/proc/handle_speech(datum/source, list/speech_args)
 	speech_args[SPEECH_SPANS] |= SPAN_ROBOT //beep
 
-/datum/species/golem/clockwork/spec_death(gibbed, mob/living/carbon/human/H)
-	gibbed = !has_corpse ? FALSE : gibbed
-	. = ..()
-	if(!has_corpse)
-		var/turf/T = get_turf(H)
-		H.visible_message(span_warning("[H]'s exoskeleton shatters, collapsing into a heap of scrap!"))
-		playsound(H, 'sound/magic/clockwork/anima_fragment_death.ogg', 62, TRUE)
-		for(var/i in 1 to rand(3, 5))
-			new/obj/item/clockwork/alloy_shards/small(T)
-		new/obj/item/clockwork/alloy_shards/clockgolem_remains(T)
-		qdel(H)
+/datum/species/golem/clockwork/proc/on_death(mob/living/carbon/human/source, gibbed)
+	SIGNAL_HANDLER
+
+	if(has_corpse)
+		return
+	var/turf/T = get_turf(source)
+	source.visible_message(span_warning("[source]'s exoskeleton shatters, collapsing into a heap of scrap!"))
+	playsound(source, 'sound/magic/clockwork/anima_fragment_death.ogg', 62, TRUE)
+	for(var/i in 1 to rand(3, 5))
+		new/obj/item/clockwork/alloy_shards/small(T)
+	new/obj/item/clockwork/alloy_shards/clockgolem_remains(T)
+	remove_corpse(source, gibbed)
 
 /datum/species/golem/clockwork/no_scrap //These golems are created through the herald's beacon and leave normal corpses on death.
 	id = SPECIES_GOLEM_CLOCKWORK_SERVANT
@@ -931,8 +967,10 @@
 /datum/species/golem/cloth/on_species_gain(mob/living/carbon/C, datum/species/old_species)
 	..()
 	C.AddComponent(/datum/component/anti_magic, SPECIES_TRAIT, MAGIC_RESISTANCE_HOLY)
+	RegisterSignal(C, COMSIG_LIVING_DEATH, PROC_REF(on_death))
 
 /datum/species/golem/cloth/on_species_loss(mob/living/carbon/C)
+	UnregisterSignal(C, COMSIG_LIVING_DEATH)
 	for (var/datum/component/anti_magic/anti_magic in C.GetComponents(/datum/component/anti_magic))
 		if (anti_magic.source == SPECIES_TRAIT)
 			qdel(anti_magic)
@@ -948,17 +986,18 @@
 		H.adjust_fire_stacks(1) //always prone to burning
 	..()
 
-/datum/species/golem/cloth/spec_death(gibbed, mob/living/carbon/human/H)
+/datum/species/golem/cloth/proc/on_death(mob/living/carbon/human/source, gibbed)
+	SIGNAL_HANDLER
+
 	if(gibbed)
 		return
-	if(H.on_fire)
-		H.visible_message(span_danger("[H] burns into ash!"))
-		H.dust(just_ash = TRUE)
+	if(source.on_fire)
+		source.visible_message(span_danger("[source] burns into ash!"))
+		source.dust(just_ash = TRUE)
 		return
 
-	H.visible_message(span_danger("[H] falls apart into a pile of bandages!"))
-	new /obj/structure/cloth_pile(get_turf(H), H)
-	..()
+	source.visible_message(span_danger("[source] falls apart into a pile of bandages!"))
+	new /obj/structure/cloth_pile(get_turf(source), source)
 
 /datum/species/golem/cloth/get_species_description()
 	return "A wrapped up Mummy! They descend upon Space Station Thirteen every year to spook the crew! \"Return the slab!\""
@@ -1398,14 +1437,16 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/structure/cloth_pile)
 		BODY_ZONE_R_LEG = /obj/item/bodypart/leg/right/golem/snow
 	)
 
-/datum/species/golem/snow/spec_death(gibbed, mob/living/carbon/human/H)
-	H.visible_message(span_danger("[H] turns into a pile of snow!"))
-	for(var/obj/item/W in H)
-		H.dropItemToGround(W)
+/datum/species/golem/snow/proc/on_death(mob/living/carbon/human/source, gibbed)
+	SIGNAL_HANDLER
+
+	source.visible_message(span_danger("[source] turns into a pile of snow!"))
+	for(var/obj/item/W in source)
+		source.dropItemToGround(W)
 	for(var/i in 1 to rand(3,5))
-		new /obj/item/stack/sheet/snow(get_turf(H))
-	new /obj/item/food/grown/carrot(get_turf(H))
-	qdel(H)
+		new /obj/item/stack/sheet/snow(get_turf(source))
+	new /obj/item/food/grown/carrot(get_turf(source))
+	remove_corpse(source, gibbed)
 
 /datum/species/golem/snow/on_species_gain(mob/living/carbon/grant_to, datum/species/old_species)
 	. = ..()
@@ -1418,3 +1459,9 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/structure/cloth_pile)
 	cryo = new(grant_to)
 	cryo.start_cooldown()
 	cryo.Grant(grant_to)
+
+	RegisterSignal(grant_to, COMSIG_LIVING_DEATH, PROC_REF(on_death))
+
+/datum/species/golem/snow/on_species_loss(mob/living/carbon/C)
+	. = ..()
+	UnregisterSignal(C, COMSIG_LIVING_DEATH)

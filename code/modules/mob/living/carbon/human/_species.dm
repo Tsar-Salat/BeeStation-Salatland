@@ -568,9 +568,6 @@ GLOBAL_LIST_EMPTY(features_by_species)
 	if(HAS_TRAIT(H, TRAIT_NOBREATH) && (H.health <= H.crit_threshold) && !HAS_TRAIT(H, TRAIT_NOCRITDAMAGE))
 		H.adjustBruteLoss(0.5 * delta_time)
 
-/datum/species/proc/spec_death(gibbed, mob/living/carbon/human/H)
-	return
-
 /datum/species/proc/spec_gib(no_brain, no_organs, no_bodyparts, mob/living/carbon/human/H)
 	var/prev_lying = H.lying_prev
 	if(H.stat != DEAD)
@@ -579,6 +576,7 @@ GLOBAL_LIST_EMPTY(features_by_species)
 	if(!prev_lying)
 		H.gib_animation()
 
+	H.ghostize()
 	H.spill_organs(no_brain, no_organs, no_bodyparts)
 
 	if(!no_bodyparts)

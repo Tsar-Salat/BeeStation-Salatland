@@ -136,10 +136,13 @@
 	if(istype(P, /obj/projectile/energy/floramut) || istype(P, /obj/projectile/energy/florayield))
 		H.set_nutrition(min(H.nutrition+30, NUTRITION_LEVEL_FULL))
 
-/datum/species/diona/spec_death(gibbed, mob/living/carbon/human/H)
+/datum/species/diona/proc/split_on_death(mob/living/carbon/human/source, gibbed)
+	SIGNAL_HANDLER
+
 	drone_ref = null
 	if(!gibbed)
-		split_ability.split(gibbed, H)
+		// which death() and organ removal still are using the body
+		addtimer(CALLBACK(split_ability, TYPE_PROC_REF(/datum/action/diona/split, split), FALSE, source), 0)
 
 /datum/species/diona/spec_gib(no_brain, no_organs, no_bodyparts, mob/living/carbon/human/H)
 	if(H.stat != DEAD)
@@ -159,6 +162,7 @@
 	partition_ability.Grant(H)
 	RegisterSignal(H, COMSIG_LIVING_HEALTH_UPDATE, PROC_REF(drone_state_check))
 	RegisterSignal(H, COMSIG_CARBON_POST_REMOVE_LIMB, PROC_REF(on_limb_removed))
+	RegisterSignal(H, COMSIG_LIVING_DEATH, PROC_REF(split_on_death))
 
 /datum/species/diona/on_species_loss(mob/living/carbon/human/H, datum/species/new_species)
 	. = ..()
@@ -170,7 +174,7 @@
 	drone_ref = null
 	H.remove_status_effect(/datum/status_effect/planthealing)
 
-	UnregisterSignal(H, list(COMSIG_LIVING_HEALTH_UPDATE, COMSIG_CARBON_POST_REMOVE_LIMB))
+	UnregisterSignal(H, list(COMSIG_LIVING_HEALTH_UPDATE, COMSIG_CARBON_POST_REMOVE_LIMB, COMSIG_LIVING_DEATH))
 
 /// removing a limb dumps nymph
 /datum/species/diona/proc/on_limb_removed(mob/living/carbon/human/source, obj/item/bodypart/limb, special, dismembered)
@@ -221,6 +225,9 @@
 	addtimer(CALLBACK(src, PROC_REF(split), gibbed, H), 5 SECONDS, TIMER_DELETE_ME)
 
 /datum/action/diona/split/proc/split(gibbed, mob/living/carbon/human/H)
+	if(QDELETED(H))
+		return
+
 	// Gib the corpse with nothing left of use. After all the nymphs are ALL dead.
 	if(gibbed)
 		H.gib(TRUE, TRUE, TRUE)
@@ -306,7 +313,8 @@
 	QDEL_IN(src, 0)
 	var/obj/item/bodypart/body_part = organ_owner.get_bodypart(zone)
 	if(istype(body_part, /obj/item/bodypart/chest)) //Does the same things as removing the brain would, since the torso is what keeps the diona together.
-		organ_owner.dna.species.spec_death(FALSE, organ_owner)
+		var/datum/species/diona/diona_species = organ_owner.dna.species
+		diona_species.split_on_death(organ_owner)
 		return
 	new /mob/living/simple_animal/hostile/retaliate/nymph(organ_owner.loc)
 	qdel(body_part)
