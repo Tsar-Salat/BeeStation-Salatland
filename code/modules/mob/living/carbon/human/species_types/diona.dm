@@ -138,12 +138,13 @@
 
 /datum/species/diona/spec_death(gibbed, mob/living/carbon/human/H)
 	drone_ref = null
-	if(gibbed)
-		QDEL_NULL(H)
-		return
-	split_ability.split(gibbed, H)
+	if(!gibbed)
+		split_ability.split(gibbed, H)
 
 /datum/species/diona/spec_gib(no_brain, no_organs, no_bodyparts, mob/living/carbon/human/H)
+	if(H.stat != DEAD)
+		H.death(TRUE)
+	H.ghostize()
 	H.unequip_everything()
 	H.gib_animation()
 	H.spawn_gibs()
@@ -261,7 +262,10 @@
 	nymph.features = H.dna.features
 	H.mind?.transfer_to(nymph) //Move the player's mind datum to the player nymph
 	H.mind?.grab_ghost() // Throw the fucking ghost back into the nymph.
-	H.gib(TRUE, TRUE, TRUE)  //Gib the old corpse with nothing left of use
+	// Not gib(), our nymphs live on so this shouldn't count as a death
+	H.gib_animation()
+	H.spawn_gibs()
+	qdel(H)
 
 /datum/action/diona/partition
 	name = "Partition"

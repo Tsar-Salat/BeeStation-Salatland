@@ -161,47 +161,28 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_SPIRIT)
 
 	return ..()
 
-/*
- * Updates the ghost's icon. If the ghost has a mob-based appearance
- */
-/mob/dead/observer/update_icon(updates = ALL, new_form)
+/mob/dead/observer/update_icon(updates = ALL)
 	if(has_mob_appearance)
 		return
 	. = ..()
 
-/*
- * Copies the full visual appearance of a target living mob onto this ghost.
- */
-/mob/dead/observer/proc/set_appearance(mob/target, icon_override = null)
-	transform = null
-	cut_overlays()
-
-	if(!target)
-		icon = initial(icon)
-		icon_state = initial(icon_state)
-		has_mob_appearance = FALSE
+/// Copies the full visual appearance of a mob onto this ghost, using the living sprite for simple and basic mobs.
+/mob/dead/observer/proc/set_appearance(mob/target)
+	if(!target.icon) // Brains have no sprite
 		return
+
+	transform = null
+	icon = target.icon
+	icon_state = target.icon_state
 	if(isanimal(target))
 		var/mob/living/simple_animal/animal = target
-		if(animal.icon_living)
-			icon_override = animal.icon_living
+		icon_state = animal.icon_living || icon_state
 	else if(isbasicmob(target))
 		var/mob/living/basic/basic = target
-		if(basic.icon_living)
-			icon_override = basic.icon_living
-
-	icon = target.icon
-	icon_state = icon_override ? icon_override : target.icon_state
+		icon_state = basic.icon_living || icon_state
 
 	copy_overlays(target, TRUE)
 	has_mob_appearance = TRUE
-
-	// Sanity, icon_state null means the target was gibbed or has no base icon state.
-	if(isnull(icon_state))
-		icon = initial(icon)
-		icon_state = initial(icon_state)
-		cut_overlays()
-		has_mob_appearance = FALSE
 
 /*
 Transfer_mind is there to check if mob is being deleted/not going to have a body.
@@ -218,7 +199,7 @@ Works together with spawning an observer, noted above.
 			ghost.can_reenter_corpse = can_reenter_corpse
 			ghost.key = key
 
-			// Client is now available, if appearance wasn't set, fall back to charslot appearance
+			// Nothing to copy from the body, use our character slot instead
 			if(!ghost.has_mob_appearance)
 				INVOKE_ASYNC(ghost, TYPE_PROC_REF(/mob/dead/observer, set_ghost_appearance))
 
@@ -753,17 +734,18 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
  * Builds character appearance from client preferences using a dummy mob
  */
 /mob/dead/observer/proc/set_ghost_appearance()
-	if(!client?.prefs)
+	var/datum/preferences/prefs = client?.prefs // Our client can leave while we wait for the dummy
+	if(!prefs)
 		return
 
-	client.prefs.apply_character_randomization_prefs()
+	prefs.apply_character_randomization_prefs()
 
 	var/mob/living/carbon/human/dummy/mannequin = generate_or_wait_for_human_dummy("ghost_appearance")
 	mannequin.wipe_state()
 
-	client.prefs.apply_prefs_to(mannequin, TRUE, log = FALSE)
+	prefs.apply_prefs_to(mannequin, TRUE, log = FALSE)
 	mannequin.job = /datum/job/unassigned::title // Hides role-locked loadout gear
-	mannequin.equip_outfit_and_loadout(preference_source = client.prefs, visuals_only = TRUE)
+	mannequin.equip_outfit_and_loadout(preference_source = prefs, visuals_only = TRUE)
 
 	set_appearance(mannequin)
 	unset_busy_human_dummy("ghost_appearance")
