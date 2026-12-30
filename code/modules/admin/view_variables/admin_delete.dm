@@ -1,4 +1,10 @@
 /client/proc/admin_delete(datum/D)
+	if(isobserver(D))
+		var/mob/dead/observer/ghost = D
+		if(ghost.key)
+			to_chat(usr, span_warning("Do not delete ghosts with clients attached."))
+			return FALSE
+
 	var/atom/A = D
 	var/coords = ""
 	var/jmp_coords = ""

@@ -207,9 +207,6 @@ Works together with spawning an observer, noted above.
 
 			return ghost
 
-/mob/dead/observer/ghostize(can_reenter_corpse)
-	return
-
 /*
 This is the proc mobs get to turn into a ghost. Forked from ghostize due to compatibility issues.
 */
