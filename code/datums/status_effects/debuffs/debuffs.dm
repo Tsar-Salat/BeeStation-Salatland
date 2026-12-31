@@ -1003,7 +1003,8 @@
 /atom/movable/screen/alert/status_effect/emp
 	name = "Electro-Magnetic Pulse"
 	desc = "You've been hit with an EMP! You're malfunctioning!"
-	icon_state = "hypnosis"
+	use_user_hud_icon = TRUE
+	overlay_state = "hypnosis"
 
 /datum/status_effect/cyborg_malfunction
 	id = "cyborg_malfunction"
@@ -1017,7 +1018,8 @@
 /atom/movable/screen/alert/status_effect/generic_malfunction
 	name = "Malfunctioning Electronics"
 	desc = "Your sensors are overloaded! You're malfunctioning!"
-	icon_state = "hypnosis"
+	use_user_hud_icon = TRUE
+	overlay_state = "hypnosis"
 
 /datum/status_effect/cyborg_malfunction/on_apply(mob/living/new_owner, ...)
 	. = ..()
@@ -1035,7 +1037,8 @@
 /atom/movable/screen/alert/status_effect/malfunction_vine
 	name = "Malfunctioning Sensors"
 	desc = "Your sensors are overloaded!"
-	icon_state = "hypnosis"
+	use_user_hud_icon = TRUE
+	overlay_state = "hypnosis"
 
 /datum/status_effect/slimegrub
 	id = "grub_infection"

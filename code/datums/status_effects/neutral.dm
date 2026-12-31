@@ -231,7 +231,8 @@
 /atom/movable/screen/alert/status_effect/leaning
 	name = "Leaning"
 	desc = "You're leaning on something!"
-	icon_state = "buckled"
+	use_user_hud_icon = TRUE
+	overlay_state = "buckled"
 	clickable_glow = TRUE
 
 /atom/movable/screen/alert/status_effect/leaning/Click()
@@ -296,7 +297,8 @@
 /atom/movable/screen/alert/status_effect/morph_cooldown
 	name = "Chameleon Recharge"
 	desc = "Your ability to transform is recovering!"
-	icon_state = "dna_melt"
+	use_user_hud_icon = TRUE
+	overlay_state = "dna_melt"
 
 /datum/status_effect/morph_cooldown
 	id = "morph_cooldown"

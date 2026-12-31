@@ -427,9 +427,7 @@
 /atom/movable/screen/alert/succumb
 	name = "Succumb"
 	desc = "Shuffle off this mortal coil."
-	use_user_hud_icon = TRUE
-	overlay_icon = 'icons/mob/simple/mob.dmi'
-	overlay_state = "ghost"
+	icon_state = ALERT_SUCCUMB
 	clickable_glow = TRUE
 
 /atom/movable/screen/alert/succumb/Click()

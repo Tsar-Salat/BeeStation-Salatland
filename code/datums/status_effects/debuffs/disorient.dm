@@ -24,7 +24,8 @@
 /atom/movable/screen/alert/status_effect/disoriented
 	name = "Disoriented"
 	desc = "You've been hit by a stun weapon. You're slower and stumbling, and if you're exhausted the next hit will put you on the floor."
-	icon_state = "stun"
+	use_user_hud_icon = TRUE
+	overlay_state = "stun"
 
 ///Shakes the mob wildly for a moment.
 /mob/living/proc/twitch()

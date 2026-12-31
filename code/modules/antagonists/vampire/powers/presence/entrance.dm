@@ -88,7 +88,8 @@
 /atom/movable/screen/alert/status_effect/entranced
 	name = "Entranced"
 	desc = "Your mind has been captured by a supernatural presence. You cannot speak or use items."
-	icon_state = "hypnosis"
+	use_user_hud_icon = TRUE
+	overlay_state = "hypnosis"
 
 /// Movespeed modifier for the entranced status effect
 /datum/movespeed_modifier/status_effect/entranced

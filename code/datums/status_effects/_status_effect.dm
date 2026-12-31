@@ -96,13 +96,17 @@
 		QDEL_NULL(particle_effect)
 	return ..()
 
-/// Updates the status effect alert's maptext (if possible)
+/// Updates the duration shown on the status effect's alert (if possible)
 /datum/status_effect/proc/update_shown_duration()
 	//PRIVATE_PROC(TRUE)
 	if(!linked_alert || !show_duration)
 		return
 
-	linked_alert.maptext = MAPTEXT("<span style='text-align:center'>[round(duration / 10, 1)]s</span>")
+	var/new_text = "[round(duration / 10, 1)]s"
+	if(linked_alert.duration_text == new_text)
+		return
+	linked_alert.duration_text = new_text
+	linked_alert.update_appearance(UPDATE_OVERLAYS)
 
 // Status effect process. Handles adjusting its duration and ticks.
 // If you're adding processed effects, put them in [proc/tick]
@@ -248,6 +252,17 @@
 	maptext_y = 2
 	/// The status effect we're linked to
 	var/datum/status_effect/attached_effect
+	/// Time left to show
+	var/duration_text
+
+/atom/movable/screen/alert/status_effect/update_overlays()
+	. = ..()
+	if(!duration_text)
+		return
+	var/mutable_appearance/duration_overlay = new
+	duration_overlay.maptext = MAPTEXT("<span style='text-align:center'>[duration_text]</span>")
+	duration_overlay.maptext_y = maptext_y
+	. += duration_overlay
 
 /atom/movable/screen/alert/status_effect/Destroy()
 	attached_effect = null //Don't keep a ref now
