@@ -43,7 +43,7 @@
 	set_anchored(FALSE)
 	owner = null
 
-/obj/structure/vampire/attackby(obj/item/item, mob/living/user, params)
+/obj/structure/vampire/attackby(obj/item/item, mob/living/user, list/modifiers)
 	/// If a Vampire tries to wrench it in place, yell at them.
 	if(item.tool_behaviour == TOOL_WRENCH && !anchored && IS_VAMPIRE(user))
 		user.playsound_local(null, 'sound/machines/buzz-sigh.ogg', 40, FALSE, pressure_affected = FALSE)
@@ -73,17 +73,18 @@
 		return FALSE
 	return TRUE
 
-/obj/structure/vampire/AltClick(mob/user)
-	. = ..()
-	if(user == owner && user.Adjacent(src))
-		balloon_alert(user, "unbolt [src]?")
-		var/static/list/unsecure_options = list(
-			"Yes" = image(icon = 'icons/hud/radials/radial_generic.dmi', icon_state = "radial_yes"),
-			"No" = image(icon = 'icons/hud/radials/radial_generic.dmi', icon_state = "radial_no"),
-		)
-		var/unsecure_response = show_radial_menu(user, src, unsecure_options, radius = 36, require_near = TRUE)
-		if(unsecure_response == "Yes")
-			unbolt(user)
+/obj/structure/vampire/click_alt(mob/user)
+	if(user != owner || !user.Adjacent(src))
+		return NONE
+	balloon_alert(user, "unbolt [src]?")
+	var/static/list/unsecure_options = list(
+		"Yes" = image(icon = 'icons/hud/radials/radial_generic.dmi', icon_state = "radial_yes"),
+		"No" = image(icon = 'icons/hud/radials/radial_generic.dmi', icon_state = "radial_no"),
+	)
+	var/unsecure_response = show_radial_menu(user, src, unsecure_options, radius = 36, require_near = TRUE)
+	if(unsecure_response == "Yes")
+		unbolt(user)
+	return CLICK_ACTION_SUCCESS
 
 /obj/structure/vampire/vassalrack
 	name = "vassalization rack"
@@ -130,7 +131,7 @@
 	new /obj/item/stack/rods(loc, 4)
 	qdel(src)
 
-/obj/structure/vampire/vassalrack/MouseDrop_T(atom/movable/movable_atom, mob/user)
+/obj/structure/vampire/vassalrack/mouse_drop_receive(atom/movable/movable_atom, mob/user, params)
 	var/mob/living/living_target = movable_atom
 	if(!anchored && IS_VAMPIRE(user))
 		to_chat(user, span_danger("Until this rack is secured in place, it cannot serve its purpose."))
@@ -228,7 +229,7 @@
 		else
 			user_unbuckle_mob(buckled_carbons, user)
 
-/obj/structure/vampire/vassalrack/attackby(obj/item/attacking_item, mob/living/user, params)
+/obj/structure/vampire/vassalrack/attackby(obj/item/attacking_item, mob/living/user, list/modifiers)
 	if(IS_VAMPIRE(user) && has_buckled_mobs() && !user.combat_mode)
 		return try_to_torture(user, pick(buckled_mobs), attacking_item)
 	return ..()

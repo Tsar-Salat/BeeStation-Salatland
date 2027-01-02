@@ -10,7 +10,7 @@
 	/// all connected machines
 	var/list/nodes = list()
 
-	// the current load on the powernet, increased by each machine at processing
+	/// the current load on the powernet, increased by each machine at processing
 	var/load = 0
 	/// what available power was gathered last tick, then becomes...
 	var/newavail = 0
@@ -34,12 +34,12 @@
 
 /datum/powernet/Destroy()
 	//Go away references, you suck!
-	for(var/obj/structure/cable/C in cables)
-		cables -= C
-		C.powernet = null
-	for(var/obj/machinery/power/M in nodes)
-		nodes -= M
-		M.powernet = null
+	for(var/obj/structure/cable/linked_cable as anything in cables)
+		linked_cable.powernet = null
+	cables = null
+	for(var/obj/machinery/power/linked_machine as anything in nodes)
+		linked_machine.powernet = null
+	nodes = null
 
 	SSmachines.powernets -= src
 	if(dirty)
@@ -49,48 +49,48 @@
 /datum/powernet/proc/is_empty()
 	return !cables.len && !nodes.len
 
-//remove a cable from the current powernet
-//if the powernet is then empty, delete it
-//Warning : this proc DON'T check if the cable exists
-/datum/powernet/proc/remove_cable(obj/structure/cable/C)
-	cables -= C
-	C.powernet = null
-	if(is_empty())//the powernet is now empty...
-		qdel(src)///... delete it
+/**
+ * Removes a cable from this powernet
+ * We delete ourselves if we're found to be empty after removing the cable
+ */
+/datum/powernet/proc/remove_cable(obj/structure/cable/cable)
+	cables -= cable
+	cable.powernet = null
+	if(is_empty())
+		qdel(src)
 	else
-		// We need to revalidate the powernet's connectivity
-		mark_dirty()
+		SSmachines.queue_recalculation(src)
 
-//add a cable to the current powernet
-//Warning : this proc DON'T check if the cable exists
-/datum/powernet/proc/add_cable(obj/structure/cable/C)
-	if(C.powernet)// if C already has a powernet...
-		if(C.powernet == src)
+/**
+ * Adds a cable to this powernet
+ */
+/datum/powernet/proc/add_cable(obj/structure/cable/cable)
+	if(cable.powernet)
+		if(cable.powernet == src)
 			return
-		else
-			C.powernet.remove_cable(C) //..remove it
-	C.powernet = src
-	cables += C
+		cable.powernet.remove_cable(cable)
+	cable.powernet = src
+	cables += cable
 
-//remove a power machine from the current powernet
-//if the powernet is then empty, delete it
-//Warning : this proc DON'T check if the machine exists
-/datum/powernet/proc/remove_machine(obj/machinery/power/M)
-	nodes -=M
-	M.powernet = null
-	if(is_empty())//the powernet is now empty...
-		qdel(src)///... delete it
+/**
+ * Removes a machine from this powernet
+ * We delete ourselves if we're found to be empty after removing the machine
+ */
+/datum/powernet/proc/remove_machine(obj/machinery/power/machine)
+	nodes -= machine
+	machine.powernet = null
+	if(is_empty())
+		qdel(src)
 
 //add a power machine to the current powernet
 //Warning : this proc DON'T check if the machine exists
-/datum/powernet/proc/add_machine(obj/machinery/power/M)
-	if(M.powernet)// if M already has a powernet...
-		if(M.powernet == src)
+/datum/powernet/proc/add_machine(obj/machinery/power/machine)
+	if(machine.powernet)
+		if(machine.powernet == src)
 			return
-		else
-			M.disconnect_from_network()//..remove it
-	M.powernet = src
-	nodes[M] = M
+		machine.disconnect_from_network()
+	machine.powernet = src
+	nodes += machine
 
 //handles the power changes in the powernet
 //called every ticks by the powernet controller
@@ -118,12 +118,6 @@
 	else
 		return 0
 
-/// Mark the powernet as dirty and needing cable recalulation.
-/// This will queue it in the powernet propogation system, which will then fire
-/// prior to machines ticking.
-/datum/powernet/proc/mark_dirty()
-	SSmachines.queue_recalculation(src)
-
 /obj/structure/cable/var/_last_repropogation_update
 
 /// Repropogate the cables on the network, and make sure that all points along our
@@ -136,7 +130,7 @@
 	for (var/i in 1 to length(cables))
 		// We already belong
 		var/obj/structure/cable/processing_wire = cables[i]
-		if (powernet_id_array[processing_wire] != null)
+		if (!isnull(powernet_id_array[processing_wire]))
 			continue
 		var/datum/powernet/new_powernet = i == 1 ? src : new /datum/powernet
 		var/list/to_process = list(processing_wire)
@@ -147,12 +141,20 @@
 			to_process.len--
 			powernet_id_array[processing_wire] = new_powernet
 			// Process adjacent nodes
-			for (var/obj/structure/cable/linked_cable as anything in processing_wire.connected)
+			for (var/obj/structure/cable/linked_cable as anything in processing_wire.get_connected_cables())
 				if (linked_cable._last_repropogation_update != unique_propogation_identifier)
 					linked_cable._last_repropogation_update = unique_propogation_identifier
 					to_process += linked_cable
-	for (var/obj/structure/cable/processing_wire as anything in powernet_id_array)
-		var/datum/powernet/new_powernet = powernet_id_array[processing_wire]
+			if (processing_wire.up && processing_wire.up._last_repropogation_update != unique_propogation_identifier)
+				processing_wire.up._last_repropogation_update = unique_propogation_identifier
+				to_process += processing_wire.up
+			if (processing_wire.down && processing_wire.down._last_repropogation_update != unique_propogation_identifier)
+				processing_wire.down._last_repropogation_update = unique_propogation_identifier
+				to_process += processing_wire.down
+
+	for (var/_processing_wire, _new_powernet in powernet_id_array)
+		var/obj/structure/cable/processing_wire = _processing_wire
+		var/datum/powernet/new_powernet = _new_powernet
 		new_powernet.add_cable(processing_wire)
 		// Get connected machines
 		if (!processing_wire.has_power_node)

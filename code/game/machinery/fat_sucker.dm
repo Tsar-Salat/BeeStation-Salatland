@@ -38,13 +38,13 @@
 	return ..()
 
 /obj/machinery/fat_sucker/RefreshParts()
-	..()
+	. = ..()
 	var/rating = 0
 	var/nutriment_rating
-	for(var/obj/item/stock_parts/micro_laser/L in component_parts)
-		rating += L.rating
-	for(var/obj/item/stock_parts/manipulator/M in component_parts)
-		nutriment_rating += M.rating
+	for(var/datum/stock_part/micro_laser/L in component_parts)
+		rating += L.tier
+	for(var/datum/stock_part/manipulator/M in component_parts)
+		nutriment_rating += M.tier
 	bite_size = initial(bite_size) + rating * 2.5
 	nutrient_to_meat = initial(nutrient_to_meat) - nutriment_rating * 5
 
@@ -62,7 +62,7 @@
 	playsound(src, 'sound/machines/click.ogg', 50)
 	if(occupant)
 		var/mob/living/L = occupant
-		if(!iscarbon(L) || HAS_TRAIT(L, TRAIT_POWERHUNGRY) || !(L?.mob_biotypes & MOB_ORGANIC))
+		if(!iscarbon(L) || !(L?.mob_biotypes & MOB_ORGANIC))
 			occupant.forceMove(drop_location())
 			set_occupant(null)
 			return
@@ -104,17 +104,16 @@
 	else
 		to_chat(user, span_warning("The safety hatch has been disabled!"))
 
-/obj/machinery/fat_sucker/AltClick(mob/living/user)
-	if(!user.canUseTopic(src, BE_CLOSE))
-		return
+/obj/machinery/fat_sucker/click_alt(mob/living/user)
 	if(user == occupant)
 		to_chat(user, span_warning("You can't reach the controls from inside!"))
-		return
+		return CLICK_ACTION_BLOCKING
 	if(!(obj_flags & EMAGGED) && !allowed(user))
 		to_chat(user, span_warning("You lack the required access."))
-		return
+		return CLICK_ACTION_BLOCKING
 	free_exit = !free_exit
 	to_chat(user, span_notice("Safety hatch [free_exit ? "unlocked" : "locked"]."))
+	return CLICK_ACTION_SUCCESS
 
 /obj/machinery/fat_sucker/update_icon()
 	overlays.Cut()
@@ -158,7 +157,7 @@
 		playsound(loc, 'sound/machines/chime.ogg', 30, FALSE)
 	else
 		next_fact--
-	use_power(500)
+	use_power(active_power_usage)
 
 /obj/machinery/fat_sucker/proc/start_extracting()
 	if(state_open || !occupant || processing || !is_operational)

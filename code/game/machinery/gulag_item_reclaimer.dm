@@ -5,9 +5,6 @@
 	icon_state = "dorm_taken"
 	req_access = list(ACCESS_SECURITY) //REQACCESS TO ACCESS ALL STORED ITEMS
 	density = FALSE
-	use_power = IDLE_POWER_USE
-	idle_power_usage = 100
-	active_power_usage = 2500
 	var/list/stored_items = list()
 	var/obj/machinery/gulag_teleporter/linked_teleporter
 
@@ -41,7 +38,10 @@
 	if(allowed(user))
 		can_reclaim = TRUE
 
-	var/obj/item/card/id/I = user.get_idcard(TRUE)
+	var/obj/item/card/id/I
+	if(isliving(user))
+		var/mob/living/living_user = user
+		I = living_user.get_idcard(TRUE)
 	if(istype(I, /obj/item/card/id/gulag))
 		var/obj/item/card/id/gulag/prisonerID = I
 		if(prisonerID.points >= prisonerID.goal && !prisonerID.permanent)
@@ -86,3 +86,4 @@
 		stored_items[user] -= W
 		W.forceMove(drop_location)
 	stored_items -= user
+	use_power(active_power_usage)

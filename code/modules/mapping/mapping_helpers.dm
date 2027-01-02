@@ -572,7 +572,6 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/effect/mapping_helpers)
 		log_mapping("[src] at [AREACOORD(src)] [(apc_area.type)] tried to set [target]'s charge to 100 but it's already at 100!")
 	target.full_charge = TRUE
 
-
 //needs to do its thing before spawn_rivers() is called
 INITIALIZE_IMMEDIATE(/obj/effect/mapping_helpers/no_lava)
 
@@ -909,40 +908,30 @@ CREATION_TEST_IGNORE_SELF(/obj/effect/mapping_helpers/atom_injector)
 		T?.make_traction(grip_visual)
 	qdel(src)
 
-//Change this areas turf texture
-/obj/effect/mapping_helpers/tile_breaker
-	name = "area turf texture helper"
-	icon_state = "tile_breaker"
-	late = TRUE
-
-/obj/effect/mapping_helpers/tile_breaker/LateInitialize()
-	var/turf/open/floor/T = get_turf(src)
-	if(istype(T, /turf/open/floor))
-		T.break_tile()
-	qdel(src)
-
 //Virology helper- if virologist is enabled, set airlocks to virology access, set
 /obj/effect/mapping_helpers/virology
 	name = "virology mapping helper"
 	desc = "Place this on each viro airlock to change its access, a smoke machine to turn it to a pet, and a plant to turn it to a virodrobe when virologist is enabled."
+
 /obj/effect/mapping_helpers/virology/Initialize(mapload)
-	.=..()
-	if(CONFIG_GET(flag/allow_virologist))
-		for(var/obj/A in loc)
-			if(istype(A, /obj/machinery/door/airlock/))
-				var/obj/machinery/door/airlock/airlock = A
-				airlock.req_access_txt = "39"
-				if(airlock.type == /obj/machinery/door/airlock/maintenance || airlock.type == /obj/machinery/door/airlock/maintenance_hatch)
-					airlock.name = "Virology Maintenance"
-				else
-					airlock.name = "Virology Lab"
-			if(istype(A, /obj/machinery/smoke_machine))
-				qdel(A)
-				new /obj/structure/bed/dogbed/vector(src.loc)
-				new /mob/living/simple_animal/pet/hamster/vector(src.loc)
-			if(istype(A, /obj/item/kirbyplants/random))
-				qdel(A)
-				new /obj/machinery/vending/wardrobe/viro_wardrobe(src.loc)
+	. = ..()
+	if(!CONFIG_GET(flag/allow_virologist))
+		return
+	for(var/obj/A in loc)
+		if(istype(A, /obj/machinery/door/airlock))
+			var/obj/machinery/door/airlock/airlock = A
+			airlock.req_access_txt = "[ACCESS_VIROLOGY]"
+			if(airlock.type == /obj/machinery/door/airlock/maintenance || airlock.type == /obj/machinery/door/airlock/maintenance_hatch)
+				airlock.name = "Virology Maintenance"
+			else
+				airlock.name = "Virology Lab"
+		else if(istype(A, /obj/machinery/smoke_machine))
+			qdel(A)
+			new /obj/structure/bed/dogbed/vector(src.loc)
+			new /mob/living/basic/pet/hamster/vector(src.loc)
+		else if(istype(A, /obj/item/kirbyplants/random))
+			qdel(A)
+			new /obj/machinery/vending/wardrobe/viro_wardrobe(src.loc)
 
 // automatically connects any portable atmospherics to the connector on the same tile
 /obj/effect/mapping_helpers/atmos_auto_connect
@@ -978,7 +967,6 @@ CREATION_TEST_IGNORE_SELF(/obj/effect/mapping_helpers/atom_injector)
 	var/skip_direction
 	/// there are a few stuff that "can_atmos_pass()" is not reliable
 	var/static/list/unliable_atmos_blockers
-
 
 /obj/effect/mapping_helpers/space_window_placer/Initialize(mapload)
 	. = ..()
@@ -1132,7 +1120,7 @@ CREATION_TEST_IGNORE_SELF(/obj/effect/mapping_helpers/atom_injector)
 		qdel(each_placer)
 	init_group.Cut()
 
-/obj/effect/mapping_helpers/Mapper_Comment //exists just to hold it's name and description to allow mappers to add comments to parts of their map in the editor.
+/obj/effect/mapping_helpers/mapper_comment //exists just to hold it's name and description to allow mappers to add comments to parts of their map in the editor.
 	name = "Mapper Comment (Read 'Desc' variable)"
 	desc = "Edit this text to your desired description."
 	icon_state = "Comment"
@@ -1178,24 +1166,30 @@ INITIALIZE_IMMEDIATE(/obj/effect/mapping_helpers/foodpreserver)
 	name = "broken floor"
 	icon = 'icons/turf/damaged.dmi'
 	icon_state = "damaged1"
+	color = COLOR_RED
 	layer = ABOVE_NORMAL_TURF_LAYER
 	late = TRUE
 
 /obj/effect/mapping_helpers/broken_floor/LateInitialize()
-	var/turf/open/floor/floor = get_turf(src)
-	floor.break_tile()
+	var/turf/open/floor = get_turf(src)
+	// another mapping helper could've made our turf into a wall
+	if(istype(floor))
+		floor.break_tile()
 	qdel(src)
 
 /obj/effect/mapping_helpers/burnt_floor
 	name = "burnt floor"
 	icon = 'icons/turf/damaged.dmi'
 	icon_state = "floorscorched1"
+	color = COLOR_RED
 	layer = ABOVE_NORMAL_TURF_LAYER
 	late = TRUE
 
 /obj/effect/mapping_helpers/burnt_floor/LateInitialize()
-	var/turf/open/floor/floor = get_turf(src)
-	floor.burn_tile()
+	var/turf/open/floor = get_turf(src)
+	// another mapping helper could've made our turf into a wall
+	if(istype(floor))
+		floor.burn_tile()
 	qdel(src)
 
 ///Applies BROKEN flag to the first found machine on a tile
@@ -1277,14 +1271,12 @@ INITIALIZE_IMMEDIATE(/obj/effect/mapping_helpers/foodpreserver)
 	name = "power node helper"
 	icon_state = "power_node"
 	late = TRUE
-	var/integrity_damage_max = 0.85
 
 /obj/effect/mapping_helpers/power_node/Initialize(mapload)
 	. = ..()
 	if(!mapload)
 		log_mapping("[src] spawned outside of mapload!")
 		return INITIALIZE_HINT_QDEL
-	return INITIALIZE_HINT_LATELOAD
 
 /obj/effect/mapping_helpers/power_node/LateInitialize()
 	var/obj/structure/cable/target = locate(/obj/structure/cable) in loc
@@ -1297,3 +1289,119 @@ INITIALIZE_IMMEDIATE(/obj/effect/mapping_helpers/foodpreserver)
 
 	target.add_power_node()
 	qdel(src)
+
+/// Used to execute a payload when the round lacks a certain amount of a specific job or population at roundstart
+/obj/effect/mapping_helpers/lowpop
+	abstract_type = /obj/effect/mapping_helpers/lowpop
+	late = TRUE
+
+	/// The payload is executed if the roundstart station population is less than this
+	var/minimum_pop = 0
+	/// The payload is executed if the configured job's roundstart amount is less than this
+	var/minimum_job_amount = 0
+	/// A list of job datum types to compare [minimum_job_amount] against
+	var/list/targeted_job_types = null
+	/**
+	 * It's highly likely that there will be several lowpop mapping helpers with an identical configuration.
+	 *
+	 * To avoid repeated checks, we generate a unique identifier for this mapping helper's configuration and store
+	 * whether or not it passed in a static associative list formatted as: [check identifier --> TRUE/FALSE].
+	 */
+	VAR_PROTECTED/static/list/cached_succeeded_checks = list()
+
+/obj/effect/mapping_helpers/lowpop/Initialize(mapload)
+	. = ..()
+	if(!mapload)
+		log_mapping("[src] spawned outside of mapload!")
+		return INITIALIZE_HINT_QDEL
+
+	// Make us invisible, otherwise people who observe roundstart will see us
+	icon = null
+
+	register_payload_check_signal()
+
+/obj/effect/mapping_helpers/lowpop/proc/register_payload_check_signal()
+	RegisterSignal(SSticker, COMSIG_TICKER_ROUND_STARTING, PROC_REF(check_payload))
+
+/obj/effect/mapping_helpers/lowpop/proc/check_payload()
+	SIGNAL_HANDLER
+
+	var/cached_check_identifier = "[targeted_job_types.Join(",")];[minimum_job_amount];[minimum_pop]"
+	if(!isnull(cached_succeeded_checks[cached_check_identifier]))
+		if(cached_succeeded_checks[cached_check_identifier])
+			payload()
+	else
+		var/amount_of_specified_jobs = 0
+		for(var/job_type in targeted_job_types)
+			amount_of_specified_jobs += SSjob.get_job_type(job_type)?.current_positions
+
+		if(length(GLOB.manifest.general) < minimum_pop || amount_of_specified_jobs < minimum_job_amount)
+			cached_succeeded_checks[cached_check_identifier] = TRUE
+			payload()
+		else
+			cached_succeeded_checks[cached_check_identifier] = FALSE
+
+	qdel(src)
+
+/obj/effect/mapping_helpers/lowpop/proc/payload()
+	SHOULD_NOT_SLEEP(TRUE)
+	return
+
+/obj/effect/mapping_helpers/lowpop/cable_spawner
+	name = "lowpop cable spawner"
+	icon_state = "lowpop_cable"
+	minimum_job_amount = 1
+	targeted_job_types = list(/datum/job/station_engineer, /datum/job/chief_engineer)
+
+	/// The type of cable to spawn
+	var/cable_type = /obj/structure/cable
+
+/obj/effect/mapping_helpers/lowpop/cable_spawner/payload()
+	var/obj/structure/cable/spawned_cable = new cable_type(loc)
+	// Be sure to create a power node if there's a machine above our cable
+	if(locate(/obj/machinery/power) in loc)
+		spawned_cable.add_power_node()
+
+/obj/effect/mapping_helpers/lowpop/solar_console
+	name = "lowpop solar console enabler"
+	icon_state = "lowpop_solar"
+	minimum_job_amount = 1
+	targeted_job_types = list(/datum/job/station_engineer, /datum/job/chief_engineer)
+
+/obj/effect/mapping_helpers/lowpop/solar_console/register_payload_check_signal()
+	RegisterSignal(SSdcs, COMSIG_GLOB_POST_START, PROC_REF(check_payload))
+
+/obj/effect/mapping_helpers/lowpop/solar_console/payload()
+	var/obj/machinery/power/solar_control/solar_control = locate(/obj/machinery/power/solar_control) in loc
+	if(!solar_control)
+		log_mapping("[src] failed to find a solar control at [AREACOORD(src)]")
+		return
+
+	if(solar_control.track == SOLAR_TRACK_AUTO)
+		log_mapping("[src] was deployed on a solar panel console that had already been enabled.")
+		return
+
+	// Copy & pasted from the solar control's ui_act()
+	solar_control.search_for_connected()
+	if(solar_control.connected_tracker)
+		solar_control.track = SOLAR_TRACK_AUTO
+		solar_control.connected_tracker.sun_update(SSsun, SSsun.azimuth)
+
+/obj/effect/mapping_helpers/lowpop/smes_configurer
+	name = "lowpop smes configurer"
+	icon_state = "lowpop_smes"
+	minimum_job_amount = 1
+	targeted_job_types = list(/datum/job/station_engineer, /datum/job/chief_engineer)
+
+	/// What to set the SMES's input level to
+	var/input_level = /obj/machinery/power/smes::input_level_max
+	/// What to set the SMES's output level to
+	var/output_level = /obj/machinery/power/smes::output_level
+
+/obj/effect/mapping_helpers/lowpop/smes_configurer/payload()
+	var/obj/machinery/power/smes/smes = locate(/obj/machinery/power/smes) in loc
+	if(!smes)
+		log_mapping("[src] failed to find a SMES at [AREACOORD(src)]")
+		return
+	smes.input_level = input_level
+	smes.output_level = output_level

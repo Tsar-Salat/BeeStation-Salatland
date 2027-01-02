@@ -23,8 +23,12 @@
 	throw_range = 7
 	custom_materials = list(/datum/material/iron=200)
 	custom_price = 100
+	interaction_flags_click = NEED_LITERACY|NEED_LIGHT|ALLOW_RESTING
+	/// Verbose/condensed
 	var/mode = SCANNER_VERBOSE
+	/// HEALTH/WOUND
 	var/scanmode = SCANMODE_HEALTH
+	/// Advanced health analyzer
 	var/advanced = FALSE
 
 /obj/item/healthanalyzer/suicide_act(mob/living/carbon/user)
@@ -45,7 +49,7 @@
 	if(!user.can_read(src))
 		return
 
-	flick("[icon_state]-scan", src)	//makes it so that it plays the scan animation upon scanning, including clumsy scanning
+	z_flick("[icon_state]-scan", src)	//makes it so that it plays the scan animation upon scanning, including clumsy scanning
 
 	// Clumsiness/brain damage check
 	if ((HAS_TRAIT(user, TRAIT_CLUMSY) || HAS_TRAIT(user, TRAIT_DUMB)) && prob(50))
@@ -59,7 +63,7 @@
 
 	user.visible_message(span_notice("[user] analyzes [M]'s vitals."))
 	balloon_alert(user, "analyzing vitals")
-	playsound(user.loc, 'sound/effects/fastbeep.ogg', 10)
+	playsound(user, 'sound/items/healthanalyzer.ogg', 50)
 
 	switch (scanmode)
 		if (SCANMODE_HEALTH)
@@ -69,7 +73,7 @@
 
 	add_fingerprint(user)
 
-/obj/item/healthanalyzer/attack_secondary(mob/living/victim, mob/living/user, params)
+/obj/item/healthanalyzer/attack_secondary(mob/living/victim, mob/living/user, list/modifiers)
 	if(!user.can_read(src))
 		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
@@ -133,9 +137,9 @@
 		else
 			render_list += "<span class='alert ml-1'>Subject has been husked.</span>\n"
 
-	if(target.getStaminaLoss())
+	if(target.stamina.loss_as_percent)
 		if(advanced)
-			render_list += "<span class='alert ml-1'>Fatigue level: [target.getStaminaLoss()]%.</span>\n"
+			render_list += "<span class='alert ml-1'>Fatigue level: [target.stamina.loss_as_percent]%.</span>\n"
 		else
 			render_list += "<span class='alert ml-1'>Subject appears to be suffering from fatigue.</span>\n"
 	if (target.getCloneLoss())
@@ -199,17 +203,22 @@
 		var/list/damaged = carbontarget.get_damaged_bodyparts(1,1)
 		if(length(damaged)>0 || oxy_loss>0 || tox_loss>0 || fire_loss>0)
 			var/dmgreport = "<span class='info ml-1'>General status:</span>\
-							<table class='ml-2'><tr><font face='Verdana'>\
+							<font face='Verdana'>\
+							<table class='ml-2'>\
+							<tr>\
 							<td style='width:7em;'><font color='#ff0000'><b>Damage:</b></font></td>\
 							<td style='width:5em;'><font color='#ff3333'><b>Brute</b></font></td>\
 							<td style='width:4em;'><font color='#ff9933'><b>Burn</b></font></td>\
 							<td style='width:4em;'><font color='#00cc66'><b>Toxin</b></font></td>\
-							<td style='width:8em;'><font color='#00cccc'><b>Suffocation</b></font></td></tr>\
-							<tr><td><font color='#ff3333'><b>Overall:</b></font></td>\
+							<td style='width:8em;'><font color='#00cccc'><b>Suffocation</b></font></td>\
+							</tr>\
+							<tr>\
+							<td><font color='#ff3333'><b>Overall:</b></font></td>\
 							<td><font color='#ff3333'><b>[ceil(brute_loss)]</b></font></td>\
 							<td><font color='#ff9933'><b>[ceil(fire_loss)]</b></font></td>\
 							<td><font color='#00cc66'><b>[ceil(tox_loss)]</b></font></td>\
-							<td><font color='#33ccff'><b>[ceil(oxy_loss)]</b></font></td></tr>"
+							<td><font color='#33ccff'><b>[ceil(oxy_loss)]</b></font></td>\
+							</tr>"
 
 			if(mode == SCANNER_VERBOSE)
 				for(var/obj/item/bodypart/limb as anything in damaged)
@@ -219,7 +228,8 @@
 						dmgreport += "<tr><td><font color='#cc3333'>[capitalize(limb.plaintext_zone)]:</font></td>"
 					dmgreport += "<td><font color='#cc3333'>[(limb.brute_dam > 0) ? "[ceil(limb.brute_dam)]" : "0"]</font></td>"
 					dmgreport += "<td><font color='#ff9933'>[(limb.burn_dam > 0) ? "[ceil(limb.burn_dam)]" : "0"]</font></td></tr>"
-			dmgreport += "</font></table>"
+
+			dmgreport += "</table></font>"
 			render_list += dmgreport // tables do not need extra linebreak
 		for(var/obj/item/bodypart/limb as anything in carbontarget.bodyparts)
 			for(var/obj/item/embed as anything in limb.embedded_objects)
@@ -252,7 +262,7 @@
 				missing_organs += "heart"
 			if(!HAS_TRAIT_FROM(humantarget, TRAIT_NOBREATH, SPECIES_TRAIT) && !humantarget.get_organ_slot(ORGAN_SLOT_LUNGS))
 				missing_organs += "lungs"
-			if(/*!HAS_TRAIT_FROM(humantarget, TRAIT_LIVERLESS_METABOLISM, SPECIES_TRAIT) &&*/ !humantarget.get_organ_slot(ORGAN_SLOT_LIVER))
+			if(!HAS_TRAIT_FROM(humantarget, TRAIT_LIVERLESS_METABOLISM, SPECIES_TRAIT) && !humantarget.get_organ_slot(ORGAN_SLOT_LIVER))
 				missing_organs += "liver"
 			if(!HAS_TRAIT_FROM(humantarget, TRAIT_NOHUNGER, SPECIES_TRAIT) && !humantarget.get_organ_slot(ORGAN_SLOT_STOMACH))
 				missing_organs += "stomach"
@@ -290,8 +300,7 @@
 			|| targetspecies.mutanttongue != initial(targetspecies.mutanttongue) \
 			|| targetspecies.mutantliver != initial(targetspecies.mutantliver) \
 			|| targetspecies.mutantstomach != initial(targetspecies.mutantstomach) \
-			|| targetspecies.mutantappendix != initial(targetspecies.mutantappendix) \
-			|| targetspecies.mutantwings != initial(targetspecies.mutantwings)
+			|| targetspecies.mutantappendix != initial(targetspecies.mutantappendix)
 
 		render_list += "<span class='info ml-1'>Species: [targetspecies.name][mutant ? "-derived mutant" : ""]</span>\n"
 		var/core_temperature_message = "Core temperature: [round(humantarget.coretemperature-T0C, 0.1)] &deg;C ([round(humantarget.coretemperature*1.8-459.67,0.1)] &deg;F)"
@@ -301,6 +310,79 @@
 			render_list += "<span class='alert ml-1'>❄ [core_temperature_message] ❄</span>\n"
 		else
 			render_list += "<span class='info ml-1'>[core_temperature_message]</span>\n"
+
+		// Charge, for those that run on it rather than on food
+		var/obj/item/organ/stomach/scanned_stomach = humantarget.get_organ_slot(ORGAN_SLOT_STOMACH)
+		if(istype(scanned_stomach, /obj/item/organ/stomach/electrical))
+			var/obj/item/organ/stomach/electrical/scanned_cell = scanned_stomach
+			var/charge_tier
+			var/charge_alert = TRUE
+			switch(scanned_cell.cell.charge)
+				if(ETHEREAL_CHARGE_OVERLOAD to INFINITY)
+					charge_tier = "Dangerously overcharged"
+				if(ETHEREAL_CHARGE_FULL to ETHEREAL_CHARGE_OVERLOAD)
+					charge_tier = "Overcharged"
+				if(ETHEREAL_CHARGE_NORMAL to ETHEREAL_CHARGE_FULL)
+					charge_tier = "Nominal"
+					charge_alert = FALSE
+				if(ETHEREAL_CHARGE_LOWPOWER to ETHEREAL_CHARGE_NORMAL)
+					charge_tier = "Low"
+				else
+					charge_tier = "Critical"
+
+			var/charge_message = "Cell charge: [charge_tier]"
+			if(advanced)
+				charge_message += " ([round(scanned_cell.cell.charge / ETHEREAL_CHARGE_FULL * 100)]% of nominal capacity)"
+				if(scanned_cell.cell.charge < ETHEREAL_CHARGE_LOWPOWER)
+					charge_message += ", motor function impaired"
+			if(scanned_cell.in_brownout)
+				charge_message += " - [span_boldannounce("POWER FAILURE")]"
+			render_list += "<span class='[charge_alert ? "alert" : "info"] ml-1'>[charge_message]</span>\n"
+
+		// Nutrition. Not applicable for those which traditional hunger is not :P
+		else if(!HAS_TRAIT(humantarget, TRAIT_NOHUNGER) && scanned_stomach)
+			var/nutrition_tier
+			var/nutrition_alert = FALSE
+			switch(humantarget.nutrition)
+				if(NUTRITION_LEVEL_FULL to INFINITY)
+					nutrition_tier = "Overfed"
+				if(NUTRITION_LEVEL_WELL_FED to NUTRITION_LEVEL_FULL)
+					nutrition_tier = "Well fed"
+				if(NUTRITION_LEVEL_FED to NUTRITION_LEVEL_WELL_FED)
+					nutrition_tier = "Fed"
+				if(NUTRITION_LEVEL_HUNGRY to NUTRITION_LEVEL_FED)
+					nutrition_tier = "Peckish"
+				if(NUTRITION_LEVEL_STARVING to NUTRITION_LEVEL_HUNGRY)
+					nutrition_tier = "Hungry"
+				else
+					nutrition_tier = "Starving"
+					nutrition_alert = TRUE
+
+			var/nutrition_message = "Nutrition: [nutrition_tier]"
+			if(advanced)
+				nutrition_message += " ([round(humantarget.nutrition)])"
+				if(humantarget.metabolism_efficiency != 1)
+					nutrition_message += ", metabolic rate [round(humantarget.metabolism_efficiency * 100)]%"
+				var/stamina_coeff = humantarget.get_stamina_nutrition_coeff()
+				if(stamina_coeff != 1)
+					nutrition_message += ", stamina recovery [round(stamina_coeff * 100)]%"
+				if(humantarget.nutrition < NUTRITION_LEVEL_WELL_FED)
+					nutrition_message += ", blood regeneration reduced"
+				if(humantarget.nutrition < NUTRITION_LEVEL_FED)
+					nutrition_message += humantarget.nutrition < NUTRITION_LEVEL_STARVING ? ", movement and reflexes impaired" : ", movement impaired"
+			render_list += "<span class='[nutrition_alert ? "alert" : "info"] ml-1'>[nutrition_message]</span>\n"
+
+			if(advanced)
+				if(humantarget.satiety > 0)
+					var/nourished_message = "Subject is well nourished: organ healing and disease resistance improved"
+					if(humantarget.satiety > SATIETY_WELL_NOURISHED)
+						nourished_message += ", blood regeneration boosted"
+					render_list += "<span class='info ml-1'>[nourished_message].</span>\n"
+				else if(humantarget.satiety < 0)
+					var/junk_message = "Poor diet detected: hunger accelerated"
+					if(humantarget.satiety <= SATIETY_JUNK_FOOD)
+						junk_message += ", cardiac risk elevated"
+					render_list += "<span class='alert ml-1'>[junk_message].</span>\n"
 
 	var/body_temperature_message = "Body temperature: [round(target.bodytemperature-T0C, 0.1)] &deg;C ([round(target.bodytemperature*1.8-459.67,0.1)] &deg;F)"
 	if(target.bodytemperature >= target.get_body_temp_heat_damage_limit())
@@ -340,34 +422,41 @@
 	// Blood Level
 	if(target.has_dna())
 		var/mob/living/carbon/carbontarget = target
-		var/blood_id = carbontarget.get_blood_id()
-		if(blood_id)
+		var/datum/blood_type/blood_type = carbontarget.get_bloodtype()
+		if(blood_type)
 			if(carbontarget.is_bleeding())
 				render_list += "<span class='alert ml-1'><b>Subject is bleeding at a rate of [round(carbontarget.get_bleed_rate(), 0.1)]/s!</b></span>\n"
 			else if (carbontarget.is_bandaged())
 				render_list += "<span class='alert ml-1'><b>Subject is bleeding (Bandaged)!</b></span>\n"
-			var/blood_percent = round((carbontarget.blood_volume / BLOOD_VOLUME_NORMAL) * 100)
-			var/blood_type = carbontarget.dna.blood_type.name
-			if(blood_id != /datum/reagent/blood) // special blood substance
-				var/datum/reagent/R = GLOB.chemical_reagents_list[blood_id]
-				blood_type = R ? R.name : blood_id
+			var/cached_blood_volume = carbontarget.get_blood_volume(apply_modifiers = TRUE)
+			var/blood_percent = round((cached_blood_volume / BLOOD_VOLUME_NORMAL) * 100)
+			var/blood_name = blood_type.get_blood_name()
 
-			// Get compatible blood type names
-			var/list/compatible_names = list()
-			for(var/compatible_type in carbontarget.dna.blood_type.compatible_types)
-				var/datum/blood_type/compatible_datum = new compatible_type()
-				compatible_names += compatible_datum.name
-				qdel(compatible_datum)
-			var/blood_info = "[blood_type] (Compatible: [jointext(compatible_names, ", ")])"
+			var/blood_info = ""
+			if(blood_type.get_type())
+				var/list/compatible_names = list()
+				for(var/datum/blood_type/compatible_type as anything in blood_type.compatible_types)
+					compatible_names |= initial(compatible_type.name)
+				blood_info = "type: [blood_type.get_type()] (Compatible: [jointext(compatible_names, ", ")])"
+
+			var/list/recommendation = list()
+			if(blood_type.restoration_chem)
+				recommendation += "[blood_type.restoration_chem::name] supplement"
+			if(blood_type.restoration_chem == /datum/reagent/iron)
+				recommendation += "[/datum/reagent/medicine/salglu_solution::name]"
+			recommendation += "[LOWER_TEXT(blood_name)] transfusion"
+			var/recommendation_text = "<span class='alert ml-1'>Recommendation: [english_list(recommendation, and_text = " or ")].</span>\n"
 
 			if(HAS_TRAIT(carbontarget, TRAIT_MASQUERADE))
-				render_list += "<span class='info ml-1'>Blood level: 100 %, 560 cl,</span> [span_info("type: [blood_info]")]\n"
-			else if(carbontarget.blood_volume <= BLOOD_VOLUME_SAFE && carbontarget.blood_volume > BLOOD_VOLUME_OKAY)
-				render_list += "<span class='alert ml-1'>Blood level: LOW [blood_percent] %, [carbontarget.blood_volume] cl,</span> [span_info("type: [blood_info]")]\n"
-			else if(carbontarget.blood_volume <= BLOOD_VOLUME_OKAY)
-				render_list += "<span class='alert ml-1'>Blood level: <b>CRITICAL [blood_percent] %</b>, [carbontarget.blood_volume] cl,</span> [span_info("type: [blood_info]")]\n"
+				render_list += "<span class='info ml-1'>[blood_name] level: 100 %, 560 cl,</span> [span_info(blood_info)]\n"
+			else if(cached_blood_volume <= BLOOD_VOLUME_SAFE && cached_blood_volume > BLOOD_VOLUME_OKAY)
+				render_list += "<span class='alert ml-1'>[blood_name] level: LOW [blood_percent] %, [cached_blood_volume] cl,</span> [span_info(blood_info)]\n"
+				render_list += recommendation_text
+			else if(cached_blood_volume <= BLOOD_VOLUME_OKAY)
+				render_list += "<span class='alert ml-1'>[blood_name] level: <b>CRITICAL [blood_percent] %</b>, [cached_blood_volume] cl,</span> [span_info(blood_info)]\n"
+				render_list += recommendation_text
 			else
-				render_list += "<span class='info ml-1'>Blood level: [blood_percent] %, [carbontarget.blood_volume] cl, type: [blood_type]</span>\n"
+				render_list += "<span class='info ml-1'>[blood_name] level: [blood_percent] %, [cached_blood_volume] cl, [blood_info]</span>\n"
 
 	// Cybernetics
 	if(iscarbon(target))
@@ -404,21 +493,20 @@
 				render_block += "<span class='notice ml-2'>[round(reagent.volume, 0.001)] units of [reagent.name][reagent.overdosed ? "</span> - [span_boldannounce("OVERDOSING")]" : ".</span>"]\n"
 
 		if(!length(render_block)) //If no VISIBLY DISPLAYED reagents are present, we report as if there is nothing.
-			render_list += "<span class='notice ml-1'>Subject contains no reagents in their blood.</span>\n"
+			render_list += "<span class='notice ml-1'>Subject contains no reagents in their [LOWER_TEXT(target.get_bloodtype()?.get_blood_name() || "blood")]stream.</span>\n"
 		else
-			render_list += "<span class='notice ml-1'>Subject contains the following reagents in their blood:</span>\n"
+			render_list += "<span class='notice ml-1'>Subject contains the following reagents in their [LOWER_TEXT(target.get_bloodtype()?.get_blood_name() || "blood")]stream:</span>\n"
 			render_list += render_block //Otherwise, we add the header, reagent readouts, and clear the readout block for use on the stomach.
 			render_block.Cut()
 
 		// Stomach reagents
-		/*
 		var/obj/item/organ/stomach/belly = target.get_organ_slot(ORGAN_SLOT_STOMACH)
 		if(belly)
 			if(belly.reagents.reagent_list.len)
 				for(var/bile in belly.reagents.reagent_list)
 					var/datum/reagent/bit = bile
-					if(bit.chemical_flags & REAGENT_INVISIBLE)
-						continue
+					//if(bit.chemical_flags & REAGENT_INVISIBLE)
+					//	continue
 					if(!belly.food_reagents[bit.type])
 						render_block += "<span class='notice ml-2'>[round(bit.volume, 0.001)] units of [bit.name][bit.overdosed ? "</span> - [span_boldannounce("OVERDOSING")]" : ".</span>"]\n"
 					else
@@ -431,7 +519,6 @@
 			else
 				render_list += "<span class='notice ml-1'>Subject contains the following reagents in their stomach:</span>\n"
 				render_list += render_block
-		*/
 
 		// Addictions
 		if(LAZYLEN(target.mind?.active_addictions))
@@ -526,14 +613,11 @@
 
 	to_chat(user, examine_block(jointext(message, "\n")), avoid_highlighting = TRUE, trailing_newline = FALSE, type = MESSAGE_TYPE_INFO)
 
-/obj/item/healthanalyzer/AltClick(mob/user)
-	..()
-
-	if(!user.canUseTopic(src, be_close = TRUE) || !user.can_read(src))
-		return
+/obj/item/healthanalyzer/click_alt(mob/user)
 
 	mode = !mode
 	to_chat(user, mode == SCANNER_VERBOSE ? "The scanner now shows specific limb damage." : "The scanner no longer shows limb damage.")
+	return CLICK_ACTION_SUCCESS
 
 /obj/item/healthanalyzer/advanced
 	name = "advanced health analyzer"

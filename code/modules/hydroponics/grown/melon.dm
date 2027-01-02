@@ -31,9 +31,11 @@
 	foodtypes = FRUIT
 	juice_typepath = /datum/reagent/consumable/watermelonjuice
 	wine_power = 40
+	pickup_sound = /datum/sound_effect/cucumba_pickup
+	drop_sound = /datum/sound_effect/cucumba_drop
 
 /obj/item/food/grown/watermelon/make_processable()
-	AddElement(/datum/element/processable, TOOL_KNIFE, /obj/item/food/watermelonslice, 5, 20, screentip_verb = "Slice")
+	AddElement(/datum/element/processable, TOOL_KNIFE, /obj/item/food/watermelonslice, 5, 20, screentip_verb = "Slice", sound_to_play = /datum/sound_effect/knife_slice)
 
 /obj/item/food/grown/watermelon/make_dryable()
 	return //No drying
@@ -98,11 +100,12 @@
 	if(seed)
 		uses = round(seed.potency / 20)
 	AddComponent(/datum/component/anti_magic, \
-	_source = src, \
-	antimagic_flags = (MAGIC_RESISTANCE_HOLY),\
-	charges = uses, \
-	drain_antimagic = CALLBACK(src, PROC_REF(block_magic)),\
-	expiration = CALLBACK(src, PROC_REF(expire))) //deliver us from evil o melon god
+		source = src, \
+		antimagic_flags = MAGIC_RESISTANCE_HOLY, \
+		charges = uses, \
+		drain_antimagic = CALLBACK(src, PROC_REF(block_magic)), \
+		expiration = CALLBACK(src, PROC_REF(expire)), \
+	) //deliver us from evil o melon god
 
 /obj/item/food/grown/holymelon/proc/block_magic(mob/user, major)
 	if(major)

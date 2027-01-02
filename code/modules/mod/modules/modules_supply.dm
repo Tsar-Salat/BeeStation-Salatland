@@ -16,7 +16,7 @@
 
 /obj/item/mod/module/gps/Initialize(mapload)
 	. = ..()
-	AddComponent(/datum/component/gps/item, "MOD0", state = GLOB.deep_inventory_state, overlay_state = FALSE)
+	AddComponent(/datum/component/gps/item, "MOD0", state = GLOB.deep_inventory_state, working_overlay = FALSE, emp_overlay = FALSE)
 
 /obj/item/mod/module/gps/on_use()
 	attack_self(mod.wearer)
@@ -90,6 +90,9 @@
 /obj/item/mod/module/clamp/proc/check_crate_pickup(atom/movable/target)
 	if(length(stored_crates) >= max_crates)
 		balloon_alert(mod.wearer, "too many crates!")
+		return FALSE
+	if(istype(target.loc, /obj/structure/crate_shelf))
+		balloon_alert(mod.wearer, "crate is on a shelf!")
 		return FALSE
 	for(var/mob/living/mob in target.GetAllContents())
 		if(mob.mob_size < MOB_SIZE_HUMAN)
@@ -171,24 +174,51 @@
 	cooldown_time = 0.5 SECONDS
 	allow_flags = MODULE_ALLOW_INACTIVE
 	required_slots = list(ITEM_SLOT_BACK)
-	/// The ores stored in the bag.
-	var/list/ores = list()
+	/// Prevents automatically picking ores back up while the bag is unloading them.
+	var/dropping_ores = FALSE
 
 /obj/item/mod/module/orebag/on_equip()
 	RegisterSignal(mod.wearer, COMSIG_MOVABLE_MOVED, PROC_REF(ore_pickup))
+	if(mod.wearer.loc)
+		RegisterSignal(mod.wearer.loc, COMSIG_ATOM_ENTERED, PROC_REF(on_obj_entered))
+		RegisterSignal(mod.wearer.loc, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON, PROC_REF(on_atom_initialized_on))
 
 /obj/item/mod/module/orebag/on_unequip()
 	UnregisterSignal(mod.wearer, COMSIG_MOVABLE_MOVED)
+	if(mod.wearer.loc)
+		UnregisterSignal(mod.wearer.loc, list(COMSIG_ATOM_ENTERED, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON))
 
 /obj/item/mod/module/orebag/proc/ore_pickup(atom/movable/source, atom/old_loc, dir, forced)
 	SIGNAL_HANDLER
 
+	if(old_loc)
+		UnregisterSignal(old_loc, list(COMSIG_ATOM_ENTERED, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON))
+	if(mod.wearer.loc)
+		RegisterSignal(mod.wearer.loc, COMSIG_ATOM_ENTERED, PROC_REF(on_obj_entered))
+		RegisterSignal(mod.wearer.loc, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON, PROC_REF(on_atom_initialized_on))
+	var/ore_found = FALSE
 	for(var/obj/item/stack/ore/ore in get_turf(mod.wearer))
+		ore_found = TRUE
 		INVOKE_ASYNC(src, PROC_REF(move_ore), ore)
-		playsound(src, "rustle", 50, TRUE)
+	if(ore_found)
+		playsound(mod.wearer, /datum/sound_effect/rustle, 50, TRUE)
+
+/obj/item/mod/module/orebag/proc/on_obj_entered(atom/source, atom/movable/arrived, atom/old_loc)
+	SIGNAL_HANDLER
+	if(istype(arrived, /obj/item/stack/ore) && !dropping_ores && old_loc != mod.wearer)
+		INVOKE_ASYNC(src, PROC_REF(move_ore), arrived)
+		playsound(mod.wearer, /datum/sound_effect/rustle, 50, TRUE)
+
+/obj/item/mod/module/orebag/proc/on_atom_initialized_on(atom/source, atom/new_atom, mapload)
+	SIGNAL_HANDLER
+	if(istype(new_atom, /obj/item/stack/ore) && !dropping_ores)
+		INVOKE_ASYNC(src, PROC_REF(move_ore), new_atom)
+		playsound(mod.wearer, /datum/sound_effect/rustle, 50, TRUE)
 
 /obj/item/mod/module/orebag/proc/move_ore(obj/item/stack/ore)
-	for(var/obj/item/stack/stored_ore as anything in ores)
+	if(QDELETED(ore) || ore.loc != get_turf(mod.wearer))
+		return
+	for(var/obj/item/stack/ore/stored_ore as anything in src)
 		if(!ore.can_merge(stored_ore))
 			continue
 		ore.merge(stored_ore)
@@ -196,12 +226,12 @@
 			return
 		break
 	ore.forceMove(src)
-	ores += ore
 
 /obj/item/mod/module/orebag/on_use()
-	for(var/obj/item/ore as anything in ores)
-		ore.forceMove(drop_location())
-		ores -= ore
+	dropping_ores = TRUE
+	for(var/obj/item/ore as anything in src)
+		ore.forceMove(mod.drop_location())
+	dropping_ores = FALSE
 	drain_power(use_power_cost)
 
 /obj/item/mod/module/hydraulic
@@ -226,10 +256,15 @@
 	. = ..()
 	if(!.)
 		return
-	var/atom/game_renderer = mod.wearer.hud_used.plane_masters["[RENDER_PLANE_GAME]"]
-	var/matrix/render_matrix = matrix(game_renderer.transform)
-	render_matrix.Scale(1.25, 1.25)
-	animate(game_renderer, launch_time, flags = SINE_EASING|EASE_IN, transform = render_matrix)
+	// Space and z-mimic go on their own plate
+	var/list/renderers = list(
+		mod.wearer.hud_used.get_plane_master(RENDER_PLANE_GAME),
+		mod.wearer.hud_used.get_plane_master(RENDER_PLANE_BELOW_GAME),
+	)
+	for(var/atom/renderer as anything in renderers)
+		var/matrix/render_matrix = matrix(renderer.transform)
+		render_matrix.Scale(1.25, 1.25)
+		animate(renderer, launch_time, flags = SINE_EASING|EASE_IN, transform = render_matrix)
 	var/current_time = world.time
 	mod.wearer.visible_message(span_warning("[mod.wearer] starts whirring!"), \
 		blind_message = span_hear("You hear a whirring sound."))
@@ -240,11 +275,13 @@
 	var/power = launch_time
 	if(!do_after(mod.wearer, launch_time, target = mod))
 		power = world.time - current_time
-		animate(game_renderer)
+		for(var/atom/renderer as anything in renderers)
+			animate(renderer)
 	drain_power(use_power_cost)
 	new /obj/effect/temp_visual/mook_dust(get_turf(src))
 	playsound(src, 'sound/items/modsuit/loader_launch.ogg', 75, TRUE)
-	game_renderer.transform = game_renderer.transform.Scale(0.8, 0.8)
+	for(var/atom/renderer as anything in renderers)
+		renderer.transform = renderer.transform.Scale(0.8, 0.8)
 	mod.wearer.cut_overlay(lightning)
 	var/angle = get_angle(mod.wearer, target)
 	mod.wearer.transform = mod.wearer.transform.Turn(angle)
@@ -442,7 +479,7 @@
 			balloon_alert(mod.wearer, "fully ash covered")
 			mod.wearer.color = list(1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,3) //make them super light
 			animate(mod.wearer, 1 SECONDS, color = null, flags = ANIMATION_PARALLEL)
-			playsound(src, 'sound/effects/sparks1.ogg', 100, TRUE)
+			playsound(src, 'sound/effects/sparks/sparks1.ogg', 100, TRUE)
 			mod.update_speed()
 	else if(is_type_in_typecache(mod.wearer.loc, keep_turfs))
 		return
@@ -485,7 +522,7 @@
 	mod.wearer.add_filter("mod_outline", 3, outline_filter(color = "#000000AA"))
 	mod.wearer.add_offsets(REF(src), y_add = -4)
 	mod.wearer.SpinAnimation(1.5)
-	mod.wearer.add_traits(list(TRAIT_LAVA_IMMUNE, TRAIT_HANDS_BLOCKED, TRAIT_FORCED_STANDING, TRAIT_NOSLIPALL), REF(src))
+	mod.wearer.add_traits(list(TRAIT_LAVA_IMMUNE, TRAIT_HANDS_BLOCKED, TRAIT_FORCED_STANDING, TRAIT_NO_SLIP_ALL), REF(src))
 	mod.wearer.RemoveElement(/datum/element/footstep, FOOTSTEP_MOB_HUMAN, 1, -6)
 	mod.wearer.AddElement(/datum/element/footstep, FOOTSTEP_OBJ_ROBOT, 1, -6, sound_vary = TRUE)
 	mod.wearer.add_movespeed_modifier(/datum/movespeed_modifier/sphere)
@@ -496,7 +533,7 @@
 		playsound(src, 'sound/items/modsuit/ballin.ogg', 100, TRUE, frequency = -1)
 	mod.wearer.remove_offsets(REF(src))
 	addtimer(CALLBACK(mod.wearer, TYPE_PROC_REF(/atom, remove_filter), list("mod_ball", "mod_blur", "mod_outline")), animate_time)
-	mod.wearer.remove_traits(list(TRAIT_LAVA_IMMUNE, TRAIT_HANDS_BLOCKED, TRAIT_FORCED_STANDING, TRAIT_NOSLIPALL), REF(src))
+	mod.wearer.remove_traits(list(TRAIT_LAVA_IMMUNE, TRAIT_HANDS_BLOCKED, TRAIT_FORCED_STANDING, TRAIT_NO_SLIP_ALL), REF(src))
 	mod.wearer.remove_movespeed_mod_immunities(REF(src), /datum/movespeed_modifier/damage_slowdown)
 	mod.wearer.RemoveElement(/datum/element/footstep, FOOTSTEP_OBJ_ROBOT, 1, -6, sound_vary = TRUE)
 	mod.wearer.AddElement(/datum/element/footstep, FOOTSTEP_MOB_HUMAN, 1, -6)
@@ -506,7 +543,7 @@
 /obj/item/mod/module/sphere_transform/used()
 	if(!lavaland_equipment_pressure_check(get_turf(src)))
 		balloon_alert(mod.wearer, "too much pressure!")
-		playsound(src, 'sound/weapons/gun_dry_fire.ogg', 25, TRUE)
+		playsound(src, 'sound/weapons/gun/general/dry_fire.ogg', 25, TRUE)
 		return FALSE
 	return ..()
 
@@ -517,7 +554,7 @@
 	var/obj/projectile/bomb = new /obj/projectile/bullet/reusable/mining_bomb(mod.wearer.loc)
 	bomb.preparePixelProjectile(target, mod.wearer)
 	bomb.firer = mod.wearer
-	playsound(src, 'sound/weapons/grenadelaunch.ogg', 75, TRUE)
+	playsound(src, 'sound/weapons/gun/general/rocket_launch.ogg', 30, TRUE)
 	INVOKE_ASYNC(bomb, TYPE_PROC_REF(/obj/projectile, fire))
 	drain_power(use_power_cost)
 

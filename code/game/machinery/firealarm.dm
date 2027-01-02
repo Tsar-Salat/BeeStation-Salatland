@@ -12,6 +12,7 @@
 	pixel_shift = 26
 
 /obj/machinery/firealarm
+	interaction_flags_click = ALLOW_SILICON_REACH
 	name = "fire alarm"
 	desc = "<i>\"Pull this in case of emergency\"</i>. Thus, keep pulling it forever."
 	icon = 'icons/obj/monitors.dmi'
@@ -20,9 +21,8 @@
 	integrity_failure = 0.4
 	armor_type = /datum/armor/machinery_firealarm
 	mouse_over_pointer = MOUSE_HAND_POINTER
-	use_power = IDLE_POWER_USE
-	idle_power_usage = 2
-	active_power_usage = 6
+	idle_power_usage = BASE_MACHINE_IDLE_CONSUMPTION * 0.05
+	active_power_usage = BASE_MACHINE_ACTIVE_CONSUMPTION * 0.02
 	power_channel = AREA_USAGE_ENVIRON
 	resistance_flags = FIRE_PROOF
 	layer = ABOVE_WINDOW_LAYER
@@ -220,7 +220,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/machinery/firealarm)
 	if(user)
 		balloon_alert(user, "speaker disabled")
 		user.log_message("emagged [src].", LOG_ATTACK)
-	playsound(src, "sparks", 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
+	playsound(src, /datum/sound_effect/sparks, 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 	set_status()
 	return TRUE
 
@@ -266,7 +266,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/machinery/firealarm)
 	my_area.fault_location = name
 	soundloop.start() //Manually pulled fire alarms will make the sound, rather than the doors.
 	SEND_SIGNAL(src, COMSIG_FIREALARM_ON_TRIGGER)
-	use_power = active_power_usage
+	update_use_power(ACTIVE_POWER_USE)
 
 /**
  * Resets all firelocks in the area. Also tells the area to disable alarm lighting, if it was enabled.
@@ -288,7 +288,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/machinery/firealarm)
 		user.log_message("reset a fire alarm.", LOG_GAME)
 	soundloop.stop()
 	SEND_SIGNAL(src, COMSIG_FIREALARM_ON_RESET)
-	use_power = idle_power_usage
+	update_use_power(IDLE_POWER_USE)
 
 /obj/machinery/firealarm/proc/try_lock(mob/user, force_lock = FALSE)
 	if(allowed(user) || !user || force_lock)
@@ -299,14 +299,17 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/machinery/firealarm)
 			locked = FALSE
 			balloon_alert(user, "Unlocked")
 		playsound(src, 'sound/machines/beep.ogg', 50, 1)
+		user?.animate_interact(src)
 	else
 		balloon_alert(user, "Access Denied!")
-		playsound(src, 'sound/machines/terminal_error.ogg', 50, 1)
+		playsound(src, 'sound/machines/terminal/terminal_error.ogg', 50, 1)
 	update_appearance()
 
-/obj/machinery/firealarm/AltClick(mob/user)
-	if(can_interact(user))
-		try_lock(user)
+/obj/machinery/firealarm/click_alt(mob/user)
+	if(!can_interact(user))
+		return NONE
+	try_lock(user)
+	return CLICK_ACTION_SUCCESS
 
 SCREENTIP_ATTACK_HAND(/obj/machinery/firealarm, "Push")
 
@@ -314,12 +317,13 @@ SCREENTIP_ATTACK_HAND(/obj/machinery/firealarm, "Push")
 	if(buildstage != 2)
 		return ..()
 	add_fingerprint(user)
-	play_click_sound("button")
+	play_click_sound(/datum/sound_effect/button)
+	user.animate_interact(src)
 	var/area/A = get_area(src)
 	if(A.fire)
 		if(locked)
 			balloon_alert(user, "Cover is locked!")
-			playsound(loc, 'sound/effects/glassknock.ogg', 10, FALSE, frequency = 32000)
+			playsound(loc, 'sound/effects/glass/glassknock.ogg', 10, FALSE, frequency = 32000)
 			return
 		reset(user)
 	else
@@ -329,7 +333,7 @@ SCREENTIP_ATTACK_HAND(/obj/machinery/firealarm, "Push")
 /obj/machinery/firealarm/attack_silicon(mob/user)
 	return attack_hand(user)
 
-/obj/machinery/firealarm/attackby(obj/item/W, mob/living/user, params)
+/obj/machinery/firealarm/attackby(obj/item/W, mob/living/user, list/modifiers)
 	add_fingerprint(user)
 
 	if(istype(W, /obj/item/card/id)||istype(W, /obj/item/modular_computer/tablet/pda)) // trying to unlock the cover with an ID card

@@ -1,15 +1,21 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"ab" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
+/obj/structure/cable/yellow,
+/turf/open/floor/wood,
+/area/ruin/syndicate_lava_base/bar)
 "af" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/dark/smooth_large,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "am" = (
 /obj/structure/lattice/catwalk,
 /obj/item/toy/plush/lizard_plushie{
 	pixel_y = 10;
 	pixel_x = -8;
-	name = "Hates-the-Company"
+	name = "Hates-The-Company"
 	},
 /obj/item/clothing/head/hats/hos/beret/syndicate{
 	pixel_x = -9;
@@ -30,38 +36,49 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bridge)
+"au" = (
+/obj/effect/turf_decal/trimline/red/filled/line,
+/obj/structure/cable/yellow,
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/port)
 "az" = (
 /obj/structure/lattice/catwalk,
 /turf/open/lava/smooth/lava_land_surface,
 /area/lavaland/surface/outdoors)
+"aB" = (
+/turf/closed/wall/mineral/plastitanium/explosive,
+/area/ruin/syndicate_lava_base/dormitories)
 "aE" = (
 /obj/machinery/atmospherics/pipe/smart/simple/orange/visible,
 /obj/effect/turf_decal/siding/dark,
 /obj/effect/turf_decal/trimline/red/line,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "aG" = (
 /obj/structure/cable/yellow,
 /obj/machinery/firealarm/directional/west,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "aI" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 4
 	},
 /turf/open/floor/carpet/red,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "aL" = (
 /obj/structure/flora/tree/jungle/small,
 /obj/structure/flora/rock/jungle,
 /turf/open/floor/grass/no_border,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "aN" = (
-/obj/machinery/power/apc/syndicate/directional/west,
+/obj/machinery/power/apc/directional/west{
+	name = "Port Primary Hallway APC"
+	},
+/obj/effect/mapping_helpers/apc/syndicate_access,
 /obj/structure/cable/yellow,
 /turf/open/floor/catwalk_floor,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "aS" = (
 /obj/effect/turf_decal/stripes/closeup{
 	dir = 1
@@ -73,16 +90,16 @@
 	},
 /obj/structure/fans/tiny/invisible,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/arrivals)
 "aT" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 5
 	},
-/obj/effect/mapping_helpers/Mapper_Comment{
+/obj/effect/mapping_helpers/mapper_comment{
 	desc = "This might be the only player that ever uses the chameleon stamp unironically (unless they immediately fax CC calling them stupid)"
 	},
 /turf/open/floor/carpet/red,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "aV" = (
 /obj/structure/table/reinforced,
 /obj/structure/window/reinforced/spawner/directional/east,
@@ -100,18 +117,18 @@
 	dir = 8
 	},
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/chemistry)
 "aX" = (
 /obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
 /obj/machinery/door/poddoor/preopen{
 	id = "lavalandsyndi_hall"
 	},
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "aZ" = (
 /obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "ba" = (
 /obj/structure/closet/secure_closet/medical1{
 	req_access = null;
@@ -121,19 +138,19 @@
 	dir = 8
 	},
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "bd" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "bf" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "bl" = (
 /obj/structure/table/wood,
 /obj/machinery/fax{
@@ -144,10 +161,10 @@
 /obj/machinery/airalarm/directional/east,
 /obj/effect/mapping_helpers/airalarm/syndicate_access,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "bw" = (
 /turf/closed/wall/mineral/plastitanium/explosive,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "bx" = (
 /obj/structure/chair/office{
 	dir = 1
@@ -161,13 +178,11 @@
 	pixel_y = 25
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "bA" = (
-/obj/machinery/light/small{
-	dir = 8
-	},
+/obj/machinery/light/small/directional/west,
 /turf/open/floor/catwalk_floor,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "bB" = (
 /obj/effect/turf_decal/siding/dark{
 	dir = 6
@@ -176,23 +191,27 @@
 	dir = 6
 	},
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "bC" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
+"bI" = (
+/obj/machinery/holopad/secure,
+/turf/open/floor/iron/dark,
+/area/ruin/powered)
 "bT" = (
 /obj/effect/turf_decal/bot,
 /obj/machinery/portable_thermomachine,
 /turf/open/floor/iron/dark/smooth_large,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "bV" = (
 /obj/structure/table/optable,
 /obj/item/surgical_drapes,
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "bX" = (
 /obj/effect/turf_decal/stripes/closeup{
 	dir = 1
@@ -202,7 +221,7 @@
 	},
 /obj/structure/fans/tiny/invisible,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/arrivals)
 "bY" = (
 /obj/effect/turf_decal/siding/dark{
 	dir = 10
@@ -212,10 +231,14 @@
 	},
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "cb" = (
 /turf/closed/wall/mineral/plastitanium,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
+"cc" = (
+/obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
+/turf/open/floor/plating,
+/area/ruin/syndicate_lava_base/testlab)
 "cd" = (
 /obj/machinery/computer/shuttle_flight{
 	desc = "Occasionally used to call in a resupply shuttle if one is in range.";
@@ -231,7 +254,7 @@
 /obj/machinery/light/directional/south,
 /obj/effect/turf_decal/bot,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/arrivals)
 "cf" = (
 /obj/structure/table/wood,
 /obj/effect/turf_decal/tile/neutral/opposingcorners,
@@ -242,14 +265,14 @@
 	pixel_y = 6
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "cg" = (
 /obj/structure/fluff/hedge,
 /obj/effect/turf_decal/siding/dark/end{
 	dir = 8
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "ch" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 4
@@ -258,13 +281,13 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "cy" = (
 /obj/machinery/porta_turret/syndicate{
 	dir = 5
 	},
 /turf/closed/wall/mineral/plastitanium,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/virology)
 "cA" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 8
@@ -273,24 +296,24 @@
 	dir = 4
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "cI" = (
 /obj/structure/table/wood,
 /obj/machinery/light/small/directional/north,
 /obj/item/storage/toolbox/syndicate,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/dormitories)
 "cJ" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "cO" = (
 /obj/structure/table/reinforced,
 /obj/item/storage/backpack/duffelbag/med/surgery,
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "cT" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 8
@@ -299,13 +322,13 @@
 	dir = 4
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "cU" = (
 /obj/machinery/porta_turret/syndicate{
 	dir = 9
 	},
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/virology)
 "cV" = (
 /obj/structure/table/reinforced,
 /obj/item/storage/toolbox/syndicate,
@@ -315,7 +338,7 @@
 	},
 /obj/machinery/light/small/directional/south,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "dc" = (
 /obj/machinery/computer/message_monitor{
 	dir = 4
@@ -331,12 +354,16 @@
 	pixel_y = 6
 	},
 /turf/open/floor/carpet/red,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
+"de" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer2,
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/cargo)
 "dh" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable/yellow,
 /turf/open/floor/catwalk_floor,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "dk" = (
 /obj/structure/table/wood,
 /obj/item/paper_bin{
@@ -353,13 +380,13 @@
 	pixel_y = 10
 	},
 /turf/open/floor/carpet/red,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "dl" = (
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "dq" = (
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "ds" = (
 /obj/structure/cable,
 /obj/effect/mapping_helpers/airlock/locked,
@@ -370,33 +397,37 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/engine,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "dB" = (
 /obj/machinery/porta_turret/syndicate{
 	dir = 6
 	},
 /turf/closed/wall/mineral/plastitanium,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/virology)
 "dE" = (
 /obj/machinery/atmospherics/pipe/layer_manifold{
 	dir = 4
 	},
 /obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
+"dF" = (
+/obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
+/turf/open/floor/plating,
+/area/ruin/syndicate_lava_base/medbay)
 "dK" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "dN" = (
 /obj/machinery/porta_turret/syndicate{
 	dir = 10
 	},
 /turf/closed/wall/mineral/plastitanium,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/virology)
 "dO" = (
 /obj/machinery/atmospherics/components/unary/outlet_injector/on/layer4{
 	dir = 8;
@@ -404,12 +435,12 @@
 	},
 /obj/effect/mapping_helpers/no_lava,
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/powered)
 "dP" = (
 /obj/machinery/airalarm/directional/east,
 /obj/effect/mapping_helpers/airalarm/syndicate_access,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "dY" = (
 /obj/effect/turf_decal/stripes/closeup{
 	dir = 1
@@ -422,19 +453,25 @@
 	name = "Port Hall"
 	},
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "dZ" = (
 /obj/structure/closet/crate,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/turf_decal/tile/neutral/fourcorners/contrasted,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
+"ec" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
+/obj/structure/cable/yellow,
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/port)
 "ed" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 4
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "ee" = (
 /obj/structure/chair/fancy/sofa/old/right{
 	color = "#742925";
@@ -444,20 +481,18 @@
 	dir = 10
 	},
 /turf/open/floor/carpet/red,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "ei" = (
 /obj/machinery/atmospherics/miner/oxygen,
-/obj/machinery/light/small{
-	dir = 4
-	},
+/obj/machinery/light/small/directional/east,
 /turf/open/floor/engine/o2,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "el" = (
 /obj/effect/turf_decal/tile/bar/opposingcorners,
 /obj/machinery/light/cold/directional/south,
 /obj/machinery/vending/dinnerware,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "en" = (
 /obj/effect/turf_decal/box/white/corners{
 	dir = 8
@@ -488,7 +523,7 @@
 /obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/effect/turf_decal/tile/neutral/fourcorners/contrasted,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "es" = (
 /obj/item/reagent_containers/condiment/enzyme,
 /obj/item/food/chocolatebar,
@@ -498,7 +533,7 @@
 	req_access = null
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "eA" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 9
@@ -506,40 +541,48 @@
 /obj/structure/closet/crate/bin,
 /obj/machinery/light/small/directional/west,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "eH" = (
-/obj/machinery/light/small{
-	dir = 8
-	},
+/obj/machinery/light/small/directional/west,
 /obj/machinery/atmospherics/pipe/layer_manifold{
 	dir = 4
 	},
 /turf/open/floor/engine,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "eJ" = (
 /obj/structure/reagent_dispensers/fueltank,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "eL" = (
 /obj/effect/turf_decal/trimline/red/filled/corner{
 	dir = 8
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "eM" = (
 /obj/machinery/chem_dispenser/fullupgrade,
 /obj/machinery/airalarm/directional/north,
 /obj/effect/mapping_helpers/airalarm/syndicate_access,
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/chemistry)
 "eN" = (
 /obj/effect/turf_decal/siding/dark{
 	dir = 10
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bridge)
+"eQ" = (
+/obj/effect/turf_decal/trimline/red/filled/line{
+	dir = 1
+	},
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
+/obj/structure/cable/yellow,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/medbay)
 "eT" = (
 /obj/effect/turf_decal/stripes/closeup,
 /obj/machinery/door/firedoor,
@@ -551,7 +594,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "eU" = (
 /obj/structure/chair/office/light{
 	dir = 4
@@ -560,31 +603,31 @@
 	dir = 8
 	},
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "fk" = (
 /obj/effect/turf_decal/stripes/closeup{
 	dir = 1
 	},
 /obj/structure/fans/tiny/invisible,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/arrivals)
 "fs" = (
 /obj/structure/cable/yellow,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "fw" = (
 /obj/effect/turf_decal/tile/neutral/opposingcorners,
 /obj/machinery/griddle,
 /obj/machinery/light/small/directional/west,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "fA" = (
 /obj/machinery/atmospherics/components/trinary/mixer{
 	dir = 8
 	},
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "fB" = (
 /obj/machinery/power/terminal{
 	dir = 1
@@ -596,7 +639,7 @@
 /obj/machinery/atmospherics/components/unary/portables_connector/layer4,
 /obj/effect/turf_decal/bot,
 /turf/open/floor/iron/dark/smooth_large,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "fP" = (
 /obj/structure/railing{
 	dir = 1
@@ -605,7 +648,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "fQ" = (
 /obj/effect/turf_decal/stripes/closeup{
 	dir = 1
@@ -615,19 +658,22 @@
 /obj/effect/mapping_helpers/airlock/access/all/syndicate/general,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "fT" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
+"fX" = (
+/turf/closed/wall/mineral/plastitanium/nodiagonal,
+/area/ruin/syndicate_lava_base/bridge)
 "gg" = (
 /turf/open/floor/circuit/red,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "go" = (
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "gs" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 8
@@ -635,7 +681,7 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/firealarm/directional/west,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "gJ" = (
 /obj/machinery/sleeper/syndie{
 	dir = 8
@@ -643,7 +689,7 @@
 /obj/effect/turf_decal/stripes/line,
 /obj/effect/turf_decal/bot,
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "gL" = (
 /obj/structure/closet/secure_closet/medical2{
 	req_access = null
@@ -654,13 +700,13 @@
 /obj/machinery/airalarm/directional/east,
 /obj/effect/mapping_helpers/airalarm/syndicate_access,
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "gM" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
 	dir = 8
 	},
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "gN" = (
 /obj/effect/turf_decal/stripes/closeup,
 /obj/machinery/door/airlock/hatch{
@@ -669,7 +715,7 @@
 /obj/effect/mapping_helpers/airlock/access/all/syndicate/general,
 /obj/machinery/door/firedoor,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "gQ" = (
 /mob/living/carbon/monkey{
 	faction = list("neutral","Syndicate")
@@ -681,49 +727,46 @@
 	dir = 5
 	},
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "gT" = (
 /obj/effect/turf_decal/siding/dark,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bridge)
 "gZ" = (
-/obj/machinery/light/small{
-	dir = 8
-	},
-/obj/structure/sign/warning/xeno_mining{
-	pixel_x = -32
-	},
+/obj/machinery/light/small/directional/west,
+/obj/structure/sign/warning/xeno_mining/directional/west,
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "ha" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4{
 	dir = 8
 	},
-/obj/structure/sign/poster/contraband/syndiemoth{
-	pixel_y = -32
-	},
+/obj/structure/sign/poster/contraband/syndiemoth/directional/south,
 /obj/structure/cable/yellow,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/dormitories)
 "hb" = (
 /obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
 /obj/machinery/door/poddoor/preopen{
 	id = "lavalandsyndi_bridge"
 	},
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bridge)
 "hd" = (
 /obj/machinery/chem_heater,
 /obj/effect/turf_decal/stripes/line,
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/chemistry)
+"hl" = (
+/turf/closed/wall/mineral/plastitanium/explosive,
+/area/ruin/syndicate_lava_base/chemistry)
 "hm" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
 	},
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "hr" = (
 /obj/effect/turf_decal/stripes/closeup{
 	dir = 1
@@ -734,7 +777,13 @@
 	},
 /obj/structure/fans/tiny/invisible,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/arrivals)
+"ht" = (
+/turf/closed/wall/mineral/plastitanium,
+/area/ruin/syndicate_lava_base/brig)
+"hu" = (
+/turf/closed/wall/mineral/plastitanium/nodiagonal,
+/area/ruin/syndicate_lava_base/telecomms)
 "hB" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 1
@@ -743,7 +792,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "hF" = (
 /obj/structure/table/reinforced,
 /obj/item/reagent_containers/cup/bottle/cyanide{
@@ -756,7 +805,7 @@
 /obj/item/reagent_containers/syringe,
 /obj/machinery/light/small/directional/west,
 /turf/open/floor/iron/dark/smooth_large,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "hK" = (
 /turf/template_noop,
 /area/template_noop)
@@ -769,7 +818,7 @@
 	},
 /obj/effect/turf_decal/stripes/closeup,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "hN" = (
 /obj/effect/turf_decal/siding/dark{
 	dir = 1
@@ -779,14 +828,23 @@
 	},
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "hR" = (
 /obj/machinery/door/poddoor/preopen{
 	id = "lavalandsyndi_med"
 	},
 /obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
+"hT" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 10
+	},
+/turf/open/floor/iron,
+/area/ruin/syndicate_lava_base/medbay)
+"if" = (
+/turf/open/floor/iron/white,
+/area/ruin/syndicate_lava_base/medbay)
 "ij" = (
 /obj/effect/turf_decal/siding/dark{
 	dir = 4
@@ -798,13 +856,20 @@
 	dir = 8
 	},
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
+"il" = (
+/obj/effect/turf_decal/trimline/red/filled/corner{
+	dir = 8
+	},
+/obj/structure/cable/yellow,
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/bridge)
 "ix" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/item/kirbyplants/random,
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "iy" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
@@ -816,39 +881,39 @@
 	},
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "iE" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "iG" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
 	dir = 8
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "iO" = (
 /obj/structure/railing/corner{
 	dir = 8
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "iS" = (
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "iZ" = (
 /obj/effect/decal/cleanable/blood/splatter,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "ja" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4{
 	dir = 4
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "jb" = (
 /obj/effect/turf_decal/box/white/corners{
 	dir = 4
@@ -867,23 +932,30 @@
 	pixel_x = 2
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "jd" = (
-/obj/machinery/power/apc/syndicate/directional/north,
+/obj/machinery/power/apc/directional/north{
+	name = "Genetics Lab APC"
+	},
+/obj/effect/mapping_helpers/apc/syndicate_access,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
+"jk" = (
+/obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
+/turf/open/floor/plating,
+/area/ruin/syndicate_lava_base/bridge)
 "jm" = (
 /obj/machinery/shower{
 	dir = 1
 	},
 /obj/structure/curtain,
 /turf/open/floor/iron/white/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "jn" = (
 /obj/machinery/air_sensor,
 /turf/open/floor/engine/plasma,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "js" = (
 /obj/structure/reagent_dispensers/watertank,
 /obj/effect/decal/cleanable/dirt,
@@ -891,21 +963,29 @@
 /obj/item/mop,
 /obj/item/reagent_containers/cup/bucket,
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "jw" = (
 /obj/machinery/atmospherics/miner/plasma,
-/obj/machinery/light/small{
-	dir = 4
-	},
+/obj/machinery/light/small/directional/east,
 /turf/open/floor/engine/plasma,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
+"jF" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
+/obj/structure/cable/yellow,
+/turf/open/floor/catwalk_floor/iron_dark,
+/area/ruin/syndicate_lava_base/port)
+"jG" = (
+/obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
+/turf/open/floor/plating,
+/area/ruin/syndicate_lava_base/cargo)
 "jH" = (
 /obj/machinery/door/firedoor,
 /obj/effect/turf_decal/stripes/closeup,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "jL" = (
 /obj/effect/turf_decal/stripes/closeup{
 	dir = 1
@@ -918,7 +998,12 @@
 	name = "Starboard Hall"
 	},
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
+"jR" = (
+/obj/machinery/airalarm/directional/east,
+/obj/effect/mapping_helpers/airalarm/syndicate_access,
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/brig)
 "kd" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
@@ -929,17 +1014,20 @@
 	dir = 5
 	},
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
+"ki" = (
+/obj/effect/turf_decal/trimline/red/filled/line,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/port)
 "kj" = (
 /obj/machinery/portable_atmospherics/canister,
 /obj/effect/turf_decal/bot,
 /obj/machinery/light/small/directional/east,
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "kp" = (
-/obj/machinery/light/small{
-	dir = 4
-	},
+/obj/machinery/light/small/directional/east,
 /obj/machinery/atmospherics/components/binary/pump/on{
 	target_pressure = 4500
 	},
@@ -950,7 +1038,7 @@
 	dir = 4
 	},
 /turf/open/floor/engine,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "kz" = (
 /obj/structure/lattice/catwalk,
 /obj/structure/railing{
@@ -980,7 +1068,7 @@
 	dir = 1
 	},
 /turf/open/floor/engine,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "kR" = (
 /obj/effect/turf_decal/tile/neutral/opposingcorners,
 /obj/structure/table/wood,
@@ -988,13 +1076,13 @@
 	dir = 1
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "kY" = (
 /obj/machinery/light/small/directional/east,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/visible/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/dark/smooth_large,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "kZ" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume/incinerator_syndicatelava{
@@ -1003,7 +1091,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /turf/open/floor/engine,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "la" = (
 /obj/structure/cable/yellow,
 /obj/structure/table/reinforced,
@@ -1020,7 +1108,7 @@
 	},
 /obj/item/circuitboard/machine/thermomachine,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "li" = (
 /obj/effect/turf_decal/tile/bar/opposingcorners,
 /obj/structure/table,
@@ -1029,18 +1117,18 @@
 	pixel_x = 7
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "lk" = (
 /obj/effect/turf_decal/stripes/closeup,
 /obj/machinery/door/airlock/maintenance,
 /obj/effect/mapping_helpers/airlock/access/all/syndicate/general,
 /obj/machinery/door/firedoor,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "ln" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "lo" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -1048,7 +1136,7 @@
 /obj/machinery/dna_scannernew,
 /obj/structure/window/reinforced/spawner/directional/north,
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "lr" = (
 /obj/machinery/door/firedoor,
 /obj/effect/turf_decal/stripes/closeup{
@@ -1056,15 +1144,18 @@
 	},
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "lw" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 4
 	},
-/obj/machinery/power/apc/syndicate/directional/north,
+/obj/machinery/power/apc/directional/north{
+	name = "Bar APC"
+	},
+/obj/effect/mapping_helpers/apc/syndicate_access,
 /obj/structure/cable/yellow,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "lA" = (
 /obj/structure/closet/crate,
 /obj/item/storage/box/donkpockets{
@@ -1079,7 +1170,7 @@
 	},
 /obj/effect/turf_decal/tile/neutral/fourcorners/contrasted,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "lB" = (
 /obj/effect/turf_decal/trimline/red/filled/corner{
 	dir = 4
@@ -1089,12 +1180,12 @@
 /obj/structure/cable/yellow,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "lG" = (
 /obj/effect/turf_decal/trimline/red/filled/line,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "lH" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 1
@@ -1104,7 +1195,7 @@
 /obj/structure/cable/yellow,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "lI" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 4
@@ -1113,7 +1204,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "lJ" = (
 /obj/structure/table/reinforced,
 /obj/item/clothing/suit/hazardvest,
@@ -1124,7 +1215,7 @@
 	pixel_x = -8
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/arrivals)
 "lK" = (
 /obj/effect/turf_decal/stripes/closeup,
 /obj/machinery/door/firedoor,
@@ -1136,7 +1227,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "lL" = (
 /obj/structure/table/glass,
 /obj/item/stack/sheet/mineral/plasma{
@@ -1158,31 +1249,34 @@
 	},
 /obj/item/reagent_containers/cup/bottle/epinephrine,
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/chemistry)
 "lU" = (
 /obj/item/kirbyplants/random,
 /obj/structure/cable/yellow,
 /obj/machinery/firealarm/directional/east,
-/obj/machinery/power/apc/syndicate/directional/north,
+/obj/machinery/power/apc/directional/north{
+	name = "Telecommunications APC"
+	},
+/obj/effect/mapping_helpers/apc/syndicate_access,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "lV" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/dormitories)
 "lY" = (
 /obj/effect/turf_decal/trimline/red/filled/line,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "me" = (
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "mf" = (
 /obj/structure/rack{
 	dir = 8
@@ -1195,7 +1289,7 @@
 /obj/item/stock_parts/cell/high/plus,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "mi" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
@@ -1209,21 +1303,21 @@
 /obj/machinery/airalarm/directional/west,
 /obj/effect/mapping_helpers/airalarm/syndicate_access,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "mj" = (
 /obj/machinery/light/floor,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "mn" = (
 /turf/open/floor/engine/plasma,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "mo" = (
 /obj/machinery/vending/cigarette/syndicate,
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 9
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "mq" = (
 /obj/structure/bed/roller,
 /obj/machinery/iv_drip,
@@ -1231,23 +1325,23 @@
 /obj/machinery/light/cold/directional/east,
 /obj/machinery/firealarm/directional/east,
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "mr" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 6
 	},
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "ms" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "mv" = (
 /obj/structure/extinguisher_cabinet/directional/east,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "mx" = (
 /obj/structure/lattice/catwalk,
 /obj/structure/railing{
@@ -1271,7 +1365,7 @@
 	pixel_x = 8
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "mE" = (
 /obj/structure/table/reinforced,
 /obj/item/paper_bin,
@@ -1281,22 +1375,22 @@
 	pixel_x = 10
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "mH" = (
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "mO" = (
 /obj/structure/sign/warning/fire,
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "mP" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
 	dir = 4
 	},
-/obj/effect/decal/cleanable/oil,
+/obj/effect/decal/cleanable/blood/oil,
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/chemistry)
 "mS" = (
 /obj/structure/window/reinforced/spawner/directional/south,
 /obj/structure/table/reinforced,
@@ -1309,7 +1403,7 @@
 	pixel_y = 8
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "mY" = (
 /obj/structure/chair/office{
 	dir = 1
@@ -1317,19 +1411,8 @@
 /obj/effect/turf_decal/siding/dark,
 /obj/effect/turf_decal/trimline/dark_red,
 /obj/machinery/light/small/directional/east,
-/obj/machinery/turretid{
-	ailock = 1;
-	control_area = null;
-	dir = 1;
-	icon_state = "control_kill";
-	lethal = 1;
-	name = "Base turret controls";
-	req_access = null;
-	req_access_txt = "150";
-	pixel_x = 30
-	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bridge)
 "nb" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 5
@@ -1339,10 +1422,15 @@
 	},
 /obj/machinery/firealarm/directional/north,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "nc" = (
 /turf/open/floor/engine/vacuum,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
+"nu" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/bridge)
 "ny" = (
 /obj/effect/turf_decal/stripes/closeup,
 /obj/machinery/door/firedoor,
@@ -1354,24 +1442,35 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/chemistry)
 "nz" = (
 /obj/structure/closet/crate/freezer/blood,
-/obj/machinery/power/apc/syndicate/directional/east,
+/obj/machinery/power/apc/directional/east{
+	name = "Medbay APC"
+	},
+/obj/effect/mapping_helpers/apc/syndicate_access,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
+"nC" = (
+/obj/machinery/door/firedoor,
+/obj/effect/turf_decal/stripes/closeup,
+/turf/open/floor/iron/techmaint,
+/area/ruin/syndicate_lava_base/port)
 "nG" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
-/obj/machinery/power/apc/syndicate/directional/east,
+/obj/machinery/power/apc/directional/east{
+	name = "Chemistry Lab APC"
+	},
+/obj/effect/mapping_helpers/apc/syndicate_access,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/chemistry)
 "nM" = (
 /obj/structure/chair/stool/bar/directional/south,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "nQ" = (
 /mob/living/carbon/monkey{
 	faction = list("neutral","Syndicate")
@@ -1379,43 +1478,41 @@
 /obj/machinery/light/small/directional/south,
 /obj/effect/turf_decal/stripes/line,
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "nY" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
 	dir = 8
 	},
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "oi" = (
 /obj/machinery/sleeper/syndie{
 	dir = 8
 	},
 /obj/effect/turf_decal/bot,
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "on" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /obj/structure/extinguisher_cabinet/directional/south,
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "or" = (
 /obj/structure/bed,
 /obj/item/bedsheet,
 /obj/machinery/light/small/directional/east,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "oy" = (
-/obj/machinery/light/small{
-	dir = 1
-	},
+/obj/machinery/light/small/directional/north,
 /turf/open/floor/iron/showroomfloor,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "oz" = (
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "oB" = (
 /obj/structure/closet/crate/bin,
 /obj/effect/turf_decal/trimline/red/filled/line{
@@ -1423,7 +1520,7 @@
 	},
 /obj/machinery/firealarm/directional/north,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "oG" = (
 /obj/effect/turf_decal/trimline/red/filled/corner{
 	dir = 4
@@ -1432,7 +1529,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "oH" = (
 /obj/structure/table/reinforced,
 /obj/item/storage/belt/utility/full{
@@ -1448,55 +1545,56 @@
 	pixel_x = 5
 	},
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "oJ" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
 	dir = 1
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "oP" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 4
 	},
 /obj/machinery/light/cold/directional/south,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "oX" = (
 /obj/machinery/power/terminal{
 	dir = 1
 	},
 /obj/structure/cable/yellow,
 /turf/open/floor/catwalk_floor,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/arrivals)
 "pf" = (
-/obj/structure/sign/warning/fire{
-	pixel_x = 32
-	},
+/obj/structure/sign/warning/fire/directional/east,
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "pg" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
 	dir = 8
 	},
-/obj/machinery/power/apc/syndicate/directional/east,
+/obj/machinery/power/apc/directional/east{
+	name = "Dormitories APC"
+	},
+/obj/effect/mapping_helpers/apc/syndicate_access,
 /obj/structure/cable/yellow,
 /obj/machinery/airalarm/directional/south,
 /obj/effect/mapping_helpers/airalarm/syndicate_access,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/dormitories)
 "pk" = (
 /obj/machinery/computer/scan_consolenew{
 	dir = 8;
 	req_access = list(150)
 	},
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "pn" = (
 /obj/effect/turf_decal/trimline/red/filled/corner,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "pt" = (
 /obj/structure/chair,
 /obj/effect/turf_decal/trimline/red/filled/line{
@@ -1505,19 +1603,19 @@
 /obj/machinery/light/small/directional/north,
 /obj/machinery/firealarm/directional/east,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "pu" = (
 /obj/machinery/atmospherics/components/binary/pump/on{
 	dir = 8
 	},
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "pw" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4{
 	dir = 1
 	},
 /turf/open/floor/catwalk_floor,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/arrivals)
 "px" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4{
 	dir = 8
@@ -1529,7 +1627,7 @@
 	dir = 4
 	},
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "pz" = (
 /obj/structure/table/wood,
 /obj/effect/turf_decal/siding/wood{
@@ -1546,7 +1644,7 @@
 	pixel_y = -6
 	},
 /turf/open/floor/carpet/red,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "pB" = (
 /obj/structure/table/wood,
 /obj/effect/turf_decal/siding/wood{
@@ -1561,7 +1659,10 @@
 	pixel_x = 4
 	},
 /turf/open/floor/carpet/red,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/dormitories)
+"pH" = (
+/turf/closed/wall/mineral/plastitanium/explosive,
+/area/ruin/syndicate_lava_base/brig)
 "pJ" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 8
@@ -1574,10 +1675,26 @@
 	pixel_x = -25
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
+"pK" = (
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/plating,
+/area/ruin/syndicate_lava_base/brig)
+"pL" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
+/obj/structure/cable/yellow,
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/medbay)
 "pU" = (
 /turf/open/floor/catwalk_floor,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/arrivals)
+"qj" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
+	dir = 1
+	},
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/port)
 "qk" = (
 /obj/structure/railing{
 	dir = 1
@@ -1593,20 +1710,18 @@
 	dir = 8
 	},
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "qA" = (
 /obj/effect/turf_decal/trimline/red/filled/corner{
 	dir = 8
 	},
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "qB" = (
-/obj/machinery/light/small{
-	dir = 4
-	},
+/obj/machinery/light/small/directional/east,
 /turf/open/floor/iron/showroomfloor,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "qE" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/siphon/on{
 	dir = 8;
@@ -1614,12 +1729,12 @@
 	name = "toxin out"
 	},
 /turf/open/floor/engine/plasma,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "qK" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/light/floor,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "qL" = (
 /obj/effect/turf_decal/siding/dark{
 	dir = 4
@@ -1629,7 +1744,7 @@
 	},
 /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/visible/layer2,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "qM" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4{
 	dir = 1
@@ -1637,17 +1752,17 @@
 /obj/effect/turf_decal/siding/dark,
 /obj/effect/turf_decal/trimline/red/line,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "qT" = (
 /obj/structure/sink/directional/west,
 /obj/structure/mirror/directional/east,
 /turf/open/floor/iron/showroomfloor,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "rc" = (
 /obj/structure/chair/stool/bar/directional/south,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "rd" = (
 /obj/machinery/door/airlock/external,
 /obj/effect/mapping_helpers/airlock/access/all/syndicate/general,
@@ -1659,36 +1774,42 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/arrivals)
 "re" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
 	},
 /obj/structure/cable/yellow,
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
+"rf" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
+/obj/structure/cable/yellow,
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/cargo)
 "rq" = (
 /obj/structure/chair/stool/bar/directional/south,
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4{
 	dir = 1
 	},
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "ru" = (
 /obj/machinery/air_sensor,
 /turf/open/floor/engine/n2,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "rw" = (
 /obj/machinery/computer/monitor/secret,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bridge)
 "ry" = (
 /obj/structure/cable/orange,
-/obj/effect/mapping_helpers/Mapper_Comment{
+/obj/effect/mapping_helpers/mapper_comment{
 	desc = "These tinyfans are a cope because holofields dont spawn until after roundstart which meant this bay always started depressurised. If that ever gets fixed remind me to remove these."
 	},
 /turf/open/floor/catwalk_floor,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/arrivals)
 "rB" = (
 /mob/living/carbon/monkey{
 	faction = list("neutral","Syndicate")
@@ -1700,60 +1821,90 @@
 	dir = 9
 	},
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "rC" = (
 /obj/effect/turf_decal/trimline/red/filled/line,
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/firealarm/directional/south,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "rF" = (
 /obj/machinery/light/directional/north,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "rG" = (
 /obj/structure/flora/ausbushes/fullgrass,
 /turf/open/floor/grass/no_border,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "rJ" = (
 /obj/machinery/computer/atmos_control{
 	name = "Nitrogen Supply Control"
 	},
 /obj/effect/turf_decal/delivery,
 /turf/open/floor/iron/dark/smooth_large,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
+"rP" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
+/obj/structure/cable/yellow,
+/turf/open/floor/iron/white,
+/area/ruin/syndicate_lava_base/medbay)
 "rS" = (
 /obj/structure/table/reinforced,
 /obj/structure/window/reinforced/spawner/directional/west,
+/obj/machinery/turretid{
+	ailock = 1;
+	control_area = /area/ruin/syndicate_lava_base/virology;
+	name = "Base turret controls";
+	req_access = null;
+	req_access_txt = "150"
+	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bridge)
 "sa" = (
 /obj/structure/cable/yellow,
 /obj/machinery/firealarm/directional/west,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/dormitories)
 "sd" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
+"sh" = (
+/obj/machinery/door/firedoor,
+/obj/effect/turf_decal/stripes/closeup{
+	dir = 1
+	},
+/turf/open/floor/iron/techmaint,
+/area/ruin/syndicate_lava_base/bar)
+"si" = (
+/obj/effect/turf_decal/trimline/red/filled/corner,
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/bridge)
 "sx" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 6
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
+"sB" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/port)
 "sC" = (
 /obj/effect/turf_decal/trimline/red/filled/corner,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "sD" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4,
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "sH" = (
 /obj/effect/turf_decal/stripes/closeup,
 /obj/machinery/door/airlock/engineering{
@@ -1763,7 +1914,7 @@
 /obj/machinery/door/firedoor,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "sO" = (
 /obj/structure/table/wood,
 /obj/effect/turf_decal/siding/wood{
@@ -1772,12 +1923,12 @@
 /obj/effect/turf_decal/tile/bar/opposingcorners,
 /obj/item/food/syndicake,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "sR" = (
 /obj/effect/turf_decal/trimline/red/filled/line,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "sT" = (
 /obj/structure/table/wood,
 /obj/effect/turf_decal/siding/wood{
@@ -1785,7 +1936,7 @@
 	},
 /obj/item/folder/syndicate/blue,
 /turf/open/floor/carpet/red,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "sU" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
 	dir = 8
@@ -1806,10 +1957,32 @@
 	specialfunctions = 4
 	},
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
+"td" = (
+/obj/effect/turf_decal/siding/dark{
+	dir = 4
+	},
+/obj/effect/turf_decal/trimline/red/line{
+	dir = 4
+	},
+/turf/open/floor/iron/dark/textured,
+/area/ruin/syndicate_lava_base/cargo)
+"tf" = (
+/turf/closed/wall/mineral/plastitanium/nodiagonal,
+/area/ruin/syndicate_lava_base/testlab)
 "to" = (
 /turf/open/floor/engine/o2,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
+"tp" = (
+/obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
+/obj/machinery/door/poddoor/preopen{
+	id = "lavalandsyndi_hall"
+	},
+/turf/open/floor/plating,
+/area/ruin/syndicate_lava_base/port)
+"tA" = (
+/turf/closed/wall/mineral/plastitanium/explosive,
+/area/ruin/syndicate_lava_base/port)
 "tC" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4{
 	dir = 4
@@ -1817,7 +1990,7 @@
 /obj/machinery/airalarm/directional/south,
 /obj/effect/mapping_helpers/airalarm/syndicate_access,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/dormitories)
 "tJ" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 8
@@ -1825,14 +1998,14 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "tK" = (
 /obj/structure/cable/yellow,
 /obj/machinery/firealarm/directional/west,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "tL" = (
 /obj/effect/turf_decal/stripes/closeup{
 	dir = 1
@@ -1845,14 +2018,20 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/dormitories)
+"tS" = (
+/turf/closed/wall/mineral/plastitanium/nodiagonal,
+/area/ruin/syndicate_lava_base/chemistry)
+"tW" = (
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/port)
 "ub" = (
 /obj/structure/railing{
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "ug" = (
 /obj/effect/turf_decal/siding/dark{
 	dir = 1
@@ -1860,17 +2039,20 @@
 /obj/effect/turf_decal/trimline/red/line{
 	dir = 1
 	},
-/obj/machinery/power/apc/syndicate/directional/north,
+/obj/machinery/power/apc/directional/north{
+	name = "Cargo Bay APC"
+	},
+/obj/effect/mapping_helpers/apc/syndicate_access,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "ul" = (
 /obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
 /obj/machinery/door/poddoor{
 	id = "lavalandsyndi_chemistry"
 	},
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/chemistry)
 "up" = (
 /obj/structure/shuttle/engine/large,
 /turf/open/lava/smooth/lava_land_surface,
@@ -1882,29 +2064,48 @@
 /obj/machinery/power/smes/engineering,
 /obj/structure/cable/yellow,
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "ur" = (
 /obj/machinery/portable_atmospherics/canister/oxygen,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "ux" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
+"uz" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/brig)
+"uE" = (
+/obj/effect/turf_decal/trimline/red/filled/corner{
+	dir = 8
+	},
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/cargo)
 "uP" = (
 /obj/structure/cable/yellow,
-/obj/machinery/power/apc/syndicate/directional/east,
+/obj/machinery/power/apc/directional/east{
+	name = "Engineering APC"
+	},
+/obj/effect/mapping_helpers/apc/syndicate_access,
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "uY" = (
 /obj/machinery/door/firedoor,
 /obj/effect/turf_decal/stripes/closeup,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
+"vb" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
+/turf/open/floor/catwalk_floor/iron_dark,
+/area/ruin/syndicate_lava_base/port)
 "vd" = (
 /obj/structure/table/reinforced,
 /obj/structure/window/reinforced/spawner/directional/east,
@@ -1912,7 +2113,7 @@
 /obj/item/pen,
 /obj/item/stamp/syndicate,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bridge)
 "vg" = (
 /obj/effect/turf_decal/box/white/corners,
 /obj/structure/closet/crate/medical,
@@ -1927,34 +2128,37 @@
 	},
 /obj/effect/turf_decal/tile/neutral/fourcorners/contrasted,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "vh" = (
 /obj/structure/cable,
 /obj/machinery/power/turbine/lavaland{
 	luminosity = 2
 	},
 /turf/open/floor/engine/vacuum,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "vA" = (
 /obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
 /obj/machinery/door/poddoor/preopen{
 	id = "lavalandsyndi_brig"
 	},
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "vB" = (
 /obj/effect/turf_decal/trimline/red/filled/line,
 /obj/structure/cable/yellow,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
+"vI" = (
+/turf/closed/wall/mineral/plastitanium/nodiagonal,
+/area/ruin/syndicate_lava_base/bar)
 "vM" = (
 /obj/machinery/door/firedoor,
 /obj/effect/turf_decal/stripes/closeup{
 	dir = 1
 	},
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "vN" = (
 /obj/machinery/computer/atmos_control{
 	dir = 8;
@@ -1962,7 +2166,10 @@
 	},
 /obj/effect/turf_decal/delivery,
 /turf/open/floor/iron/dark/smooth_large,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
+"vS" = (
+/turf/closed/wall/mineral/plastitanium,
+/area/ruin/syndicate_lava_base/main)
 "vX" = (
 /obj/effect/turf_decal/stripes/closeup{
 	dir = 1
@@ -1978,19 +2185,22 @@
 	name = "Port Hall"
 	},
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "wc" = (
 /obj/structure/cable,
 /obj/machinery/igniter/incinerator_syndicatelava,
 /turf/open/floor/engine/vacuum,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
+"wf" = (
+/turf/closed/wall/mineral/plastitanium,
+/area/ruin/syndicate_lava_base/medbay)
 "wg" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 1
 	},
 /obj/structure/extinguisher_cabinet/directional/north,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "wl" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
@@ -1998,7 +2208,7 @@
 	dir = 1
 	},
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "wr" = (
 /obj/structure/chair/office{
 	dir = 1
@@ -2006,7 +2216,7 @@
 /obj/effect/turf_decal/siding/dark,
 /obj/effect/turf_decal/trimline/dark_red,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bridge)
 "wv" = (
 /obj/effect/turf_decal/stripes/closeup,
 /obj/machinery/door/firedoor,
@@ -2017,7 +2227,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "ww" = (
 /obj/machinery/button/door/incinerator_vent_syndicatelava_main{
 	pixel_x = 6;
@@ -2031,7 +2241,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "wx" = (
 /obj/machinery/computer/atmos_control{
 	dir = 8;
@@ -2039,7 +2249,7 @@
 	},
 /obj/effect/turf_decal/delivery,
 /turf/open/floor/iron/dark/smooth_large,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "wz" = (
 /obj/effect/turf_decal/box/white/corners{
 	dir = 1
@@ -2062,7 +2272,13 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/turf_decal/tile/neutral/fourcorners/contrasted,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
+"wC" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 6
+	},
+/turf/open/floor/iron,
+/area/ruin/syndicate_lava_base/chemistry)
 "wE" = (
 /obj/structure/shuttle/engine/huge,
 /turf/open/lava/smooth/lava_land_surface,
@@ -2074,13 +2290,13 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "wL" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
 	},
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "wU" = (
 /obj/machinery/door/airlock/external,
 /obj/effect/mapping_helpers/airlock/access/all/syndicate/general,
@@ -2088,43 +2304,47 @@
 /obj/effect/mapping_helpers/airlock/cyclelink_helper,
 /obj/effect/turf_decal/stripes/closeup,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "wW" = (
 /obj/effect/turf_decal/tile/neutral/opposingcorners,
 /obj/machinery/processor,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "wY" = (
 /obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
 /obj/machinery/door/poddoor/preopen{
 	id = "lavalandsyndi_telecomms"
 	},
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
+"xi" = (
+/obj/structure/sign/warning/secure_area,
+/turf/closed/wall/mineral/plastitanium/nodiagonal,
+/area/ruin/syndicate_lava_base/port)
 "xj" = (
 /obj/structure/cable/yellow,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "xk" = (
 /obj/structure/closet/crate/bin,
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 9
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "xl" = (
 /obj/structure/table/wood,
 /obj/item/toy/plush/nukeplushie,
 /obj/machinery/light/small/directional/north,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/dormitories)
 "xm" = (
 /obj/structure/table/reinforced,
 /obj/effect/turf_decal/stripes/closeup{
 	dir = 1
 	},
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "xt" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/bot,
@@ -2133,7 +2353,7 @@
 	dir = 1
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "xu" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/closet/secure_closet/personal/empty{
@@ -2142,12 +2362,19 @@
 /obj/item/clothing/shoes/sneakers/orange,
 /obj/item/clothing/under/rank/prisoner,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
+"xv" = (
+/obj/effect/turf_decal/trimline/red/filled/line{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/main)
 "xy" = (
 /obj/effect/turf_decal/tile/neutral/opposingcorners,
 /obj/structure/table,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "xz" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/siphon/on{
 	dir = 8;
@@ -2155,29 +2382,27 @@
 	name = "nitrogen out"
 	},
 /turf/open/floor/engine/n2,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "xA" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
 	},
 /obj/machinery/power/smes/engineering,
 /obj/structure/cable/yellow,
-/obj/structure/sign/warning/electric_shock{
-	pixel_x = -32
-	},
+/obj/structure/sign/warning/electric_shock/directional/west,
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "xG" = (
 /obj/effect/turf_decal/trimline/red/filled/line,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "xS" = (
 /obj/item/kirbyplants/random,
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 9
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "xU" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4{
 	dir = 4
@@ -2186,13 +2411,18 @@
 /obj/machinery/light/cold/directional/west,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "xX" = (
 /obj/effect/turf_decal/trimline/red/filled/corner,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
+"yc" = (
+/obj/effect/turf_decal/trimline/red/filled/line,
+/obj/structure/cable/yellow,
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/bridge)
 "yd" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2,
 /obj/effect/turf_decal/siding/dark{
@@ -2204,7 +2434,10 @@
 /obj/structure/cable/yellow,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
+"yi" = (
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/bridge)
 "yo" = (
 /obj/effect/turf_decal/trimline/red/filled/corner{
 	dir = 1
@@ -2213,7 +2446,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "ys" = (
 /obj/effect/turf_decal/stripes/closeup,
 /obj/machinery/door/firedoor,
@@ -2223,13 +2456,22 @@
 /obj/effect/mapping_helpers/airlock/access/all/syndicate/general,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bridge)
+"yx" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
+/obj/structure/cable/yellow,
+/turf/open/floor/wood,
+/area/ruin/syndicate_lava_base/dormitories)
+"yy" = (
+/turf/closed/wall/mineral/plastitanium/nodiagonal,
+/area/ruin/syndicate_lava_base/brig)
 "yA" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
 	},
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "yJ" = (
 /obj/structure/table/reinforced,
 /obj/machinery/cell_charger,
@@ -2238,23 +2480,23 @@
 	pixel_y = 12
 	},
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "yN" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "zk" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4{
 	dir = 4
 	},
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/chemistry)
 "zp" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/firealarm/directional/north,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "zq" = (
 /obj/effect/turf_decal/siding/dark{
 	dir = 8
@@ -2263,7 +2505,7 @@
 	dir = 8
 	},
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "zs" = (
 /obj/effect/turf_decal/siding/dark{
 	dir = 9
@@ -2275,12 +2517,12 @@
 	dir = 8
 	},
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "zC" = (
 /obj/machinery/vending/assist,
 /obj/effect/turf_decal/bot,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "zG" = (
 /obj/structure/railing{
 	dir = 4
@@ -2288,19 +2530,19 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "zR" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "zU" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4{
 	dir = 4
 	},
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bridge)
 "Ai" = (
 /obj/structure/table/reinforced,
 /obj/item/storage/firstaid/brute{
@@ -2313,13 +2555,13 @@
 	},
 /obj/structure/window/reinforced/spawner/directional/south,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "AE" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 6
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "AF" = (
 /obj/item/kirbyplants/random,
 /obj/effect/turf_decal/trimline/red/filled/line{
@@ -2327,7 +2569,7 @@
 	},
 /obj/structure/extinguisher_cabinet/directional/south,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bridge)
 "AH" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 6
@@ -2335,13 +2577,13 @@
 /obj/structure/cable/yellow,
 /obj/structure/extinguisher_cabinet/directional/south,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "AR" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "AX" = (
 /obj/structure/chair{
 	dir = 1
@@ -2351,17 +2593,17 @@
 	},
 /obj/machinery/light/small/directional/south,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "Bd" = (
 /turf/open/floor/engine/co2,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "Bg" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4{
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "Bl" = (
 /obj/effect/turf_decal/stripes/closeup,
 /obj/machinery/door/firedoor,
@@ -2373,7 +2615,7 @@
 	req_access_txt = "150"
 	},
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "Bo" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
 	dir = 8
@@ -2384,41 +2626,50 @@
 /obj/effect/turf_decal/trimline/red/line{
 	dir = 4
 	},
-/obj/machinery/power/apc/syndicate/directional/east,
+/obj/machinery/power/apc/directional/east{
+	name = "Brig APC"
+	},
+/obj/effect/mapping_helpers/apc/syndicate_access,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "Bq" = (
 /obj/machinery/door/poddoor/incinerator_syndicatelava_main,
 /turf/open/floor/engine/vacuum,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "Bs" = (
 /obj/structure/closet/firecloset{
 	anchored = 1
 	},
 /obj/effect/turf_decal/bot,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "Bt" = (
 /obj/machinery/porta_turret/syndicate{
 	dir = 6
 	},
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/virology)
+"Bu" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
+	dir = 8
+	},
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/bridge)
 "Bw" = (
 /obj/machinery/atmospherics/pipe/smart/simple/orange/hidden,
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "BB" = (
 /obj/machinery/air_sensor,
 /turf/open/floor/engine/o2,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "BE" = (
 /obj/structure/table/reinforced,
 /obj/item/storage/backpack/duffelbag/med/implant,
 /obj/structure/window/reinforced/spawner/directional/south,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "BG" = (
 /obj/effect/turf_decal/trimline/red/filled/line,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
@@ -2426,7 +2677,7 @@
 /obj/structure/cable/yellow,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "BH" = (
 /obj/structure/filingcabinet/security{
 	pixel_x = 8
@@ -2435,13 +2686,19 @@
 	pixel_x = -8
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "BI" = (
 /obj/machinery/porta_turret/syndicate{
 	dir = 9
 	},
 /turf/closed/wall/mineral/plastitanium,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/virology)
+"BT" = (
+/turf/closed/wall/mineral/plastitanium/nodiagonal,
+/area/ruin/syndicate_lava_base/cargo)
+"BX" = (
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/medbay)
 "Cc" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
@@ -2453,21 +2710,21 @@
 	},
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "Co" = (
 /obj/structure/rack,
 /obj/item/storage/box/handcuffs,
 /turf/open/floor/iron/dark/smooth_large,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "Cp" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
 	},
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "Ct" = (
 /turf/open/floor/carpet/red,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "Cz" = (
 /obj/structure/lattice/catwalk,
 /obj/structure/railing{
@@ -2483,7 +2740,7 @@
 	dir = 4
 	},
 /turf/open/floor/circuit/green,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "CH" = (
 /obj/structure/lattice/catwalk,
 /obj/structure/railing{
@@ -2496,7 +2753,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/machinery/firealarm/directional/south,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/dormitories)
 "CJ" = (
 /obj/effect/turf_decal/tile/bar/opposingcorners,
 /obj/structure/table,
@@ -2504,13 +2761,13 @@
 	pixel_y = 5
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "CO" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
 	dir = 1
 	},
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "CR" = (
 /obj/structure/fluff/hedge,
 /obj/effect/turf_decal/siding/dark,
@@ -2518,22 +2775,20 @@
 	dir = 1
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "CS" = (
 /obj/machinery/atmospherics/components/unary/outlet_injector/monitored{
 	dir = 1
 	},
-/obj/structure/sign/warning/vacuum/external{
-	pixel_y = -32
-	},
+/obj/structure/sign/warning/vacuum/external/directional/south,
 /turf/open/floor/engine/vacuum,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "CT" = (
 /obj/structure/railing,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "Dc" = (
 /obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
 /obj/machinery/door/firedoor,
@@ -2541,7 +2796,7 @@
 	id = "lavalandsyndi_cargo"
 	},
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/arrivals)
 "Dw" = (
 /obj/effect/turf_decal/siding/dark{
 	dir = 4
@@ -2550,7 +2805,7 @@
 	dir = 4
 	},
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "Dy" = (
 /obj/structure/lattice/catwalk,
 /obj/structure/railing{
@@ -2561,7 +2816,7 @@
 "DB" = (
 /obj/machinery/atmospherics/pipe/smart/simple/orange/visible,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "DG" = (
 /obj/effect/turf_decal/tile/bar/opposingcorners,
 /obj/machinery/airalarm/directional/south,
@@ -2570,25 +2825,25 @@
 	},
 /obj/effect/mapping_helpers/airalarm/syndicate_access,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "DO" = (
 /obj/machinery/airalarm/directional/west,
 /obj/effect/mapping_helpers/airalarm/syndicate_access,
 /turf/open/floor/circuit/red,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "DQ" = (
 /obj/structure/toilet{
 	dir = 4
 	},
-/obj/effect/mapping_helpers/Mapper_Comment{
+/obj/effect/mapping_helpers/mapper_comment{
 	desc = "Skibidi."
 	},
 /turf/open/floor/iron/showroomfloor,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "DS" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "Ei" = (
 /obj/structure/table/reinforced,
 /obj/structure/window/reinforced/spawner/directional/south,
@@ -2596,7 +2851,7 @@
 /obj/item/restraints/handcuffs,
 /obj/item/gun/syringe/syndicate,
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "Ek" = (
 /obj/structure/table/glass,
 /obj/item/storage/box/beakers{
@@ -2610,12 +2865,12 @@
 	},
 /obj/item/storage/box/monkeycubes,
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "Eo" = (
 /obj/effect/turf_decal/tile/bar/opposingcorners,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "Ep" = (
 /obj/effect/turf_decal/siding/dark{
 	dir = 8
@@ -2625,13 +2880,13 @@
 	},
 /obj/machinery/smartfridge/chemistry/preloaded,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/chemistry)
 "Er" = (
 /obj/structure/chair/office{
 	dir = 1
 	},
 /turf/open/floor/carpet/red,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "Ev" = (
 /obj/effect/turf_decal/siding/dark{
 	dir = 4
@@ -2641,29 +2896,32 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "Ex" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
+"EK" = (
+/turf/open/floor/plating,
+/area/ruin/syndicate_lava_base/brig)
 "EM" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4{
 	dir = 8
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "EP" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/catwalk_floor,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/arrivals)
 "EQ" = (
 /obj/machinery/vending/medical/syndicate_access,
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "ES" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
@@ -2671,7 +2929,7 @@
 /obj/effect/decal/cleanable/dirt,
 /mob/living/simple_animal/hostile/carp/cayenne,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "Fm" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 5
@@ -2680,12 +2938,21 @@
 	req_access_txt = "150"
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
+"Fn" = (
+/turf/closed/wall/mineral/plastitanium/nodiagonal,
+/area/ruin/syndicate_lava_base/arrivals)
+"Ft" = (
+/obj/effect/turf_decal/trimline/red/filled/line{
+	dir = 1
+	},
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/port)
 "Fu" = (
 /obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
 /obj/machinery/door/firedoor,
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "Fz" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4{
 	dir = 4
@@ -2697,7 +2964,7 @@
 	dir = 5
 	},
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "FL" = (
 /obj/effect/turf_decal/stripes/closeup{
 	dir = 1
@@ -2710,7 +2977,7 @@
 	name = "Starboard Hall"
 	},
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "FM" = (
 /obj/structure/table/reinforced,
 /obj/structure/window/reinforced/spawner/directional/east,
@@ -2720,17 +2987,17 @@
 /obj/item/book/manual/wiki/chemistry,
 /obj/item/clothing/glasses/science,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/chemistry)
 "FQ" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/visible/layer2,
 /turf/open/floor/iron/dark/smooth_large,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "FS" = (
 /obj/structure/target_stake,
 /obj/item/target/clown,
 /obj/effect/decal/cleanable/blood/drip,
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "FV" = (
 /obj/effect/turf_decal/stripes/closeup,
 /obj/machinery/door/firedoor,
@@ -2741,7 +3008,7 @@
 	},
 /obj/effect/mapping_helpers/airlock/access/all/syndicate/general,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "FW" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
@@ -2750,19 +3017,19 @@
 	},
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "FY" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 8
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "Gd" = (
 /obj/effect/turf_decal/trimline/red/line{
 	dir = 8
 	},
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "Gg" = (
 /obj/machinery/door/firedoor,
 /obj/effect/turf_decal/stripes/closeup{
@@ -2771,7 +3038,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "Gi" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
@@ -2780,7 +3047,13 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
+"Gk" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
+	dir = 1
+	},
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/brig)
 "Go" = (
 /obj/structure/closet/crate/internals,
 /obj/item/tank/internals/oxygen/yellow,
@@ -2797,7 +3070,7 @@
 	},
 /obj/structure/cable/orange,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/arrivals)
 "Gz" = (
 /obj/structure/table/glass,
 /obj/machinery/reagentgrinder{
@@ -2805,7 +3078,7 @@
 	},
 /obj/item/reagent_containers/cup/beaker/large,
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/chemistry)
 "GC" = (
 /obj/effect/turf_decal/stripes/closeup{
 	dir = 1
@@ -2816,7 +3089,12 @@
 /obj/effect/mapping_helpers/airlock/access/all/syndicate/general,
 /obj/structure/fans/tiny,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
+"GE" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/port)
 "GJ" = (
 /obj/structure/railing{
 	dir = 4
@@ -2825,36 +3103,34 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "GN" = (
 /obj/machinery/porta_turret/syndicate{
 	dir = 5
 	},
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/virology)
 "GR" = (
-/obj/machinery/light/small{
-	dir = 1
-	},
+/obj/machinery/light/small/directional/north,
 /turf/open/floor/circuit/red,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "GS" = (
 /obj/structure/cable/yellow,
 /obj/machinery/airalarm/directional/west,
 /obj/effect/mapping_helpers/airalarm/syndicate_access,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "GX" = (
 /obj/machinery/light/small/directional/south,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "GZ" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "Ha" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
@@ -2863,7 +3139,7 @@
 	},
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "Hg" = (
 /obj/machinery/button/door/directional/south{
 	id = "lavalandsyndicate_warehouse"
@@ -2878,16 +3154,16 @@
 /obj/machinery/airalarm/directional/east,
 /obj/effect/mapping_helpers/airalarm/syndicate_access,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "Hj" = (
 /obj/structure/sign/warning/secure_area,
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "Ho" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "Hv" = (
 /obj/structure/table/wood,
 /obj/effect/turf_decal/tile/neutral/opposingcorners,
@@ -2895,12 +3171,18 @@
 	dir = 1
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "Hw" = (
-/obj/machinery/power/apc/syndicate/directional/east,
+/obj/machinery/power/apc/directional/east{
+	name = "Primary Hallway APC"
+	},
+/obj/effect/mapping_helpers/apc/syndicate_access,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
+"Hz" = (
+/turf/open/floor/catwalk_floor,
+/area/ruin/syndicate_lava_base/port)
 "HP" = (
 /obj/effect/turf_decal/stripes/closeup{
 	dir = 1
@@ -2916,35 +3198,38 @@
 	name = "Port Hall"
 	},
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "HQ" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 10
 	},
-/obj/machinery/power/apc/syndicate/directional/west,
+/obj/machinery/power/apc/directional/west{
+	name = "Bridge APC"
+	},
+/obj/effect/mapping_helpers/apc/syndicate_access,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bridge)
 "HX" = (
 /obj/structure/railing/corner,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "HZ" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
 	},
 /obj/structure/cable/yellow,
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "Ic" = (
 /obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
 /obj/machinery/atmospherics/pipe/layer_manifold{
 	dir = 4
 	},
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "Id" = (
 /obj/structure/lattice/catwalk,
 /obj/structure/railing{
@@ -2959,23 +3244,29 @@
 	name = "Warehouse Shutters"
 	},
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "Ip" = (
 /obj/structure/closet/emcloset/anchored,
 /obj/effect/turf_decal/bot,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "Iv" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /obj/machinery/firealarm/directional/south,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/dormitories)
+"IC" = (
+/obj/effect/turf_decal/trimline/red/filled/line,
+/obj/structure/cable/yellow,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/port)
 "IF" = (
 /obj/structure/cable/orange,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/arrivals)
 "IG" = (
 /obj/structure/cable,
 /obj/machinery/power/compressor{
@@ -2984,31 +3275,31 @@
 	luminosity = 2
 	},
 /turf/open/floor/engine/vacuum,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "II" = (
 /obj/machinery/computer/crew/syndie,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bridge)
 "IL" = (
 /obj/structure/cable/yellow,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "IQ" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/blood/old,
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "IS" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 4
 	},
 /obj/machinery/firealarm/directional/east,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "IW" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
@@ -3020,13 +3311,13 @@
 	},
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "Ja" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4{
 	dir = 1
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "Jh" = (
 /obj/machinery/door/firedoor,
 /obj/effect/turf_decal/stripes/closeup,
@@ -3038,7 +3329,7 @@
 /obj/effect/mapping_helpers/airlock/access/all/syndicate/general,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "Jj" = (
 /obj/effect/turf_decal/siding/dark{
 	dir = 5
@@ -3047,7 +3338,7 @@
 	dir = 5
 	},
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "Jl" = (
 /obj/structure/railing{
 	dir = 8
@@ -3056,21 +3347,33 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "Js" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 4
 	},
 /obj/structure/extinguisher_cabinet/directional/east,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
+"Ju" = (
+/obj/machinery/door/airlock/external,
+/obj/effect/mapping_helpers/airlock/access/all/syndicate/general,
+/obj/structure/fans/tiny,
+/obj/effect/mapping_helpers/airlock/cyclelink_helper,
+/obj/effect/turf_decal/stripes/closeup,
+/turf/open/floor/iron/techmaint,
+/area/ruin/syndicate_lava_base/port)
+"Jx" = (
+/obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
+/turf/open/floor/plating,
+/area/ruin/syndicate_lava_base/main)
 "JA" = (
 /obj/machinery/vending/medical/syndicate_access,
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 10
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "JE" = (
 /obj/structure/lattice/catwalk,
 /obj/structure/railing,
@@ -3087,14 +3390,14 @@
 	dir = 4
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "Kl" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 6
 	},
 /obj/effect/mob_spawn/human/lavaland_syndicate/officer,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/dormitories)
 "Kp" = (
 /obj/effect/turf_decal/trimline/red/filled/corner{
 	dir = 4
@@ -3102,7 +3405,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "Kr" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
@@ -3115,16 +3418,16 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/extinguisher_cabinet/directional/west,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "Kt" = (
 /turf/open/floor/iron/dark/smooth_large,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "KE" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 1
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "KK" = (
 /obj/item/ammo_box/c10mm{
 	pixel_y = 6
@@ -3141,14 +3444,14 @@
 /obj/structure/closet/syndicate/personal,
 /obj/machinery/light/small/directional/west,
 /turf/open/floor/iron/dark/smooth_large,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "KL" = (
 /obj/machinery/power/smes{
 	charge = 5e+006
 	},
 /obj/structure/cable/orange,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/arrivals)
 "KO" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
@@ -3159,14 +3462,14 @@
 	dir = 8
 	},
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "KV" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
 	dir = 8
 	},
 /obj/machinery/light/cold/directional/east,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "KZ" = (
 /obj/structure/table/glass,
 /obj/item/reagent_containers/spray/cleaner,
@@ -3181,7 +3484,7 @@
 /obj/item/restraints/handcuffs,
 /obj/item/restraints/handcuffs,
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "La" = (
 /obj/structure/table/wood,
 /obj/item/stamp/chameleon{
@@ -3201,18 +3504,18 @@
 	pixel_y = -4
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "Ld" = (
 /obj/structure/cable/yellow,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "Lg" = (
 /obj/effect/turf_decal/siding/dark,
 /obj/effect/turf_decal/trimline/red/line,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "Lh" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
@@ -3226,12 +3529,16 @@
 	pixel_y = 25
 	},
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
+"Lj" = (
+/obj/structure/cable/yellow,
+/turf/open/floor/wood,
+/area/ruin/syndicate_lava_base/bar)
 "Ln" = (
 /obj/effect/turf_decal/tile/bar/opposingcorners,
 /obj/machinery/oven,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "Lt" = (
 /obj/structure/cable/yellow,
 /obj/effect/turf_decal/siding/dark{
@@ -3244,14 +3551,14 @@
 	name = "O2 to Incinerator"
 	},
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "Lv" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
 	dir = 4
 	},
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/dormitories)
 "LB" = (
 /obj/structure/chair/office/light{
 	dir = 4
@@ -3260,11 +3567,9 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/chemistry)
 "LG" = (
-/obj/structure/sign/warning/fire{
-	pixel_x = 32
-	},
+/obj/structure/sign/warning/fire/directional/east,
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 4
 	},
@@ -3272,44 +3577,65 @@
 	dir = 8
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "LH" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4{
 	dir = 4
 	},
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "LJ" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
+"LL" = (
+/turf/closed/wall/mineral/plastitanium/explosive,
+/area/ruin/syndicate_lava_base/main)
 "LV" = (
 /obj/effect/turf_decal/trimline/red/filled/line,
 /obj/machinery/firealarm/directional/south,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
+"LW" = (
+/obj/machinery/door/firedoor,
+/obj/effect/turf_decal/stripes/closeup{
+	dir = 1
+	},
+/obj/structure/cable/yellow,
+/turf/open/floor/iron/techmaint,
+/area/ruin/syndicate_lava_base/port)
 "Mc" = (
 /obj/machinery/atmospherics/miner/carbon_dioxide,
 /turf/open/floor/engine/co2,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "Md" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "Mj" = (
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
+"Mn" = (
+/obj/structure/fans/tiny,
+/obj/machinery/door/airlock/external,
+/obj/effect/mapping_helpers/airlock/access/all/syndicate/general,
+/obj/effect/mapping_helpers/airlock/cyclelink_helper{
+	dir = 1
+	},
+/obj/effect/turf_decal/stripes/closeup,
+/turf/open/floor/iron/techmaint,
+/area/ruin/syndicate_lava_base/port)
 "Mr" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
 	dir = 8
 	},
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "Ms" = (
 /obj/effect/turf_decal/bot,
 /obj/machinery/portable_atmospherics/pump,
@@ -3317,13 +3643,13 @@
 	dir = 1
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "MF" = (
 /obj/effect/turf_decal/siding/dark{
 	dir = 4
 	},
 /turf/open/floor/circuit/green,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "MH" = (
 /obj/structure/chair/fancy/sofa/old/left{
 	color = "#742925";
@@ -3333,13 +3659,22 @@
 	dir = 6
 	},
 /turf/open/floor/carpet/red,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
+"MR" = (
+/obj/effect/turf_decal/trimline/red/filled/line{
+	dir = 1
+	},
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
+/obj/structure/cable/yellow,
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/port)
 "MV" = (
 /obj/structure/table/reinforced,
 /obj/structure/window/reinforced/spawner/directional/east,
 /obj/structure/window/reinforced/spawner/directional/south,
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "Ne" = (
 /obj/structure/chair/office{
 	dir = 1
@@ -3355,25 +3690,37 @@
 	pixel_y = -8
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bridge)
 "Nh" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "Nl" = (
 /obj/structure/table/reinforced,
 /obj/item/taperecorder,
 /turf/open/floor/iron/dark/smooth_large,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "Nr" = (
 /obj/structure/chair/office,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
+"Nu" = (
+/obj/effect/turf_decal/siding/dark{
+	dir = 4
+	},
+/obj/effect/turf_decal/trimline/red/line{
+	dir = 4
+	},
+/turf/open/floor/iron/dark/textured,
+/area/ruin/syndicate_lava_base/brig)
+"Nz" = (
+/turf/closed/wall/mineral/plastitanium,
+/area/ruin/syndicate_lava_base/port)
 "NN" = (
 /obj/effect/turf_decal/siding/dark{
 	dir = 10
@@ -3385,7 +3732,7 @@
 /obj/machinery/firealarm/directional/west,
 /obj/machinery/light/small/directional/south,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "NO" = (
 /obj/effect/mapping_helpers/airlock/locked,
 /obj/effect/turf_decal/stripes/closeup,
@@ -3397,7 +3744,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "NR" = (
 /obj/structure/fans/tiny,
 /obj/machinery/door/airlock/external,
@@ -3407,11 +3754,17 @@
 	},
 /obj/effect/turf_decal/stripes/closeup,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
+"NV" = (
+/turf/closed/wall/mineral/plastitanium/explosive,
+/area/ruin/syndicate_lava_base/medbay)
 "Od" = (
 /obj/machinery/firealarm/directional/east,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
+"Og" = (
+/turf/closed/wall/mineral/plastitanium/nodiagonal,
+/area/ruin/syndicate_lava_base/main)
 "Oj" = (
 /obj/structure/cable/yellow,
 /obj/effect/turf_decal/siding/dark{
@@ -3421,14 +3774,17 @@
 	dir = 1
 	},
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
+"Ok" = (
+/turf/closed/wall/mineral/plastitanium/nodiagonal,
+/area/ruin/syndicate_lava_base/medbay)
 "Ol" = (
 /obj/machinery/computer/scan_consolenew{
 	dir = 4;
 	req_access = list(150)
 	},
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "Or" = (
 /obj/machinery/chem_master,
 /obj/effect/turf_decal/stripes/line{
@@ -3442,7 +3798,7 @@
 	req_access_txt = "150"
 	},
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/chemistry)
 "Ot" = (
 /obj/machinery/computer/camera_advanced/syndie{
 	dir = 4
@@ -3451,44 +3807,44 @@
 	dir = 8
 	},
 /turf/open/floor/carpet/red,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "Ow" = (
 /obj/machinery/door/firedoor,
 /obj/effect/turf_decal/stripes/closeup,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "Oz" = (
 /obj/structure/table/reinforced,
 /obj/item/storage/toolbox/syndicate,
 /obj/machinery/airalarm/directional/south,
 /obj/effect/mapping_helpers/airalarm/syndicate_access,
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "OI" = (
 /obj/structure/chair{
 	dir = 1
 	},
 /obj/effect/turf_decal/trimline/red/filled/line,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "OO" = (
 /obj/structure/cable/orange,
 /turf/open/floor/catwalk_floor,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/arrivals)
 "OS" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 10
 	},
 /obj/machinery/light/directional/south,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "OU" = (
 /obj/effect/turf_decal/siding/dark{
 	dir = 6
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bridge)
 "OW" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
@@ -3496,16 +3852,28 @@
 /obj/machinery/light/cold/directional/north,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/wood,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
+"OY" = (
+/obj/effect/turf_decal/stripes/closeup,
+/obj/machinery/door/firedoor,
+/obj/machinery/door/airlock/medical{
+	name = "Chemistry Lab"
+	},
+/obj/effect/mapping_helpers/airlock/access/all/syndicate/general,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
+/obj/structure/cable/yellow,
+/turf/open/floor/iron/techmaint,
+/area/ruin/syndicate_lava_base/medbay)
 "Pb" = (
 /obj/machinery/syndicatebomb/self_destruct{
 	anchored = 1
 	},
-/obj/effect/mapping_helpers/Mapper_Comment{
+/obj/effect/mapping_helpers/mapper_comment{
 	desc = "Initially I wanted to put a rocket launcher in here because thats badass but the compelling point was made that the bases walls are made of explosives and our players are fucking stupid."
 	},
 /turf/open/floor/circuit/red,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "Pf" = (
 /obj/structure/window/reinforced/spawner/directional/west,
 /obj/structure/table/wood,
@@ -3518,7 +3886,7 @@
 	pixel_x = 8
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "Pj" = (
 /obj/machinery/computer/shuttle_flight{
 	desc = "Controls the Surveillance ship, often taken on planetary recon missions.";
@@ -3529,7 +3897,7 @@
 	req_access_txt = "150"
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bridge)
 "Pr" = (
 /obj/structure/closet/crate,
 /obj/item/storage/toolbox/electrical{
@@ -3539,7 +3907,7 @@
 /obj/effect/turf_decal/tile/neutral/fourcorners/contrasted,
 /obj/machinery/light/directional/south,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "Py" = (
 /obj/structure/closet/secure_closet/medical1{
 	req_access = null;
@@ -3548,13 +3916,16 @@
 /obj/item/storage/box/beakers/bluespace,
 /obj/item/storage/box/beakers/bluespace,
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/chemistry)
 "PB" = (
 /obj/machinery/door/window/brigdoor{
 	name = "Telecommunications Servers"
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
+"PE" = (
+/turf/open/floor/plating,
+/area/ruin/syndicate_lava_base/port)
 "PH" = (
 /obj/structure/cable/yellow,
 /obj/machinery/atmospherics/components/binary/pump/on/layer4{
@@ -3564,29 +3935,40 @@
 	dir = 8
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "PI" = (
 /obj/machinery/air_sensor,
 /turf/open/floor/engine/co2,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "PM" = (
 /obj/effect/turf_decal/tile/neutral/opposingcorners,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
+"PN" = (
+/turf/closed/wall/mineral/plastitanium/nodiagonal,
+/area/ruin/syndicate_lava_base/port)
+"PO" = (
+/obj/structure/sign/warning/fire/directional/east,
+/turf/open/floor/plating,
+/area/ruin/syndicate_lava_base/port)
+"Qa" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
+/turf/open/floor/iron/white,
+/area/ruin/syndicate_lava_base/medbay)
 "Qc" = (
-/obj/structure/cable/yellow,
 /obj/machinery/light/small/directional/west,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "Qh" = (
 /obj/effect/turf_decal/trimline/red/filled/line,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bridge)
 "Qp" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/siphon/on{
 	dir = 8;
@@ -3594,23 +3976,30 @@
 	name = "co2 out"
 	},
 /turf/open/floor/engine/co2,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "Qt" = (
 /obj/machinery/computer/camera_advanced/syndie,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bridge)
 "Qy" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/visible/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/dark/smooth_large,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "Qz" = (
 /obj/effect/mob_spawn/human/lavaland_syndicate,
 /obj/effect/turf_decal/siding/wood{
 	dir = 10
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/dormitories)
+"QF" = (
+/obj/machinery/door/firedoor,
+/obj/effect/turf_decal/stripes/closeup{
+	dir = 1
+	},
+/turf/open/floor/iron/techmaint,
+/area/ruin/syndicate_lava_base/port)
 "QH" = (
 /obj/structure/closet/crate,
 /obj/item/storage/box/stockparts/deluxe,
@@ -3627,7 +4016,7 @@
 /obj/machinery/light/small/directional/north,
 /obj/structure/extinguisher_cabinet/directional/north,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/arrivals)
 "QM" = (
 /obj/effect/turf_decal/stripes/closeup{
 	dir = 1
@@ -3638,7 +4027,7 @@
 	},
 /obj/effect/mapping_helpers/airlock/access/all/syndicate/general,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "QO" = (
 /obj/effect/mapping_helpers/no_lava,
 /turf/open/floor/plating,
@@ -3650,13 +4039,18 @@
 	name = "oxygen out"
 	},
 /turf/open/floor/engine/o2,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "QW" = (
 /obj/effect/turf_decal/tile/neutral/opposingcorners,
 /obj/structure/sink/kitchen/directional/south,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
+"Rb" = (
+/obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
+/obj/machinery/door/firedoor,
+/turf/open/floor/plating,
+/area/ruin/syndicate_lava_base/brig)
 "Rd" = (
 /obj/machinery/atmospherics/pipe/smart/simple/orange/visible,
 /obj/machinery/button/ignition/incinerator/syndicatelava{
@@ -3673,7 +4067,7 @@
 	pixel_y = -26
 	},
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "Rh" = (
 /obj/machinery/door/firedoor,
 /obj/effect/turf_decal/stripes/closeup,
@@ -3685,14 +4079,14 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "Rj" = (
 /obj/machinery/door/airlock{
 	name = "Restroom"
 	},
 /obj/effect/turf_decal/stripes/closeup,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "Rn" = (
 /obj/effect/turf_decal/bot,
 /obj/machinery/shower{
@@ -3702,13 +4096,13 @@
 /obj/machinery/airalarm/directional/east,
 /obj/effect/mapping_helpers/airalarm/syndicate_access,
 /turf/open/floor/iron/white/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "Rs" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "Rv" = (
 /obj/effect/turf_decal/stripes/closeup{
 	dir = 1
@@ -3721,7 +4115,7 @@
 	name = "Port Hall"
 	},
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "RO" = (
 /obj/machinery/door/firedoor,
 /obj/effect/turf_decal/stripes/closeup,
@@ -3729,7 +4123,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "RU" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
@@ -3742,20 +4136,20 @@
 /obj/structure/cable/yellow,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "RV" = (
 /obj/effect/turf_decal/trimline/red/filled/line,
 /obj/structure/extinguisher_cabinet/directional/south,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "Se" = (
 /obj/effect/turf_decal/tile/neutral/fourcorners/contrasted,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "Sg" = (
 /obj/machinery/modular_computer/console/preset/civilian,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bridge)
 "Sp" = (
 /obj/effect/turf_decal/stripes/closeup{
 	dir = 1
@@ -3765,7 +4159,7 @@
 	name = "Restroom"
 	},
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "Sq" = (
 /obj/machinery/computer/atmos_control{
 	dir = 8;
@@ -3774,7 +4168,7 @@
 /obj/effect/turf_decal/delivery,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/visible/layer2,
 /turf/open/floor/iron/dark/smooth_large,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "Sy" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 10
@@ -3784,7 +4178,12 @@
 /obj/machinery/airalarm/directional/west,
 /obj/effect/mapping_helpers/airalarm/syndicate_access,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
+"SC" = (
+/obj/machinery/light/small/directional/west,
+/obj/structure/sign/warning/xeno_mining/directional/west,
+/turf/open/floor/plating,
+/area/ruin/syndicate_lava_base/port)
 "SJ" = (
 /obj/effect/turf_decal/trimline/red/filled/corner{
 	dir = 8
@@ -3793,7 +4192,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "SL" = (
 /obj/effect/turf_decal/stripes/closeup{
 	dir = 1
@@ -3806,28 +4205,40 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
+"SX" = (
+/obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
+/turf/open/floor/plating,
+/area/ruin/syndicate_lava_base/brig)
 "SY" = (
 /turf/open/floor/engine/n2,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
+"SZ" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
+/turf/open/floor/wood,
+/area/ruin/syndicate_lava_base/dormitories)
 "Ta" = (
 /turf/open/lava/smooth/lava_land_surface,
 /area/lavaland/surface/outdoors)
 "Tg" = (
 /obj/effect/turf_decal/tile/neutral/opposingcorners,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "Ti" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/effect/turf_decal/trimline/red/filled/line,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
+"Tp" = (
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/cargo)
 "Tq" = (
 /obj/effect/turf_decal/tile/bar/opposingcorners,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "TB" = (
 /obj/structure/chair/fancy/sofa/old/left{
 	color = "#742925";
@@ -3837,51 +4248,52 @@
 	dir = 9
 	},
 /turf/open/floor/carpet/red,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/dormitories)
 "TM" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "TN" = (
 /obj/effect/turf_decal/siding/dark,
 /obj/effect/turf_decal/trimline/red/line,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "TX" = (
 /obj/structure/table/reinforced,
 /obj/item/storage/box/lights/bulbs,
 /obj/item/wrench,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "Ub" = (
 /obj/effect/turf_decal/trimline/red/filled/corner,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "Ud" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2,
 /turf/open/floor/catwalk_floor,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/arrivals)
 "Uf" = (
 /obj/machinery/atmospherics/pipe/smart/simple/orange/visible{
 	dir = 6
 	},
 /obj/machinery/suit_storage_unit/radsuit,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
+"Uh" = (
+/turf/open/floor/iron/dark,
+/area/ruin/syndicate_lava_base/main)
 "Ui" = (
 /obj/machinery/atmospherics/miner/nitrogen,
-/obj/machinery/light/small{
-	dir = 4
-	},
+/obj/machinery/light/small/directional/east,
 /turf/open/floor/engine/n2,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "Um" = (
 /obj/structure/flora/ausbushes/fullgrass,
 /obj/structure/flora/rock/jungle,
 /turf/open/floor/grass/no_border,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "Uw" = (
 /obj/structure/table/reinforced,
 /obj/effect/turf_decal/siding/dark{
@@ -3892,18 +4304,18 @@
 	},
 /obj/item/folder/white,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/chemistry)
 "UF" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 10
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "UO" = (
 /obj/machinery/deepfryer,
 /obj/effect/turf_decal/tile/bar/opposingcorners,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "UW" = (
 /obj/structure/filingcabinet,
 /obj/item/folder/syndicate/mining,
@@ -3914,7 +4326,7 @@
 	dir = 6
 	},
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "UX" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 6
@@ -3922,7 +4334,14 @@
 /obj/machinery/airalarm/directional/east,
 /obj/effect/mapping_helpers/airalarm/syndicate_access,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bridge)
+"Vd" = (
+/obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
+/obj/machinery/door/poddoor/preopen{
+	id = "lavalandsyndi_hall"
+	},
+/turf/open/floor/plating,
+/area/ruin/syndicate_lava_base/dormitories)
 "Vf" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -3931,7 +4350,7 @@
 	dir = 4
 	},
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "Vj" = (
 /obj/machinery/door/firedoor,
 /obj/effect/turf_decal/stripes/closeup{
@@ -3941,11 +4360,17 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "Vl" = (
 /obj/effect/turf_decal/siding/wood,
 /turf/open/floor/carpet/red,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
+"Vp" = (
+/turf/closed/wall/mineral/plastitanium/explosive,
+/area/ruin/syndicate_lava_base/telecomms)
+"Vs" = (
+/turf/closed/wall/mineral/plastitanium/nodiagonal,
+/area/ruin/syndicate_lava_base/dormitories)
 "Vw" = (
 /obj/structure/railing/corner{
 	dir = 4
@@ -3957,12 +4382,12 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "VQ" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/circuit/red,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "VZ" = (
 /obj/effect/turf_decal/siding/dark{
 	dir = 5
@@ -3972,7 +4397,7 @@
 	},
 /obj/machinery/light/directional/north,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "Wj" = (
 /obj/effect/turf_decal/stripes/closeup,
 /obj/machinery/door/airlock/hatch{
@@ -3984,21 +4409,21 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "Wk" = (
 /obj/structure/chair,
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 1
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "Wu" = (
 /obj/effect/mob_spawn/human/lavaland_syndicate/comms,
 /obj/effect/turf_decal/siding/wood{
 	dir = 6
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/dormitories)
 "WK" = (
 /obj/structure/closet/crate,
 /obj/item/extinguisher{
@@ -4037,7 +4462,7 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/turf_decal/tile/neutral/fourcorners/contrasted,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "WN" = (
 /obj/effect/turf_decal/stripes/closeup{
 	dir = 1
@@ -4053,7 +4478,7 @@
 	name = "Starboard Hall"
 	},
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "WP" = (
 /obj/structure/railing/corner{
 	dir = 1
@@ -4063,7 +4488,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "WW" = (
 /obj/structure/rack{
 	dir = 8
@@ -4078,7 +4503,7 @@
 	},
 /obj/machinery/light/small/directional/west,
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "Xb" = (
 /obj/structure/table/reinforced,
 /obj/item/storage/firstaid/toxin{
@@ -4094,7 +4519,7 @@
 	req_access_txt = "150"
 	},
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/medbay)
 "Xg" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
@@ -4105,7 +4530,7 @@
 	},
 /obj/item/hand_labeler,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "Xl" = (
 /obj/effect/turf_decal/stripes/closeup{
 	dir = 1
@@ -4117,7 +4542,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/dormitories)
 "Xs" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 6
@@ -4125,14 +4550,14 @@
 /obj/machinery/photocopier,
 /obj/structure/extinguisher_cabinet/directional/south,
 /turf/open/floor/carpet/red,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
 "Xy" = (
 /obj/structure/closet/l3closet,
 /obj/effect/turf_decal/bot,
 /obj/machinery/light/small/directional/east,
 /obj/structure/extinguisher_cabinet/directional/east,
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "XE" = (
 /obj/item/kirbyplants/random,
 /obj/effect/turf_decal/trimline/red/filled/line{
@@ -4140,24 +4565,30 @@
 	},
 /obj/machinery/firealarm/directional/south,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bridge)
 "XG" = (
 /obj/machinery/firealarm/directional/north,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "XO" = (
 /obj/machinery/vending/boozeomat/syndicate_access,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "XV" = (
 /obj/machinery/vending/syndichem,
 /obj/machinery/firealarm/directional/south,
 /turf/open/floor/iron/white,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/chemistry)
 "XX" = (
 /obj/machinery/door/poddoor/incinerator_syndicatelava_aux,
 /turf/open/floor/engine/vacuum,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
+"XY" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
+/obj/structure/cable/yellow,
+/turf/open/floor/iron/white,
+/area/ruin/syndicate_lava_base/chemistry)
 "Ya" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/button/door{
@@ -4170,18 +4601,18 @@
 	specialfunctions = 4
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "Yh" = (
 /obj/structure/rack,
 /obj/item/stack/sheet/iron/fifty,
 /obj/item/stack/sheet/glass/fifty,
 /obj/item/stack/sheet/mineral/copper/five,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "Yl" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/main)
 "Yn" = (
 /obj/structure/table/reinforced,
 /obj/machinery/cell_charger,
@@ -4189,7 +4620,10 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
+"Yo" = (
+/turf/closed/wall/mineral/plastitanium,
+/area/ruin/syndicate_lava_base/dormitories)
 "Yp" = (
 /obj/effect/turf_decal/siding/dark{
 	dir = 4
@@ -4199,11 +4633,14 @@
 	},
 /obj/machinery/atmospherics/pipe/layer_manifold/visible,
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "Yr" = (
 /obj/structure/chair/office,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/telecomms)
+"Yu" = (
+/turf/closed/wall/mineral/plastitanium,
+/area/ruin/syndicate_lava_base/cargo)
 "Yy" = (
 /obj/structure/window/reinforced/spawner/directional/north,
 /obj/effect/turf_decal/stripes/line{
@@ -4211,7 +4648,7 @@
 	},
 /obj/machinery/dna_scannernew,
 /turf/open/floor/iron,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/testlab)
 "YE" = (
 /obj/machinery/power/terminal{
 	dir = 1
@@ -4221,7 +4658,7 @@
 /obj/machinery/atmospherics/components/unary/portables_connector/layer4,
 /obj/effect/turf_decal/bot,
 /turf/open/floor/iron/dark/smooth_large,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "YG" = (
 /obj/structure/chair/fancy/sofa/old/right{
 	color = "#742925";
@@ -4231,7 +4668,11 @@
 	dir = 5
 	},
 /turf/open/floor/carpet/red,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/dormitories)
+"YP" = (
+/obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
+/turf/open/floor/plating,
+/area/ruin/syndicate_lava_base/telecomms)
 "YW" = (
 /obj/structure/table/wood,
 /obj/effect/turf_decal/siding/wood,
@@ -4240,27 +4681,40 @@
 	pixel_y = 6
 	},
 /turf/open/floor/carpet/red,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "YZ" = (
 /obj/effect/decal/cleanable/blood/tracks{
 	dir = 10;
 	icon_state = "tracks"
 	},
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
+"Zc" = (
+/obj/machinery/door/firedoor,
+/obj/effect/turf_decal/stripes/closeup{
+	dir = 1
+	},
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
+/turf/open/floor/iron/techmaint,
+/area/ruin/syndicate_lava_base/port)
+"Zd" = (
+/obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
+/turf/open/floor/plating,
+/area/ruin/syndicate_lava_base/port)
 "Ze" = (
 /obj/structure/cable/yellow,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/catwalk_floor,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/arrivals)
 "Zi" = (
 /obj/machinery/atmospherics/components/trinary/mixer/airmix/layer2/flipped{
 	dir = 4
 	},
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "Zj" = (
 /obj/structure/table/reinforced,
 /obj/item/suppressor,
@@ -4270,7 +4724,7 @@
 	dir = 1
 	},
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "Zl" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 4
@@ -4283,7 +4737,7 @@
 	pixel_x = 25
 	},
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "Zq" = (
 /obj/effect/turf_decal/stripes/closeup{
 	dir = 1
@@ -4299,13 +4753,13 @@
 	name = "Starboard Hall"
 	},
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/cargo)
 "Zv" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/bot,
 /obj/machinery/portable_thermomachine,
 /turf/open/floor/iron/dark/smooth_large,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "Zz" = (
 /obj/structure/closet/crate,
 /obj/item/malf_upgrade,
@@ -4316,14 +4770,14 @@
 	dir = 10
 	},
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
 "ZC" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 4
 	},
 /obj/structure/cable/yellow,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/port)
 "ZH" = (
 /obj/structure/cable/yellow,
 /obj/effect/turf_decal/siding/dark{
@@ -4333,11 +4787,14 @@
 	dir = 8
 	},
 /turf/open/floor/iron/dark/textured,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
 "ZK" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/visible/layer2,
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/engineering)
+"ZM" = (
+/turf/closed/wall/mineral/plastitanium/explosive,
+/area/ruin/syndicate_lava_base/bar)
 "ZN" = (
 /obj/effect/turf_decal/stripes/closeup,
 /obj/machinery/door/firedoor,
@@ -4346,7 +4803,7 @@
 	},
 /obj/effect/mapping_helpers/airlock/access/all/syndicate/general,
 /turf/open/floor/iron/techmaint,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/brig)
 "ZQ" = (
 /obj/structure/table/wood,
 /obj/machinery/chem_dispenser/drinks/beer/fullupgrade{
@@ -4355,7 +4812,10 @@
 /obj/effect/turf_decal/tile/bar/opposingcorners,
 /obj/machinery/firealarm/directional/south,
 /turf/open/floor/iron/dark,
-/area/ruin/syndicate_lava_base)
+/area/ruin/syndicate_lava_base/bar)
+"ZY" = (
+/turf/closed/wall/mineral/plastitanium/explosive,
+/area/ruin/syndicate_lava_base/cargo)
 
 (1,1,1) = {"
 hK
@@ -4818,11 +5278,11 @@ Ta
 Ta
 Ta
 cU
-dq
+tS
 ul
 ul
 ul
-dq
+tS
 dN
 Ta
 Ta
@@ -4876,18 +5336,18 @@ Ta
 Ta
 Ta
 Ta
-cb
-dq
-dq
-dq
+wf
+Ok
+Ok
+Ok
 eM
 hd
 lL
 Gz
 XV
-dq
-dq
-dq
+tS
+tf
+tf
 cb
 Ta
 Ta
@@ -4934,24 +5394,24 @@ Ta
 Ta
 Ta
 Ta
-cb
+wf
 hR
 hR
 hR
-dq
+Ok
 EQ
 WW
-dq
+Ok
 Or
-mr
+wC
 zk
 mP
 Py
-dq
+tS
 Ek
 KZ
-dq
-dq
+tf
+tf
 cb
 Ta
 Ta
@@ -4996,28 +5456,28 @@ Ta
 Ta
 Ta
 BI
-dq
+Ok
 Vf
 bV
 cO
 Ei
-oz
-fT
-ny
-fT
-fT
+if
+rP
+OY
+XY
+XY
 LB
-fT
+XY
 nG
 ny
 fT
 ix
 lo
 Ol
-dq
-dq
-dq
-dq
+tf
+tf
+tf
+tf
 dN
 Ta
 Ta
@@ -5063,23 +5523,23 @@ Lh
 IQ
 GZ
 MV
-oz
+if
 on
-dq
+Ok
 Ep
 FM
 Uw
 aV
-bw
-dq
+hl
+tS
 jd
 bf
 wL
 qm
-aZ
+cc
 rB
 yA
-dq
+tf
 QO
 Ta
 wE
@@ -5121,19 +5581,19 @@ Ta
 Ta
 hR
 Xb
-oz
-oz
+if
+if
 sD
-bf
-bf
-fT
-aZ
+Qa
+Qa
+rP
+dF
 xk
 cA
 dK
 cT
 JA
-aZ
+cc
 TM
 bf
 bf
@@ -5141,7 +5601,7 @@ bf
 FV
 wl
 nQ
-dq
+tf
 QO
 Ta
 Ta
@@ -5185,25 +5645,25 @@ hR
 BE
 Rs
 Rs
-yA
+hT
 Mr
 mH
-fT
+rP
 eT
-lH
-ms
-ms
-ms
+eQ
+pL
+pL
+pL
 BG
 lK
 fT
 bf
 Cp
 eU
-aZ
+cc
 gQ
 mr
-dq
+tf
 QO
 Ta
 Ta
@@ -5243,29 +5703,29 @@ Ta
 Ta
 Ta
 Ta
-dq
-dq
+Ok
+Ok
 oi
 mq
 gJ
 nz
-oz
-oz
-aZ
+if
+if
+dF
 Wk
-ms
+pL
 cg
-me
+BX
 OI
-aZ
+cc
 oz
 gM
 Yy
 pk
-dq
-dq
-dq
-dq
+tf
+tf
+tf
+tf
 cb
 Ta
 Ta
@@ -5305,25 +5765,25 @@ Ta
 Ta
 Ta
 Ta
-cb
-dq
-dq
-dq
-dq
-dq
+wf
+Ok
+Ok
+Ok
+Ok
+Ok
 ba
 gL
-bw
+NV
 pt
 oG
 CR
 pn
 AX
-dq
+tf
 Rn
 Xy
-dq
-dq
+tf
+tf
 cb
 Ta
 Ta
@@ -5372,18 +5832,18 @@ Ta
 Ta
 Ta
 Ta
-cb
-dq
-dq
-dq
-dq
+wf
+Ok
+Ok
+Ok
+Ok
 vX
-aZ
+dF
 dY
-dq
-dq
-dq
-dq
+Ok
+tf
+tf
+tf
 cb
 Ta
 Ta
@@ -5442,7 +5902,7 @@ aX
 hB
 oJ
 rC
-dq
+Og
 gZ
 Hj
 JE
@@ -5566,7 +6026,7 @@ aX
 hB
 Ja
 xG
-dq
+Og
 pf
 Hj
 JE
@@ -5617,23 +6077,23 @@ Ta
 Ta
 Ta
 Ta
-cb
-dq
+vS
+Og
 aX
 aX
-dq
-dq
-bw
-dq
+Og
+Og
+LL
+Og
 HP
-aZ
+Jx
 Rv
-dq
-bw
-dq
-dq
+Og
+LL
+Og
+Og
 aX
-cb
+vS
 Ta
 kz
 Id
@@ -5678,15 +6138,15 @@ Ta
 Ta
 Ta
 Ta
-cb
-dq
+Yo
+Og
 xS
 FY
 FY
 pJ
 FY
 uY
-dK
+xv
 yo
 ja
 eL
@@ -5695,13 +6155,13 @@ uY
 FY
 pJ
 UF
-dq
-dq
+Og
+hu
 wY
 GC
 wY
 wY
-dq
+hu
 dN
 Ta
 Ta
@@ -5738,9 +6198,9 @@ Ta
 Ta
 Ta
 BI
-aX
-dq
-dq
+Vd
+Vs
+Vs
 mo
 yo
 ms
@@ -5758,20 +6218,20 @@ bC
 bC
 SJ
 UF
-aZ
+YP
 dl
 LH
 dk
 Ot
 dc
-dq
-dq
-dq
-dq
-dq
-dq
-dq
-dq
+hu
+hu
+hu
+hu
+hu
+hu
+hu
+hu
 Ta
 Ta
 Ta
@@ -5799,24 +6259,24 @@ Ta
 Ta
 Ta
 Ta
-dq
+Vs
 Wu
 tC
-dq
+Vs
 KE
 ms
-me
-me
+Uh
+Uh
 Od
-me
+Uh
 uY
 Hw
 mv
 KV
-me
+Uh
 dP
 uY
-me
+Uh
 Md
 ms
 lY
@@ -5826,13 +6286,13 @@ Nr
 pz
 Er
 Vl
-dq
+hu
 Yr
 mS
 MF
 MF
 CC
-dq
+hu
 QO
 up
 Ta
@@ -5861,28 +6321,28 @@ Ta
 Ta
 Ta
 Ta
-dq
+Vs
 cI
 Lv
-bw
+aB
 wg
 ms
-me
-dq
-dq
-bw
-dq
-dq
-dq
-dq
+Uh
+vI
+vI
+ZM
+vI
+vI
+Og
+Og
 Sp
-dq
-bw
-dq
+Og
+LL
+Og
 zp
 zR
 lG
-aZ
+YP
 xj
 nY
 sT
@@ -5894,7 +6354,7 @@ PB
 Gd
 Gd
 cV
-dq
+hu
 QO
 Ta
 Ta
@@ -5921,36 +6381,36 @@ Ta
 Ta
 BI
 hb
-dq
-dq
-dq
+fX
+fX
+fX
 Qz
 CI
-dq
-vM
+Vs
+sh
 Vj
-vM
-dq
+sh
+vI
 Ln
 fw
 CJ
-dq
+vI
 DQ
-dq
+Og
 oy
 jm
-dq
-dq
+Og
+Og
 vM
 Gg
 lr
-dq
+hu
 lU
 dl
 aT
 aI
 Xs
-dq
+hu
 QM
 bw
 dq
@@ -5985,10 +6445,10 @@ hb
 II
 Ne
 HQ
-dq
-dq
+fX
+fX
 Xl
-dq
+Vs
 OW
 Gi
 hm
@@ -5996,23 +6456,23 @@ XO
 Tg
 Eo
 xy
-dq
+vI
 qB
 Rj
 qT
 jm
-dq
-dq
-me
+Og
+Og
+Uh
 sd
 vB
-dq
-dq
+hu
+hu
 BH
 La
 bl
-dq
-dq
+hu
+hu
 HZ
 xA
 fB
@@ -6046,35 +6506,35 @@ hb
 hb
 vd
 OU
-qA
+il
 AF
-dq
-cJ
+fX
+yx
 sa
-xj
-cJ
+Lj
+ab
 CO
 hM
 Tq
 Tg
 li
-dq
-dq
-dq
-dq
-dq
-dq
-me
+vI
+Og
+Og
+Og
+Og
+Og
+Uh
 Yl
 zR
 qA
 OS
-dq
-bw
-dq
-dq
-dq
-dq
+hu
+Vp
+hu
+hu
+hu
+hu
 re
 uq
 YE
@@ -6107,25 +6567,25 @@ Ta
 hb
 Sg
 gT
-me
+yi
 zU
-lG
+yc
 ys
-cJ
+yx
 TB
 ee
-cJ
+ab
 rc
 Pf
 Tg
 Tq
 wW
-dq
+vI
 UW
 DO
 Fz
-dq
-me
+vI
+Uh
 HX
 zG
 zG
@@ -6169,20 +6629,20 @@ Ta
 hb
 Pj
 wr
-me
-zR
+bI
+nu
 Qh
-aZ
+jk
 lV
 pB
 YW
-cJ
+ab
 nM
 Hv
 Eo
 Tg
 el
-dq
+vI
 GR
 Pb
 VQ
@@ -6193,11 +6653,11 @@ rG
 aL
 Um
 fP
-me
+Uh
 aZ
 af
 zs
-ZH
+zq
 ZH
 zq
 zq
@@ -6231,24 +6691,24 @@ Ta
 hb
 rw
 gT
-me
-iG
+yi
+Bu
 Qh
 ao
 lV
 YG
 MH
-cJ
+ab
 nM
 sO
 Tg
 Tq
 kR
-dq
+vI
 Zz
 gg
 sU
-dq
+vI
 Ya
 iO
 ub
@@ -6294,11 +6754,11 @@ hb
 hb
 rS
 eN
-Ub
+si
 XE
-dq
-cJ
-yN
+fX
+yx
+SZ
 yN
 ES
 rq
@@ -6306,15 +6766,15 @@ cf
 Tq
 Tg
 ZQ
-dq
-dq
-dq
-dq
-dq
-dq
+vI
+PN
+PN
+PN
+PN
+PN
 rF
 ln
-sd
+sB
 sC
 AH
 dq
@@ -6357,27 +6817,27 @@ hb
 Qt
 mY
 UX
-dq
-dq
+fX
+fX
 tL
-dq
+Vs
 lw
 lI
 oP
-dq
+vI
 QW
 Tq
 PM
 lk
-pU
+Hz
 bA
 aN
 mf
-dq
-dq
+PN
+PN
 XG
-zR
-lG
+GE
+au
 dq
 dq
 Kt
@@ -6417,29 +6877,29 @@ Ta
 Ta
 cy
 hb
-dq
-dq
-dq
+fX
+fX
+fX
 Kl
 Iv
-dq
-vM
+Vs
+sh
 Vj
-vM
-dq
+sh
+vI
 UO
 es
 DG
-dq
+vI
 eJ
 js
 dh
 DS
 ur
-dq
-vM
-Gg
-lr
+PN
+QF
+Zc
+LW
 dq
 rJ
 FQ
@@ -6481,27 +6941,27 @@ Ta
 Ta
 Ta
 Ta
-dq
+Vs
 xl
 ha
-bw
-KE
-ms
-me
-dq
-dq
-bw
-dq
-dq
-dq
-dq
+aB
+Ft
+ec
+tW
+vI
+vI
+ZM
+vI
+vI
+PN
+PN
 fQ
-dq
-bw
-dq
-me
-zR
-vB
+PN
+tA
+PN
+tW
+GE
+IC
 dq
 aZ
 dE
@@ -6543,12 +7003,12 @@ Ta
 Ta
 Ta
 Ta
-dq
+Vs
 Qz
 pg
-dq
-KE
-ms
+Vs
+Ft
+ec
 fs
 fs
 Mj
@@ -6562,8 +7022,8 @@ GS
 Ow
 Mj
 fs
-ms
-vB
+ec
+IC
 dq
 ru
 xz
@@ -6606,24 +7066,24 @@ Ta
 Ta
 Ta
 cy
-aX
-dq
-dq
+Vd
+Vs
+Vs
 Fm
 Kp
-zR
-iE
-iE
-iE
+GE
+vb
+vb
+vb
 jH
-iE
-bC
-iE
-iE
+vb
+jF
+vb
+vb
 ux
 jH
-iE
-iE
+vb
+vb
 xX
 AE
 dq
@@ -6670,24 +7130,24 @@ Ta
 Ta
 Ta
 Ta
-cb
-dq
+Yo
+PN
 oB
 ed
 ed
 Zl
 Js
-uY
+nC
 ed
 lB
 iG
 Ub
 ed
-uY
+nC
 IS
 Zl
 AE
-dq
+PN
 dq
 dq
 dq
@@ -6733,23 +7193,23 @@ Ta
 Ta
 Ta
 Ta
-cb
-dq
-aX
-aX
-dq
-dq
-dq
-dq
+Nz
+PN
+tp
+tp
+PN
+PN
+PN
+PN
 WN
-aZ
+Zd
 FL
-dq
-bw
-dq
-dq
-aX
-cb
+PN
+tA
+PN
+PN
+tp
+Nz
 Ta
 Ta
 Ta
@@ -6802,13 +7262,13 @@ Ta
 Ta
 az
 qk
-aX
-hB
+tp
+MR
 Bg
 RV
-dq
-gZ
-Hj
+PN
+SC
+xi
 JE
 Ta
 Ta
@@ -6864,13 +7324,13 @@ Ta
 Ta
 az
 qk
-aX
-hB
+tp
+MR
 mj
-sR
-wU
-go
-NR
+ki
+Ju
+PE
+Mn
 az
 Ta
 Ta
@@ -6926,13 +7386,13 @@ Ta
 Ta
 az
 qk
-aX
-hB
-oJ
+tp
+MR
+qj
 LV
-dq
-pf
-Hj
+PN
+PO
+xi
 JE
 Ta
 Ta
@@ -6984,19 +7444,19 @@ Ta
 Ta
 Ta
 Ta
-cb
-dq
-dq
-bw
-dq
+ht
+yy
+yy
+pH
+BT
 Zq
-aZ
+jG
 jL
-dq
-dq
-dq
-dq
-cb
+BT
+BT
+BT
+BT
+Yu
 Ta
 Ta
 Ta
@@ -7041,26 +7501,26 @@ Ta
 Ta
 Ta
 Ta
-cb
-dq
-dq
-dq
-dq
-dq
+ht
+yy
+yy
+yy
+yy
+yy
 KK
 Co
-Fu
+Rb
 eA
 Ha
-me
-eL
+Tp
+uE
 Sy
 Fu
 TX
 zC
-dq
-dq
-cb
+BT
+BT
+Yu
 Ta
 Ta
 Ta
@@ -7113,20 +7573,20 @@ iy
 RU
 Rh
 FW
-ms
+rf
 Nh
-ms
+rf
 Ti
 Jh
 Cc
 KO
 NN
-dq
-dq
-dq
-dq
-dq
-dq
+BT
+BT
+BT
+BT
+BT
+BT
 Ta
 Ta
 Ta
@@ -7169,13 +7629,13 @@ vA
 mD
 Nl
 kd
-Dw
+Nu
 Bo
 Ev
 px
-Fu
+Rb
 bd
-ln
+de
 Ld
 EM
 sR
@@ -7187,7 +7647,7 @@ Io
 wz
 lA
 en
-dq
+BT
 QO
 Ta
 wE
@@ -7227,15 +7687,15 @@ Ta
 Ta
 Ta
 Ta
-dq
-aZ
-aZ
+yy
+SX
+SX
 SL
-aZ
-dq
+SX
+yy
 Zj
 xm
-dq
+yy
 nb
 LG
 ch
@@ -7249,7 +7709,7 @@ Io
 Se
 WK
 Pr
-dq
+BT
 QO
 Ta
 Ta
@@ -7289,21 +7749,21 @@ Ta
 Ta
 Ta
 Ta
-dq
+yy
 xu
 Ho
-zR
-oJ
-dq
-DS
-go
-dq
+uz
+Gk
+yy
+pK
+EK
+Fn
 Dc
-dq
+Fn
 rd
-dq
+Fn
 Dc
-dq
+BT
 ug
 Yh
 Lg
@@ -7311,7 +7771,7 @@ Io
 jb
 dZ
 vg
-dq
+BT
 QO
 Ta
 Ta
@@ -7352,28 +7812,28 @@ Ta
 Ta
 Ta
 cy
-dq
+yy
 mE
 or
-dP
+jR
 ZN
 YZ
 GX
-dq
+Fn
 KL
 oX
 Ze
 pU
 lJ
-bw
+ZY
 VZ
-Dw
+td
 Hg
-dq
-dq
-dq
-dq
-dq
+BT
+BT
+BT
+BT
+BT
 Bt
 Ta
 Ta
@@ -7414,25 +7874,25 @@ Ta
 Ta
 Ta
 Ta
-cb
-dq
-dq
-dq
-dq
+ht
+yy
+yy
+yy
+yy
 iZ
 FS
-dq
+Fn
 QH
 Ud
 EP
 pw
 cd
-dq
+BT
 Ip
 Bs
-dq
-dq
-cb
+BT
+BT
+Yu
 Ta
 Ta
 Ta
@@ -7480,19 +7940,19 @@ Ta
 Ta
 Ta
 Ta
-cb
-dq
-dq
-dq
+ht
+yy
+yy
+Fn
 Go
 OO
 ry
 OO
 IF
-dq
-dq
-dq
-cb
+BT
+BT
+BT
+Yu
 Ta
 Ta
 Ta

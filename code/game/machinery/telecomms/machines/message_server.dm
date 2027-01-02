@@ -35,7 +35,7 @@
 	else
 		to_chat(user, span_warning("It seems that the blackbox is missing..."))
 
-/obj/machinery/blackbox_recorder/attackby(obj/item/attacking_item, mob/living/user, params)
+/obj/machinery/blackbox_recorder/attackby(obj/item/attacking_item, mob/living/user, list/modifiers)
 	if(istype(attacking_item, /obj/item/blackbox))
 		if(HAS_TRAIT(attacking_item, TRAIT_NODROP) || !user.transferItemToLoc(attacking_item, src))
 			to_chat(user, span_warning("[attacking_item] is stuck to your hand!"))
@@ -51,7 +51,7 @@
 /obj/machinery/blackbox_recorder/Destroy()
 	if(stored)
 		stored.forceMove(loc)
-		new /obj/effect/decal/cleanable/oil(loc)
+		new /obj/effect/decal/cleanable/blood/oil(loc)
 	return ..()
 
 /obj/machinery/blackbox_recorder/update_icon_state()
@@ -229,7 +229,7 @@
 	if (!logged)  // Like /pda, only if logged
 		return
 	var/recipient_department = ckey(data["recipient_department"])
-	for (var/obj/machinery/requests_console/Console in GLOB.allConsoles)
+	for (var/obj/machinery/requests_console/Console as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/requests_console))
 		if(ckey(Console.department) == recipient_department || (data["ore_update"] && Console.receive_ore_updates))
 			Console.createmessage(data["sender"], data["sender_department"], data["message"], data["verified"], data["stamped"], data["priority"], data["notify_freq"])
 

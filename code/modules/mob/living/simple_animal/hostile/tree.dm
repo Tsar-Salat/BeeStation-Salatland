@@ -6,6 +6,7 @@
 	icon_living = "pine_1"
 	icon_dead = "pine_1"
 	icon_gib = "pine_1"
+	mob_biotypes = MOB_ORGANIC | MOB_PLANT
 	gender = NEUTER
 	speak_chance = 0
 	turns_per_move = 5
@@ -26,16 +27,16 @@
 	attack_verb_continuous = "bites"
 	attack_verb_simple = "bite"
 	attack_sound = 'sound/weapons/bite.ogg'
+	attack_vis_effect = ATTACK_EFFECT_BITE
 	speak_emote = list("pines")
 	emote_taunt = list("growls")
 	taunt_chance = 20
 
-	atmos_requirements = list("min_oxy" = 2, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = list("min_oxy" = 2, "max_oxy" = 0, "min_plas" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
 	unsuitable_atmos_damage = 2.5
 	minbodytemp = 0
 	maxbodytemp = 1200
 
-	faction = list(FACTION_PLANTS)
 	death_message = "is hacked into pieces!"
 	loot = list(/obj/item/stack/sheet/wood)
 	gold_core_spawnable = HOSTILE_SPAWN
@@ -46,17 +47,19 @@
 
 /mob/living/simple_animal/hostile/tree/Life(delta_time = SSMOBS_DT, times_fired)
 	..()
-	if(isopenturf(loc))
+	if(!.) //dead or deleted
 		return
-	var/turf/open/T = src.loc
-	if(!T.air || !T.air.gases[/datum/gas/carbon_dioxide])
+	if(!isopenturf(loc))
 		return
-
-	var/co2 = T.air.gases[/datum/gas/carbon_dioxide][MOLES]
+	var/turf/open/our_turf = src.loc
+	if(!our_turf.air?.moles[/datum/gas/carbon_dioxide])
+		return
+	var/datum/gas_mixture/our_air = our_turf.air
+	var/co2 = our_air.moles[/datum/gas/carbon_dioxide]
 	if(co2 > 0 && DT_PROB(13, delta_time))
 		var/amt = min(co2, 9)
-		T.air.gases[/datum/gas/carbon_dioxide][MOLES] -= amt
-		T.atmos_spawn_air("o2=[amt];TEMP=293.15")
+		our_air.adjust_gas(/datum/gas/carbon_dioxide, -amt)
+		our_turf.atmos_spawn_air("[GAS_O2]=[amt];TEMP=293.15")
 
 /mob/living/simple_animal/hostile/tree/festivus
 	name = "festivus pole"

@@ -24,15 +24,14 @@
 	fieldlimit = 6
 	quick_burst_mod = 1
 
-/obj/item/resonator/AltClick(mob/user)
-	if(!user.canUseTopic(src, BE_CLOSE))
-		return
+/obj/item/resonator/click_alt(mob/user)
 	if(burst_time == 50)
 		burst_time = 30
 		to_chat(user, span_info("You set the resonator's fields to detonate after 3 seconds."))
 	else
 		burst_time = 50
 		to_chat(user, span_info("You set the resonator's fields to detonate after 5 seconds."))
+	return CLICK_ACTION_SUCCESS
 
 /obj/item/resonator/attack_self(mob/user)
 	if(LAZYLEN(fields) == 0)
@@ -54,7 +53,7 @@
 		new /obj/effect/temp_visual/resonance(T, user, src, burst_time)
 		user.changeNext_move(CLICK_CD_MELEE)
 
-/obj/item/resonator/pre_attack(atom/target, mob/user, params)
+/obj/item/resonator/pre_attack(atom/target, mob/user, list/modifiers)
 	if(check_allowed_items(target, 1))
 		CreateResonance(target, user)
 	. = ..()

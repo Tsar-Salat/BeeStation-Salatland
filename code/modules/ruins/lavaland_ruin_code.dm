@@ -9,15 +9,11 @@
 	name = "Golem Creation Disk"
 	desc = "A gift from the Liberator."
 	icon_state = "datadisk1"
-
-/obj/item/disk/design_disk/golem_shell/Initialize(mapload)
-	. = ..()
-	blueprints += new /datum/design/golem_shell()
+	blueprints = list(/datum/design/golem_shell)
 
 /datum/design/golem_shell
 	name = "Golem Shell Construction"
 	desc = "Allows for the construction of a Golem Shell."
-	id = "golem"
 	build_type = AUTOLATHE
 	materials = list(/datum/material/iron = 40000)
 	build_path = /obj/item/golem_shell
@@ -44,7 +40,7 @@
 	var/has_owner = FALSE //if the resulting golem obeys someone
 	w_class = WEIGHT_CLASS_BULKY
 
-/obj/item/golem_shell/attackby(obj/item/I, mob/user, params)
+/obj/item/golem_shell/attackby(obj/item/I, mob/user, list/modifiers)
 	..()
 	var/static/list/golem_shell_species_types = list(
 		/obj/item/stack/sheet/iron	                = /datum/species/golem,
@@ -106,7 +102,7 @@
 	to_chat(user, span_warning("The shell is far too heavy to lift."))
 	return TRUE
 
-/obj/item/golem_shell/runic/attackby(obj/item/O, mob/user, params)
+/obj/item/golem_shell/runic/attackby(obj/item/O, mob/user, list/modifiers)
 	if(istype(O, /obj/item/stack))
 		to_chat(user, span_warning("The shell refuses the material you are putting on it.")) // Otherwise they could place metal into it and turn it into a regular golem
 		return TRUE

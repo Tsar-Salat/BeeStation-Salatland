@@ -17,40 +17,33 @@
 /turf/open/floor/carpet/royalblue,
 /area/template_noop)
 "g" = (
-/obj/structure/sign/poster/contraband/random{
-	pixel_y = 32
-	},
-/turf/open/floor/plating{
-	broken = 1
-	},
+/obj/structure/sign/poster/contraband/random/directional/north,
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/plating,
 /area/template_noop)
 "i" = (
 /obj/effect/spawner/structure/window/reinforced,
 /turf/open/floor/plating,
 /area/template_noop)
 "k" = (
-/obj/machinery/light/small,
+/obj/machinery/light/small/directional/south,
 /turf/open/floor/plating,
 /area/template_noop)
 "l" = (
 /obj/effect/spawner/random/trash/grille_or_waste,
-/turf/open/floor/plating{
-	burnt = 1
-	},
+/obj/effect/mapping_helpers/burnt_floor,
+/turf/open/floor/plating,
 /area/template_noop)
 "m" = (
-/turf/open/floor/plating{
-	burnt = 1
-	},
+/obj/effect/mapping_helpers/burnt_floor,
+/turf/open/floor/plating,
 /area/template_noop)
 "n" = (
 /obj/item/stack/cable_coil,
 /turf/open/floor/carpet/royalblue,
 /area/template_noop)
 "o" = (
-/obj/machinery/light/small{
-	dir = 1
-	},
+/obj/machinery/light/small/directional/north,
 /turf/open/floor/plating,
 /area/template_noop)
 "p" = (
@@ -70,9 +63,7 @@
 /obj/item/stack/sheet/wood,
 /obj/structure/table_frame/wood,
 /obj/item/stack/cable_coil,
-/obj/machinery/light/small/built{
-	dir = 4
-	},
+/obj/machinery/light/small/built/directional/east,
 /turf/open/floor/plating,
 /area/template_noop)
 "u" = (
@@ -91,9 +82,7 @@
 /obj/structure/chair/fancy/bench/pew{
 	dir = 8
 	},
-/obj/machinery/light/small/built{
-	dir = 4
-	},
+/obj/machinery/light/small/built/directional/east,
 /turf/open/floor/carpet/royalblue,
 /area/template_noop)
 "x" = (
@@ -112,30 +101,21 @@
 /turf/open/floor/plating,
 /area/template_noop)
 "A" = (
-/obj/machinery/light/small{
-	dir = 4
-	},
+/obj/machinery/light/small/directional/east,
 /turf/open/floor/plating,
 /area/template_noop)
 "B" = (
-/obj/effect/decal/cleanable/oil,
-/obj/machinery/light/small{
-	dir = 8
-	},
+/obj/effect/decal/cleanable/blood/oil,
+/obj/machinery/light/small/directional/west,
 /turf/open/floor/plating,
 /area/template_noop)
 "C" = (
-/obj/machinery/light/small{
-	dir = 4
-	},
-/turf/open/floor/plating{
-	broken = 1
-	},
+/obj/machinery/light/small/directional/east,
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/plating,
 /area/template_noop)
 "E" = (
-/obj/item/radio/intercom{
-	pixel_y = 26
-	},
+/obj/item/radio/intercom/directional/north,
 /turf/open/floor/carpet/royalblue,
 /area/template_noop)
 "F" = (
@@ -147,7 +127,7 @@
 /turf/open/floor/plating,
 /area/template_noop)
 "K" = (
-/obj/effect/decal/cleanable/oil,
+/obj/effect/decal/cleanable/blood/oil,
 /obj/item/stack/cable_coil,
 /turf/open/floor/plating,
 /area/template_noop)
@@ -158,18 +138,15 @@
 /obj/structure/chair/fancy/bench/pew{
 	dir = 1
 	},
-/obj/machinery/light/small/built,
+/obj/machinery/light/small/built/directional/south,
 /turf/open/floor/carpet/royalblue,
 /area/template_noop)
 "O" = (
-/turf/open/floor/plating{
-	broken = 1
-	},
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/plating,
 /area/template_noop)
 "Q" = (
-/obj/machinery/light/small{
-	dir = 8
-	},
+/obj/machinery/light/small/directional/west,
 /turf/open/floor/plating,
 /area/template_noop)
 "R" = (
@@ -208,14 +185,13 @@
 /turf/open/floor/carpet/royalblue,
 /area/template_noop)
 "X" = (
-/turf/open/floor/wood{
-	broken = 1
-	},
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/wood,
 /area/template_noop)
 "Z" = (
 /obj/structure/table/wood,
 /obj/item/storage/fancy/candle_box,
-/obj/machinery/light/small/built,
+/obj/machinery/light/small/built/directional/south,
 /turf/open/floor/carpet/royalblue,
 /area/template_noop)
 

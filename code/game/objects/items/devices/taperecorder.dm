@@ -13,8 +13,8 @@
 	force = 2
 	throwforce = 2
 	speech_span = SPAN_TAPE_RECORDER
-	drop_sound = 'sound/items/handling/taperecorder_drop.ogg'
-	pickup_sound = 'sound/items/handling/taperecorder_pickup.ogg'
+	drop_sound = 'sound/items/handling/tape_recorder/taperecorder_drop.ogg'
+	pickup_sound = 'sound/items/handling/tape_recorder/taperecorder_pickup.ogg'
 	var/recording = FALSE
 	var/playing = FALSE
 	var/playsleepseconds = 0
@@ -81,7 +81,7 @@
 		. += span_notice("The wire panel is [open_panel ? "opened" : "closed"]. The display reads:")
 		. += "[readout()]"
 
-/obj/item/taperecorder/attackby(obj/item/I, mob/user, params)
+/obj/item/taperecorder/attackby(obj/item/I, mob/user, list/modifiers)
 	if(!mytape && istype(I, /obj/item/tape))
 		if(!user.transferItemToLoc(I,src))
 			return
@@ -384,8 +384,8 @@
 	force = 1
 	throwforce = 0
 	obj_flags = UNIQUE_RENAME //my mixtape
-	drop_sound = 'sound/items/handling/tape_drop.ogg'
-	pickup_sound = 'sound/items/handling/tape_pickup.ogg'
+	drop_sound = 'sound/items/handling/tape_recorder/tape_drop.ogg'
+	pickup_sound = 'sound/items/handling/tape_recorder/tape_pickup.ogg'
 	///Because we can't expect God to do all the work.
 	var/initial_icon_state
 	var/max_capacity = 10 MINUTES
@@ -474,7 +474,7 @@
 	else if(icon_state == "[initial_icon_state]_reverse") //so flipping doesn't overwrite an unexpected icon_state (e.g. an admin's)
 		icon_state = initial_icon_state
 
-/obj/item/tape/attackby(obj/item/tool, mob/user, params)
+/obj/item/tape/attackby(obj/item/tool, mob/user, list/modifiers)
 	if(unspooled && (istype(tool, /obj/item/pen)))
 		balloon_alert(user, "respooling tape...")
 		if(!tool.use_tool(src, user, 12 SECONDS))

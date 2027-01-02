@@ -13,7 +13,6 @@ CREATION_TEST_IGNORE_SELF(/turf)
 	///used for guaranteeing there is only one oranges_ear per turf when assigned, speeds up view() iteration
 	var/mob/oranges_ear/assigned_oranges_ear
 
-
 	/// Turf bitflags, see code/__DEFINES/flags.dm
 	var/turf_flags = NONE
 	/// If there's a tile over a basic floor that can be ripped out
@@ -62,14 +61,13 @@ CREATION_TEST_IGNORE_SELF(/turf)
 	var/list/image/blueprint_data
 
 	var/explosion_level = 0	//for preventing explosion dodging
-	var/explosion_id = 0
 	var/list/explosion_throw_details
 
 	var/requires_activation	//add to air processing after initialize?
 	var/changing_turf = FALSE
 
 	/// Sound played when a shell casing is ejected ontop of the turf.
-	var/bullet_bounce_sound = 'sound/weapons/bulletremove.ogg'
+	var/bullet_bounce_sound = 'sound/weapons/gun/general/mag_bullet_remove.ogg'
 	/// Used by ammo_casing/bounce_away() to determine if the shell casing should make a sizzle sound when it's ejected over the turf. ex: If the turf is supposed to be water, set TRUE.
 	var/bullet_sizzle = FALSE
 
@@ -111,14 +109,14 @@ CREATION_TEST_IGNORE_SELF(/turf)
 #endif
 
 /turf/vv_edit_var(var_name, new_value)
-	var/static/list/banned_edits = list("x", "y", "z")
+	var/static/list/banned_edits = list(NAMEOF_STATIC(src, x), NAMEOF_STATIC(src, y), NAMEOF_STATIC(src, z))
 	if(var_name in banned_edits)
 		return FALSE
 	switch (var_name)
-		if ("above")
+		if (NAMEOF(src, above))
 			set_above(new_value, TRUE)
 			return TRUE
-		if ("below")
+		if (NAMEOF(src, below))
 			set_below(new_value, TRUE)
 			return TRUE
 	. = ..()
@@ -245,11 +243,12 @@ CREATION_TEST_IGNORE_SELF(/turf)
 		vis_contents.Cut()
 
 /// WARNING WARNING
-/// Turfs DO NOT lose their signals when they get replaced, REMEMBER THIS
+/// Turfs DO NOT lose their external signal connections when they get replaced, REMEMBER THIS
 /// It's possible because turfs are fucked, and if you have one in a list and it's replaced with another one, the list ref points to the new turf
-/// We do it because moving signals over was needlessly expensive, and bloated a very commonly used bit of code
-/turf/clear_signal_refs()
-	return
+/// We do it to avoid unregistering and re-registering every signal in a very commonly used bit of code
+/// Signals registered by the turf on itself are cleared so the new type can register its own
+/turf/_clear_signal_refs()
+	UnregisterSignal(src, _signal_procs?[src])
 
 /turf/attack_hand(mob/user, list/modifiers)
 	// Show a zmove radial when clicked
@@ -513,7 +512,7 @@ CREATION_TEST_IGNORE_SELF(/turf)
 /// When someone falls over onto this turf (Knockdown() or similar), not related to zfalls
 /turf/handle_fall(mob/faller)
 	if(has_gravity(src))
-		playsound(src, "bodyfall", 50, 1)
+		playsound(src, /datum/sound_effect/bodyfall, 50, TRUE)
 
 /turf/proc/photograph(limit=20)
 	var/image/I = new()
@@ -532,36 +531,43 @@ CREATION_TEST_IGNORE_SELF(/turf)
 /turf/AllowDrop()
 	return TRUE
 
-/turf/proc/add_vomit_floor(mob/living/M, toxvomit = NONE, purge = TRUE)
+/turf/proc/add_vomit_floor(mob/living/vomiter, vomit_type = /obj/effect/decal/cleanable/vomit, vomit_flags, purge_ratio = 0.1)
+	var/obj/effect/decal/cleanable/vomit/throw_up = new vomit_type (src, vomiter.get_static_viruses())
 
-	var/obj/effect/decal/cleanable/vomit/V = new /obj/effect/decal/cleanable/vomit(src, M.get_static_viruses())
+	// if the vomit combined, apply toxicity and reagents to the old vomit
+	if (QDELETED(throw_up))
+		throw_up = locate() in src
 
-	//if the vomit combined, apply toxicity and reagents to the old vomit
-	if (QDELETED(V))
-		V = locate() in src
-	if(!V)
+	if(isnull(throw_up))
 		return
-	// Make toxins and blazaam vomit look different
-	if(toxvomit == VOMIT_PURPLE)
-		V.icon_state = "vomitpurp_[pick(1,4)]"
-	else if (toxvomit == VOMIT_TOXIC)
-		V.icon_state = "vomittox_[pick(1,4)]"
-	else if (toxvomit == VOMIT_NANITE)
-		V.name = "metallic slurry"
-		V.desc = "A puddle of metallic slurry that looks vaguely like very fine sand. It almost seems like it's moving..."
-		V.icon_state = "vomitnanite_[pick(1,4)]"
-	if (purge && iscarbon(M))
-		var/mob/living/carbon/C = M
-		if(C.reagents)
-			clear_reagents_to_vomit_pool(C,V)
 
-/proc/clear_reagents_to_vomit_pool(mob/living/carbon/M, obj/effect/decal/cleanable/vomit/V)
-	M.reagents.trans_to(V, M.reagents.total_volume / 10, transfered_by = M)
-	for(var/datum/reagent/R in M.reagents.reagent_list)                //clears the stomach of anything that might be digested as food
-		if(istype(R, /datum/reagent/consumable))
-			var/datum/reagent/consumable/nutri_check = R
-			if(nutri_check.nutriment_factor >0)
-				M.reagents.remove_reagent(R.type, min(R.volume, 10))
+	if(!iscarbon(vomiter) || (purge_ratio == 0))
+		return
+
+	clear_reagents_to_vomit_pool(vomiter, throw_up, purge_ratio)
+
+/proc/clear_reagents_to_vomit_pool(mob/living/carbon/owner, obj/effect/decal/cleanable/vomit/vomit, purge_ratio = 0.1)
+	var/obj/item/organ/stomach/belly = owner.get_organ_slot(ORGAN_SLOT_STOMACH)
+	if(!belly?.reagents.total_volume)
+		return
+
+	var/chemicals_lost = belly.reagents.total_volume * purge_ratio
+	if (vomit.reagents)
+		vomit.reagents.maximum_volume += chemicals_lost
+	else
+		vomit.create_reagents(chemicals_lost)
+
+	belly.reagents.trans_to(vomit, chemicals_lost, transferred_by = owner)
+	// Clear the stomach of anything even not food
+	for(var/bile in belly.reagents.reagent_list)
+		var/datum/reagent/reagent = bile
+		if(!belly.food_reagents[reagent.type])
+			belly.reagents.remove_reagent(reagent.type, min(reagent.volume, 10))
+			continue
+
+		var/bit_vol = reagent.volume - belly.food_reagents[reagent.type]
+		if(bit_vol > 0)
+			belly.reagents.remove_reagent(reagent.type, min(bit_vol, 10))
 
 /turf/proc/check_gravity()
 	return TRUE

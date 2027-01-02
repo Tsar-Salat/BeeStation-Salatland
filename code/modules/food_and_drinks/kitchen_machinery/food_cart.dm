@@ -30,17 +30,19 @@
 /obj/machinery/food_cart/proc/isFull()
 	return food_stored >= STORAGE_CAPACITY
 
-/obj/machinery/food_cart/attackby(obj/item/O, mob/user, params)
+/obj/machinery/food_cart/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(!istype(tool, /obj/item/reagent_containers/cup/glass/drinkingglass) || tool.reagents.total_volume)
+		return ..()
+	qdel(tool)
+	glasses++
+	to_chat(user, span_notice("[src] accepts the drinking glass, sterilizing it."))
+	return ITEM_INTERACT_SUCCESS
+
+/obj/machinery/food_cart/attackby(obj/item/O, mob/user, list/modifiers)
 	if(O.tool_behaviour == TOOL_WRENCH)
 		default_unfasten_wrench(user, O, 0)
 		return TRUE
-	if(istype(O, /obj/item/reagent_containers/cup/glass/drinkingglass))
-		var/obj/item/reagent_containers/cup/glass/drinkingglass/DG = O
-		if(!DG.reagents.total_volume) //glass is empty
-			qdel(DG)
-			glasses++
-			to_chat(user, span_notice("[src] accepts the drinking glass, sterilizing it."))
-	else if(IS_EDIBLE(O))
+	if(IS_EDIBLE(O))
 		if(isFull())
 			to_chat(user, span_warning("[src] is at full capacity."))
 		else
@@ -134,16 +136,16 @@
 		else
 			var/obj/item/reagent_containers/cup/glass/drinkingglass/DG = new(loc)
 			if(href_list["pour"])
-				reagents.trans_id_to(DG, reagents.reagent_list[text2num(href_list["pour"])]?.type, portion)
+				reagents.trans_to(DG, portion, target_id = reagents.reagent_list[text2num(href_list["pour"])]?.type)
 			if(href_list["m_pour"])
-				mixer.reagents.trans_id_to(DG, mixer.reagents.reagent_list[text2num(href_list["m_pour"])]?.type, portion)
+				mixer.reagents.trans_to(DG, portion, target_id = mixer.reagents.reagent_list[text2num(href_list["m_pour"])]?.type)
 
 	if(href_list["mix"])
-		if(!reagents.trans_id_to(mixer, reagents.reagent_list[text2num(href_list["mix"])]?.type, portion))
+		if(!reagents.trans_to(mixer, portion, target_id = reagents.reagent_list[text2num(href_list["mix"])]?.type))
 			to_chat(usr, span_warning("[mixer] is full!"))
 
 	if(href_list["transfer"])
-		if(!mixer.reagents.trans_id_to(src, mixer.reagents.reagent_list[text2num(href_list["transfer"])]?.type, portion))
+		if(!mixer.reagents.trans_to(src, portion, target_id = mixer.reagents.reagent_list[text2num(href_list["transfer"])]?.type))
 			to_chat(usr, span_warning("[src] is full!"))
 
 	updateDialog()

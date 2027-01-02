@@ -50,6 +50,9 @@
 #define COMSIG_SPECIES_GAIN "species_gain"
 ///from datum/species/on_species_loss(): (datum/species/lost_species)
 #define COMSIG_SPECIES_LOSS "species_loss"
+///from datum/species/handle_chemical(): (datum/reagent/chem, mob/living/carbon/human/affected, seconds_per_tick, times_fired)
+#define COMSIG_SPECIES_HANDLE_CHEMICAL "species_handle_chemicals"
+	// same return values as COMSIG_MOB_STOP_REAGENT_CHECK
 
 // /datum/song signals
 /// Sent to the instrument when a song starts playing
@@ -90,6 +93,11 @@
 
 #define COMSIG_GREYSCALE_CONFIG_REFRESHED "greyscale_config_refreshed"
 
+// Point of interest signals
+/// Sent from base of /datum/controller/subsystem/points_of_interest/proc/on_poi_element_added : (atom/new_poi)
+#define COMSIG_ADDED_POINT_OF_INTEREST "added_point_of_interest"
+/// Sent from base of /datum/controller/subsystem/points_of_interest/proc/on_poi_element_removed : (atom/old_poi)
+#define COMSIG_REMOVED_POINT_OF_INTEREST "removed_point_of_interest"
 
 // /datum/component/two_handed signals
 
@@ -111,7 +119,7 @@
 	#define COMPONENT_NO_DEFAULT_MESSAGE (1<<0)
 
 // /datum/component/clockwork_trap signals
-#define COMSIG_CLOCKWORK_SIGNAL_RECEIVED "clock_received"			//! When anything the trap is attatched to is triggered
+#define COMSIG_CLOCKWORK_SIGNAL_RECEIVED "clock_received"			//! When anything the trap is attached to is triggered
 
 ///Subsystem signals
 ///From base of datum/controller/subsystem/Initialize
@@ -156,3 +164,10 @@
 #define COMSIG_DAMPENER_CAPTURE "dampener_capture"
 /// Called when a projectile dampener releases an object.
 #define COMSIG_DAMPENER_RELEASE "dampener_release"
+
+/// IPC upgrade signals.
+#define COMSIG_UPGRADE_ACTIVATED "upgrade_activated"
+#define COMSIG_UPGRADE_DEACTIVATED "upgrade_deactivated"
+
+///from /datum/component/on_hit_effect/send_signal(): (user, target, hit_zone)
+#define COMSIG_ON_HIT_EFFECT "comsig_on_hit_effect"

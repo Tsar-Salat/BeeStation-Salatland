@@ -12,7 +12,6 @@
 	desc = "The commander in chef's head wear."
 	strip_delay = 10
 	equip_delay_other = 10
-	dynamic_hair_suffix = ""
 
 	dog_fashion = /datum/dog_fashion/head/chef
 
@@ -64,6 +63,7 @@
 	greyscale_config = /datum/greyscale_config/beret_badge
 	greyscale_config_worn = /datum/greyscale_config/beret_badge/worn
 	greyscale_colors = "#0070B7#FFCE5B"
+	hair_mask = /datum/hair_mask/standard_hat_middle
 
 //Head of Personnel
 /obj/item/clothing/head/hats/hopcap
@@ -117,7 +117,8 @@
 	armor_type = /datum/armor/fedora_det_hat
 	icon_state = "detective"
 	inhand_icon_state = "det_hat"
-	var/candy_cooldown = 0
+	interaction_flags_click = NEED_DEXTERITY|NEED_HANDS|ALLOW_RESTING
+	COOLDOWN_DECLARE(candy_cooldown)
 	var/adjusted = FALSE
 	var/adjustable = TRUE
 	var/aura_icon_on = "detective_aura"
@@ -143,22 +144,22 @@
 	. = ..()
 	. += span_notice("Alt-click to take a candy corn. Control-click to adjust it.")
 
-/obj/item/clothing/head/fedora/det_hat/AltClick(mob/user)
-	. = ..()
-	if(loc != user || !user.canUseTopic(src, BE_CLOSE, NO_DEXTERITY, FALSE, TRUE))
-		return
-	if(candy_cooldown < world.time)
-		var/obj/item/food/candy_corn/CC = new /obj/item/food/candy_corn(src)
-		user.put_in_hands(CC)
-		to_chat(user, "You slip a candy corn from your hat.")
-		candy_cooldown = world.time+1200
-	else
-		to_chat(user, "You just took a candy corn! You should wait a couple minutes, lest you burn through your stash.")
+/obj/item/clothing/head/fedora/det_hat/click_alt(mob/user)
+	if(loc != user)
+		return NONE
+	if(!COOLDOWN_FINISHED(src, candy_cooldown))
+		to_chat(user, span_warning("A candy corn was just taken! You should wait a couple minutes, lest you burn through the stash."))
+		return CLICK_ACTION_BLOCKING
 
-/obj/item/clothing/head/fedora/det_hat/CtrlClick(mob/user)
-	..()
-	if(user.canUseTopic(src, BE_CLOSE, NO_DEXTERITY, FALSE, !iscyborg(user)))
-		flip(user)
+	var/obj/item/food/candy_corn/sweets = new /obj/item/food/candy_corn(src)
+	user.put_in_hands(sweets)
+	to_chat(user, span_notice("You slip a candy corn from \the [src]."))
+	COOLDOWN_START(src, candy_cooldown, 2 MINUTES)
+	return CLICK_ACTION_SUCCESS
+
+/obj/item/clothing/head/fedora/det_hat/item_ctrl_click(mob/user)
+	flip(user)
+	return CLICK_ACTION_SUCCESS
 
 /obj/item/clothing/head/fedora/det_hat/proc/flip(mob/user)
 	if(!user.incapacitated && adjustable == TRUE)
@@ -191,6 +192,7 @@
 	greyscale_config_worn = /datum/greyscale_config/beret/worn
 	greyscale_colors = "#972A2A"
 	flags_1 = IS_PLAYER_COLORABLE_1
+	hair_mask = /datum/hair_mask/standard_hat_middle
 
 /obj/item/clothing/head/beret/color
 	name = "white beret"
@@ -230,7 +232,6 @@
 	icon_state = "hoscap"
 	armor_type = /datum/armor/hats_hos
 	strip_delay = 80
-	dynamic_hair_suffix = ""
 	dying_key = DYE_REGISTRY_CAP
 
 
@@ -258,6 +259,7 @@
 	greyscale_config = /datum/greyscale_config/beret_badge
 	greyscale_config_worn = /datum/greyscale_config/beret_badge/worn
 	greyscale_colors = "#39393f#f0cc8f"
+	hair_mask = /datum/hair_mask/standard_hat_middle
 
 /obj/item/clothing/head/hats/hos/beret/navyhos
 	name = "head of security's beret"
@@ -503,7 +505,7 @@
 	icon_state = "beret_badge"
 	greyscale_config = /datum/greyscale_config/beret_badge
 	greyscale_config_worn = /datum/greyscale_config/beret_badge/worn
-	greyscale_colors = "#E1E1E1#EDCC6A"
+	greyscale_colors = "#E1E1E1#A3EAFF"
 	armor_type = /datum/armor/beret_med
 	flags_1 = NONE
 
@@ -614,6 +616,7 @@
 	if(!do_after(user, 3 SECONDS, src))
 		return
 	flags_inv ^= HIDEHAIR
+	user.refresh_obscured()
 	balloon_alert(user, "[flags_inv & HIDEHAIR ? "tightened" : "loosened "] strings")
 	return TRUE
 

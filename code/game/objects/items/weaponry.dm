@@ -176,7 +176,7 @@ for further reading, please see: https://github.com/tgstation/tgstation/pull/301
 	var/closest_victim
 	var/closest_distance = 255
 	for(var/mob/living/carbon/human/H in GLOB.player_list - user)
-		if(H.client && H.mind.special_role == "highlander" && (!closest_victim || get_dist(user, closest_victim) < closest_distance))
+		if(H.mind.special_role == "highlander" && (!closest_victim || get_dist(user, closest_victim) < closest_distance))
 			closest_victim = H
 	if(!closest_victim)
 		to_chat(user, span_warning("[src] thrums for a moment and falls dark. Perhaps there's nobody nearby."))
@@ -318,7 +318,7 @@ for further reading, please see: https://github.com/tgstation/tgstation/pull/301
 	attack_verb_continuous = list("hits", "bludgeons", "whacks", "bonks")
 	attack_verb_simple = list("hit", "bludgeon", "whack", "bonk")
 
-/obj/item/wirerod/attackby(obj/item/I, mob/user, params)
+/obj/item/wirerod/attackby(obj/item/I, mob/user, list/modifiers)
 	if(istype(I, /obj/item/shard))
 		var/obj/item/spear/S = new /obj/item/spear
 
@@ -421,7 +421,7 @@ for further reading, please see: https://github.com/tgstation/tgstation/pull/301
 
 /obj/item/switchblade/attack_self(mob/user)
 	extended = !extended
-	playsound(src.loc, 'sound/weapons/batonextend.ogg', 50, 1)
+	playsound(src.loc, 'sound/items/baton/batonextend.ogg', 50, 1)
 	if(extended)
 		force = extended_force
 		w_class = WEIGHT_CLASS_NORMAL
@@ -864,7 +864,7 @@ for further reading, please see: https://github.com/tgstation/tgstation/pull/301
 	. = ..()
 	strong_against = typecacheof(list(
 		/mob/living/simple_animal/hostile/poison/bees,
-		/mob/living/simple_animal/butterfly,
+		/mob/living/basic/butterfly,
 		/mob/living/basic/cockroach,
 		/obj/item/queen_bee,
 	))
@@ -912,10 +912,9 @@ for further reading, please see: https://github.com/tgstation/tgstation/pull/301
 	. = ..()
 	SEND_SIGNAL(M, COMSIG_LIVING_SLAPPED, user)
 
-	if(ishuman(M))
-		var/mob/living/carbon/human/L = M
-		if(L && L.dna && L.dna.species)
-			L.dna.species.stop_wagging_tail(M)
+	if(iscarbon(M))
+		var/mob/living/carbon/potential_tailed = M
+		potential_tailed.unwag_tail()
 	user.do_attack_animation(M)
 
 	var/slap_volume = 50
@@ -930,7 +929,7 @@ for further reading, please see: https://github.com/tgstation/tgstation/pull/301
 	playsound(M, 'sound/weapons/slap.ogg', slap_volume, TRUE, -1)
 	return
 
-/obj/item/slapper/afterattack(atom/target, mob/living/user, proximity_flag, click_parameters)
+/obj/item/slapper/afterattack(atom/target, mob/living/user, proximity_flag, list/modifiers)
 	if(!istype(target, /obj/structure/table))
 		return ..()
 
@@ -981,21 +980,19 @@ for further reading, please see: https://github.com/tgstation/tgstation/pull/301
 	name = "\improper ACME Extendo-Hand"
 	desc = "A novelty extendo-hand produced by the ACME corporation. Originally designed to knock out roadrunners."
 
-/obj/item/extendohand/attack(atom/M, mob/living/carbon/human/user, params)
+/obj/item/extendohand/attack(atom/M, mob/living/carbon/human/user, list/modifiers)
 	var/dist = get_dist(M, user)
 	if(dist < reach)
 		to_chat(user, span_warning("[M] is too close to use [src] on."))
 		return
-	var/list/modifiers = params2list(params)
 	M.attack_hand(user, modifiers)
-
 
 /obj/item/highfive
 	name = "raised hand"
 	desc = "Slap my hand."
 	icon_state = "latexballon"
 	inhand_icon_state = "nothing"
-	hitsound = 'sound/weapons/punchmiss.ogg'
+	hitsound = 'sound/weapons/punch/punchmiss.ogg'
 	force = 0
 	throwforce = 0
 	item_flags = DROPDEL | ABSTRACT | ISWEAPON
@@ -1009,12 +1006,12 @@ for further reading, please see: https://github.com/tgstation/tgstation/pull/301
 		user.visible_message("[user] and [target] high five!", span_notice("You high five with [target]!"), span_italics("You hear a slap!"))
 		user.do_attack_animation(target)
 		target.do_attack_animation(user)
-		playsound(src, 'sound/weapons/punch2.ogg', 50, 0)
+		playsound(src, 'sound/weapons/punch/punch2.ogg', 50, 0)
 		qdel(src)
 		qdel(downlow)
 	else
 		user.visible_message("[user] is left hanging by [target].", span_notice("[target] leaves you hanging."))
-		playsound(src, 'sound/weapons/punchmiss.ogg', 50, 0)
+		playsound(src, 'sound/weapons/punch/punchmiss.ogg', 50, 0)
 
 /obj/item/club
 	name = "Billy club"
@@ -1032,6 +1029,7 @@ for further reading, please see: https://github.com/tgstation/tgstation/pull/301
 	custom_price = 100
 	var/breakforce = 30
 	var/stamforce = 15
+	stamina_damage = 0
 
 /obj/item/club/attack(mob/living/M, mob/living/user)
 	if(ishuman(M))
@@ -1043,7 +1041,7 @@ for further reading, please see: https://github.com/tgstation/tgstation/pull/301
 			H.apply_damage(stamforce, STAMINA, blocked = def_check)
 	return ..()
 
-/obj/item/club/pre_attack(atom/A, mob/living/user, params)
+/obj/item/club/pre_attack(atom/A, mob/living/user, list/modifiers)
 	force = initial(force)
 	armour_penetration = initial(armour_penetration)
 	if(isstructure(A) || ismachinery(A))
@@ -1059,7 +1057,7 @@ for further reading, please see: https://github.com/tgstation/tgstation/pull/301
 		last_force_string_check = force
 		return ..()
 
-/obj/item/club/set_force_string()
+/obj/item/club/force2text()
 	// If we do need to calculate the new force string, make sure we are using the original force
 	force = initial(force)
 	return ..()

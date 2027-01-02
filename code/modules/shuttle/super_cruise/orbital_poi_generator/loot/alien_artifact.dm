@@ -126,7 +126,7 @@
 	if(!T || T.get_lumcount())
 		return
 	if(prob(5))
-		playsound(T, pick('sound/voice/human/womanlaugh.ogg', 'sound/voice/human/manlaugh1.ogg'), 40)
+		playsound(T, pick('sound/mobs/humanoids/human/womanlaugh.ogg', 'sound/mobs/humanoids/human/manlaugh1.ogg'), 40)
 
 //===================
 // Spasm inducing
@@ -270,8 +270,8 @@ CREATION_TEST_IGNORE_SUBTYPES(/atom/movable/proximity_monitor_holder)
 	var/list/accesses_to_add = SSid_access.get_region_access_list(list(REGION_ALL_STATION))
 	for(var/obj/item/card/id/id_card as anything in idcards)
 		if(length(id_card.access))
-			id_card.access -= pick(id_card.access)
-			id_card.access |= pick(accesses_to_add)
+			id_card.remove_access(list(pick(id_card.access)))
+			id_card.add_access(pick(accesses_to_add))
 
 //===================
 // Reality Destabilizer
@@ -417,10 +417,11 @@ GLOBAL_LIST_EMPTY(destabliization_exits)
 	var/datum/gas_mixture/air = T.return_air()
 	var/input_id = initial(input.id)
 	var/output_id = initial(output.id)
-	var/moles = min(GET_MOLES(input_id, air), 5)
+	var/moles = min(air.moles[input_id], 5)
 	if(moles)
-		air.gases[input_id][MOLES] += -moles
-		air.gases[output_id][MOLES] += moles
+		// adjust_multiple_gases() isn't used here because BYOND is HORRIBLE and will convert the var names when used as keys to strings
+		air.adjust_gas(input_id, -moles)
+		air.adjust_gas(output_id, moles)
 
 //===================
 // Recharger
@@ -490,7 +491,7 @@ GLOBAL_LIST_EMPTY(destabliization_exits)
 	message_admins("[ADMIN_LOOKUPFLW(pulser)] activated an insanity pulse [first_time ? " (Effects were unknown)" : " (Artifact had been activated before)"].")
 	if(first_time)
 		var/datum/techweb/science_web = locate(/datum/techweb/science) in SSresearch.techwebs
-		science_web.add_points_all(rand(5000, 20000))
+		science_web.adjust_all_points(rand(5000, 20000))
 	first_time = FALSE
 
 	// center does strong effect. If purser is with someone, they'll all be the victims.

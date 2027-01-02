@@ -6,6 +6,8 @@
 	throwforce = 0
 	force = 0
 	w_class = WEIGHT_CLASS_TINY
+	interaction_flags_click = NEED_DEXTERITY|FORBID_TELEKINESIS_REACH|ALLOW_RESTING
+	/// Amount on money on the card
 	var/credits = 0
 
 CREATION_TEST_IGNORE_SUBTYPES(/obj/item/holochip)
@@ -75,7 +77,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/holochip)
 	else
 		return 0
 
-/obj/item/holochip/attackby(obj/item/I, mob/user, params)
+/obj/item/holochip/attackby(obj/item/I, mob/user, list/modifiers)
 	..()
 	if(istype(I, /obj/item/holochip))
 		var/obj/item/holochip/H = I
@@ -84,21 +86,21 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/holochip)
 		update_icon()
 		qdel(H)
 
-/obj/item/holochip/AltClick(mob/user)
-	if(!user.canUseTopic(src, BE_CLOSE, NO_DEXTERITY, FALSE, !iscyborg(user)))
-		return
-	var/split_amount = round(input(user,"How many credits do you want to extract from the holochip?") as null|num)
-	if(split_amount == null || split_amount <= 0 || !user.canUseTopic(src, BE_CLOSE, NO_DEXTERITY, FALSE, !iscyborg(user)))
-		return
-	else
-		var/new_credits = spend(split_amount, TRUE)
-		var/obj/item/holochip/H = new(user ? user : drop_location(), new_credits)
-		if(user)
-			if(!user.put_in_hands(H))
-				H.forceMove(user.drop_location())
-			add_fingerprint(user)
-		H.add_fingerprint(user)
-		to_chat(user, span_notice("You extract [split_amount] credits into a new holochip."))
+/obj/item/holochip/click_alt(mob/user)
+	if(loc != user)
+		to_chat(user, span_warning("You must be holding the holochip to continue!"))
+		return CLICK_ACTION_BLOCKING
+	var/split_amount = tgui_input_number(user, "How many credits do you want to extract from the holochip? (Max: [credits] cr)", "Holochip", max_value = credits)
+	if(!split_amount || QDELETED(user) || QDELETED(src) || issilicon(user) || !usr.can_perform_action(src, NEED_DEXTERITY|FORBID_TELEKINESIS_REACH) || loc != user)
+		return CLICK_ACTION_BLOCKING
+	var/new_credits = spend(split_amount, TRUE)
+	var/obj/item/holochip/chip = new(user ? user : drop_location(), new_credits)
+	if(user)
+		if(!user.put_in_hands(chip))
+			chip.forceMove(user.drop_location())
+		add_fingerprint(user)
+	to_chat(user, span_notice("You extract [split_amount] credits into a new holochip."))
+	return CLICK_ACTION_SUCCESS
 
 /obj/item/holochip/emp_act(severity)
 	. = ..()
@@ -109,7 +111,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/holochip)
 		visible_message(span_warning("[src] fizzles and disappears!"))
 		qdel(src) //rip cash
 
-/obj/item/holochip/afterattack(atom/target, mob/user, proximity_flag, click_parameters)
+/obj/item/holochip/afterattack(atom/target, mob/user, proximity_flag, list/modifiers)
 	. = ..()
 	if(istype(target, /obj/machinery/vending))
 		var/obj/machinery/vending/vendor = target

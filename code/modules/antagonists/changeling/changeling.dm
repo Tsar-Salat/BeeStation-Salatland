@@ -158,12 +158,20 @@
 
 	var/mob/living/carbon/carbon_mob = mob_to_tweak
 	RegisterSignals(carbon_mob, list(COMSIG_MOB_MIDDLECLICKON, COMSIG_MOB_ALTCLICKON), PROC_REF(on_click_sting))
+	RegisterSignal(carbon_mob, COMSIG_CARBON_GAIN_ORGAN, PROC_REF(on_gained_organ))
 
-	// Brains are optional for lings.
 	var/obj/item/organ/brain/our_ling_brain = carbon_mob.get_organ_slot(ORGAN_SLOT_BRAIN)
 	if(our_ling_brain)
-		our_ling_brain.organ_flags &= ~ORGAN_VITAL
-		our_ling_brain.decoy_override = TRUE
+		on_gained_organ(carbon_mob, our_ling_brain)
+
+/// Brains are optional for lings, including ones gained later from species changes.
+/datum/antagonist/changeling/proc/on_gained_organ(mob/living/carbon/source, obj/item/organ/new_organ)
+	SIGNAL_HANDLER
+	if(!istype(new_organ, /obj/item/organ/brain))
+		return
+	var/obj/item/organ/brain/new_brain = new_organ
+	new_brain.organ_flags &= ~ORGAN_VITAL
+	new_brain.decoy_override = TRUE
 
 /datum/antagonist/changeling/proc/on_hud_created(datum/source)
 	SIGNAL_HANDLER
@@ -189,7 +197,7 @@
 /datum/antagonist/changeling/remove_innate_effects(mob/living/mob_override)
 	var/mob/living/living_mob = mob_override || owner.current
 	handle_clown_mutation(living_mob, removing = FALSE)
-	UnregisterSignal(living_mob, list(COMSIG_MOB_LOGIN, COMSIG_LIVING_LIFE, COMSIG_LIVING_POST_FULLY_HEAL, COMSIG_MOB_MIDDLECLICKON, COMSIG_MOB_ALTCLICKON, COMSIG_MOB_HUD_CREATED))
+	UnregisterSignal(living_mob, list(COMSIG_MOB_LOGIN, COMSIG_LIVING_LIFE, COMSIG_LIVING_POST_FULLY_HEAL, COMSIG_MOB_MIDDLECLICKON, COMSIG_MOB_ALTCLICKON, COMSIG_MOB_HUD_CREATED, COMSIG_CARBON_GAIN_ORGAN))
 	living_mob?.hud_used?.lingchemdisplay?.invisibility = INVISIBILITY_ABSTRACT
 
 /datum/antagonist/changeling/on_removal()
@@ -369,15 +377,32 @@
 		to_chat(owner.current, span_warning("We lack the energy to evolve new abilities right now!"))
 		return FALSE
 
-	var/datum/action/changeling/new_action = new sting_path()
+	var/success = give_power(sting_path)
+	if(success)
+		genetic_points -= initial(sting_path.dna_cost)
+	return success
+
+/**
+ * Gives a passed changeling power datum to the player
+ *
+ * Is passed a path to a changeling power, and applies it to the user.
+ * If successful, we return TRUE, otherwise not.
+ *
+ * Arguments:
+ * * power_path - The path of the power we will be giving to our attached player.
+ */
+
+/datum/antagonist/changeling/proc/give_power(power_path)
+	var/datum/action/changeling/new_action = new power_path()
 
 	if(!new_action)
 		to_chat(owner.current, "This is awkward. Changeling power purchase failed, please report this bug to a coder!")
-		CRASH("Changeling purchase_power was unable to create a new changeling action for path [sting_path]!")
+		stack_trace("Changeling give_power was unable to grant a new changeling action for path [power_path]!")
+		return FALSE
 
-	genetic_points -= new_action.dna_cost
-	purchased_powers[sting_path] = new_action
+	purchased_powers[power_path] = new_action
 	new_action.on_purchase(owner.current) // Grant() is ran in this proc, see changeling_powers.dm.
+
 	return TRUE
 
 /*
@@ -475,7 +500,7 @@
 	new_profile.protected = protect
 
 	new_profile.age = target.age
-	//new_profile.physique = target.physique
+	new_profile.physique = target.physique
 
 	// Clothes, of course
 	new_profile.underwear = target.underwear
@@ -485,12 +510,12 @@
 
 	var/obj/item/card/id/id_card = target.wear_id?.GetID()
 	if (istype(id_card))
-		new_profile.id_job_name = id_card.assignment
-		new_profile.id_hud_state = id_card.hud_state
+		new_profile.id_job_name = id_card.get_assignment()
+		new_profile.id_hud_state = id_card.get_hud_state()
 
 	// Hair and facial hair gradients, alongside their colours.
-	//new_profile.grad_style = LAZYLISTDUPLICATE(target.grad_style)
-	//new_profile.grad_color = LAZYLISTDUPLICATE(target.grad_color)
+	//new_profile.gradient_style = LAZYLISTDUPLICATE(target.gradient_style)
+	//new_profile.gradient_color = LAZYLISTDUPLICATE(target.gradient_color)
 
 	// Make an icon snapshot of what they currently look like
 	var/datum/icon_snapshot/entry = new()
@@ -603,7 +628,7 @@
 
 /datum/antagonist/changeling/greet()
 	to_chat(owner.current, "<b>You must complete the following tasks:</b>")
-	owner.current.playsound_local(get_turf(owner.current), 'sound/ambience/antag/ling_aler.ogg', vol = 100, vary = FALSE, channel = CHANNEL_ANTAG_GREETING, pressure_affected = FALSE, use_reverb = FALSE)
+	owner.current.playsound_local(get_turf(owner.current), 'sound/effects/antag/ling_aler.ogg', vol = 100, vary = FALSE, channel = CHANNEL_ANTAG_GREETING, pressure_affected = FALSE, use_reverb = FALSE)
 
 	owner.announce_objectives()
 
@@ -663,9 +688,9 @@
 	user.undershirt = chosen_profile.undershirt
 	user.socks = chosen_profile.socks
 	user.age = chosen_profile.age
-	//user.physique = chosen_profile.physique
-	//user.grad_style = LAZYLISTDUPLICATE(chosen_profile.grad_style)
-	//user.grad_color = LAZYLISTDUPLICATE(chosen_profile.grad_color)
+	user.physique = chosen_profile.physique
+	user.gradient_style = LAZYLISTDUPLICATE(chosen_profile.gradient_style)
+	user.gradient_color = LAZYLISTDUPLICATE(chosen_profile.gradient_color)
 
 	chosen_dna.transfer_identity(user, TRUE)
 
@@ -771,9 +796,9 @@
 	/// The body type of the profile source.
 	var/physique
 	/// The hair and facial hair gradient styles of the profile source.
-	var/list/grad_style = list("None", "None")
+	var/list/gradient_style = list("None", "None")
 	/// The hair and facial hair gradient colours of the profile source.
-	var/list/grad_color = list(null, null)
+	var/list/gradient_color = list(null, null)
 
 /datum/changeling_profile/Destroy()
 	qdel(dna)
@@ -805,8 +830,8 @@
 	new_profile.id_hud_state = id_hud_state
 	new_profile.age = age
 	new_profile.physique = physique
-	new_profile.grad_style = LAZYLISTDUPLICATE(grad_style)
-	new_profile.grad_color = LAZYLISTDUPLICATE(grad_color)
+	new_profile.gradient_style = LAZYLISTDUPLICATE(gradient_style)
+	new_profile.gradient_color = LAZYLISTDUPLICATE(gradient_color)
 
 /datum/antagonist/changeling/xenobio
 	name = "Xenobio Changeling"
@@ -854,5 +879,33 @@
 /datum/mood_event/fallen_changeling
 	description = "My powers! Where are my powers?!"
 	mood_change = -4
+
+/datum/antagonist/changeling/space
+	name = "\improper Space Changeling"
+
+/datum/antagonist/changeling/space/greet()
+	owner.current.playsound_local(get_turf(owner.current), 'sound/effects/antag/ling_aler.ogg', vol = 100, vary = FALSE, channel = CHANNEL_ANTAG_GREETING, pressure_affected = FALSE, use_reverb = FALSE)
+	to_chat(src, span_changeling("Our mind stirs to life, from the depths of an endless slumber..."))
+	owner.current.client?.tgui_panel?.give_antagonist_popup("Space Changeling",
+		"After drifting across space for hundreds of years, you have finally .")
+
+	owner.current.client?.tgui_panel?.give_antagonist_popup("Changeling",
+		"You have absorbed the form of [owner.current] and have infiltrated the station. Absorb crew to unlock new changeling powers and complete your objectives.")
+
+/datum/antagonist/changeling/space/on_gain()
+	. = ..()
+	if(ishuman(owner.current))
+		var/mob/living/carbon/human/human_owner = owner.current
+		human_owner.equipOutfit(/datum/outfit/changeling_space)
+	ADD_TRAIT(owner.current, TRAIT_NOBREATH, CHANGELING_TRAIT)
+	give_power(/datum/action/changeling/suit/organic_space_suit)
+	give_power(/datum/action/changeling/weapon/arm_blade)
+
+/datum/outfit/changeling_space
+	name = "Changeling (Space)"
+
+	head = /obj/item/clothing/head/helmet/space/changeling
+	suit = /obj/item/clothing/suit/space/changeling
+	l_hand = /obj/item/melee/arm_blade
 
 #undef FORMAT_CHEM_CHARGES_TEXT

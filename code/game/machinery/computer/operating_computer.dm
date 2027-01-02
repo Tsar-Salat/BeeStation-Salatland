@@ -30,7 +30,7 @@
 		sbed.op_computer = null
 	return ..()
 
-/obj/machinery/computer/operating/attackby(obj/item/O, mob/user, params)
+/obj/machinery/computer/operating/attackby(obj/item/O, mob/user, list/modifiers)
 	if(istype(O, /obj/item/disk/surgery))
 		user.visible_message(span_notice("[user] begins to load \the [O] in \the [src]..."), \
 			span_notice("You begin to load a surgery protocol from \the [O]..."), \
@@ -44,11 +44,11 @@
 /obj/machinery/computer/operating/proc/sync_surgeries()
 	if(!linked_techweb)
 		return
-	for(var/i in linked_techweb.researched_designs)
-		var/datum/design/surgery/D = SSresearch.techweb_design_by_id(i)
-		if(!istype(D))
+	for(var/design_path in linked_techweb.researched_designs)
+		var/datum/design/surgery/design = SSresearch.techweb_designs[design_path]
+		if(!istype(design))
 			continue
-		advanced_surgeries |= D.surgery
+		advanced_surgeries |= design.surgery
 
 /obj/machinery/computer/operating/proc/find_op_table()
 	for(var/direction in GLOB.alldirs)
@@ -138,7 +138,7 @@
 	data["patient"]["blood_type"] = patient.dna.blood_type.name
 
 	data["patient"]["maxHealth"] = patient.maxHealth
-	data["patient"]["minHealth"] = HEALTH_THRESHOLD_DEAD
+	data["patient"]["minHealth"] = patient.death_threshold
 	data["patient"]["bruteLoss"] = patient.getBruteLoss()
 	data["patient"]["fireLoss"] = patient.getFireLoss()
 	data["patient"]["toxLoss"] = patient.getToxLoss()
@@ -146,7 +146,7 @@
 	data["procedures"] = list()
 	if(patient.surgeries.len)
 		for(var/datum/surgery/procedure in patient.surgeries)
-			var/datum/surgery_step/surgery_step = procedure.get_surgery_step()
+			var/datum/surgery_step/surgery_step = GLOB.surgery_steps[procedure.steps[procedure.status]]
 			var/chems_needed = surgery_step.get_chem_list()
 			var/alternative_step
 			var/alt_chems_needed = ""
@@ -166,7 +166,7 @@
 			))
 	return data
 
-/obj/machinery/computer/operating/ui_act(action, params)
+/obj/machinery/computer/operating/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
 	if(.)
 		return

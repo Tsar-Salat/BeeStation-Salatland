@@ -14,6 +14,7 @@
 	obj_damage = 0
 	attack_verb_continuous = "bites"
 	attack_verb_simple = "bite"
+	attack_vis_effect = ATTACK_EFFECT_BITE
 	response_help_continuous = "pets"
 	response_help_simple = "pet"
 	response_disarm_continuous = "pokes"
@@ -27,7 +28,7 @@
 	mob_size = MOB_SIZE_TINY
 	stat_attack = SOFT_CRIT
 	gold_core_spawnable = NO_SPAWN //making these spawn from gold cores is kinda bad for xenobio. these grubs can be further implemented for it at a later date if someone wants to
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_plas" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
 	minbodytemp = 0
 	maxbodytemp = 360 //really, *really* dont like heat
 	death_message = "curls up and stops moving."
@@ -181,29 +182,23 @@
 		meat.AddComponent(/datum/component/infective, grub_diseases)
 	return ..()
 
-/mob/living/simple_animal/hostile/redgrub/attack_slime(mob/living/simple_animal/slime/M)//this is pretty unlikely to happen in game.
-	if(!SSticker.HasRoundStarted()) //since i need to skip simple_animal/attack slime
-		to_chat(M, "You cannot attack people before the game has started.")
-		return
-
-	if(M.buckled)
-		if(M in buckled_mobs)
-			M.Feedstop()
-		return // can't attack while eating!
-
-	if(HAS_TRAIT(M, TRAIT_PACIFISM))
-		to_chat(M, span_notice("You don't want to hurt anyone!"))
+/mob/living/simple_animal/hostile/redgrub/attack_animal(mob/living/simple_animal/user)
+	if(!isslime(user))
+		return ..()
+	if(HAS_TRAIT(user, TRAIT_PACIFISM))
+		to_chat(user, span_notice("You don't want to hurt anyone!"))
 		return FALSE
-	var/datum/status_effect/slimegrub/status = M.has_status_effect(/datum/status_effect/slimegrub)
+	var/datum/status_effect/slimegrub/status = user.has_status_effect(/datum/status_effect/slimegrub)
 	if(status)
 		status.diseases += grub_diseases
 		status.deathcounter -= (40 * growthstage)
 		status.spawnbonus += 1
 	else
-		var/datum/status_effect/slimegrub/newstatus = M.apply_status_effect(/datum/status_effect/slimegrub)
-		newstatus.diseases += grub_diseases
-	M.visible_message(span_warning("[M] swallows [src] whole!"), span_userdanger("[src] burrows into your cytoplasm when you bite it!"))
+		var/datum/status_effect/slimegrub/new_status = user.apply_status_effect(/datum/status_effect/slimegrub)
+		new_status.diseases += grub_diseases
+	user.visible_message(span_warning("[user] swallows [src] whole!"), span_userdanger("[src] burrows into your cytoplasm when you bite it!"))
 	qdel(src)
+	return TRUE
 
 /mob/living/simple_animal/hostile/redgrub/environment_temperature_is_safe(datum/gas_mixture/environment)
 	if(isliving(loc))

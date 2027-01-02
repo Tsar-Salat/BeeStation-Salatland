@@ -155,8 +155,8 @@
 	skip_label = TRUE
 	return ..()
 
-/obj/item/xenoarchaeology_labeler/debug/AltClick(mob/user)
-	. = ..()
+/obj/item/xenoarchaeology_labeler/debug/click_alt(mob/user)
+	. = CLICK_ACTION_SUCCESS
 	var/choice = tgui_alert(user, "Select Action", "Select Action", list("Toggle Patch", "Change Material"))
 	switch(choice)
 		if("Toggle Patch")
@@ -226,7 +226,7 @@
 	. = ..()
 	. += examine_override
 
-/obj/item/sticker/xenoartifact_label/afterattack(atom/movable/target, mob/user, proximity_flag, click_parameters)
+/obj/item/sticker/xenoartifact_label/afterattack(atom/movable/target, mob/user, proximity_flag, list/modifiers)
 	//If you somehow make traits start working with mobs, remove this isliving() check
 	if(ismob(target) && !isliving(target) || (locate(/obj/item/sticker/xenoartifact_label) in target.contents))
 		to_chat(user, "<span class='warning'>[target] already has a label!</span>")

@@ -96,7 +96,7 @@
 		else
 			to_chat(src, span_warning("This ventilation duct is not connected to anything!"))
 
-/mob/living/simple_animal/slime/can_enter_vent(obj/machinery/atmospherics/components/ventcrawl_target, provide_feedback = TRUE)
+/mob/living/basic/slime/can_enter_vent(obj/machinery/atmospherics/components/ventcrawl_target, provide_feedback = TRUE)
 	if(buckled)
 		if(provide_feedback)
 			to_chat(src, span_warning("You can't vent crawl while feeding!"))
@@ -124,7 +124,7 @@
 	// We're gonna color the lighting plane to make it darker while ventcrawling, so things look nicer
 	var/atom/movable/screen/plane_master/lighting
 	if(hud_used)
-		lighting = hud_used?.plane_masters["[LIGHTING_PLANE]"]
+		lighting = hud_used?.get_plane_master(LIGHTING_PLANE)
 
 	// Take away all the pipe images if we're not doing anything with em
 	if(isnull(client) || !HAS_TRAIT(src, TRAIT_MOVE_VENTCRAWLING) || !istype(loc, /obj/machinery/atmospherics) || !(movement_type & VENTCRAWLING))

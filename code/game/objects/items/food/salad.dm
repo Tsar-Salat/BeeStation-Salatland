@@ -14,6 +14,8 @@
 	foodtypes = VEGETABLES
 	eatverbs = list("devour","nibble","gnaw","gobble","chomp") //who the fuck gnaws and devours on a salad
 	crafting_complexity = FOOD_COMPLEXITY_2
+	pickup_sound = /datum/sound_effect/food_plate_pickup
+	drop_sound = /datum/sound_effect/food_plate_drop
 
 /obj/item/food/salad/aesirsalad
 	name = "\improper Aesir salad"
@@ -162,10 +164,12 @@
 	desc = "A simple bowl, used for soups and salads."
 	icon = 'icons/obj/food/soupsalad.dmi'
 	icon_state = "bowl"
-	reagent_flags = OPENCONTAINER
+	initial_reagent_flags = OPENCONTAINER
 	custom_materials = list(/datum/material/glass = 500)
 	w_class = WEIGHT_CLASS_NORMAL
 	custom_price = 5 /// Will use this form upon economy rebalance! PAYCHECK_EASY * 0.6
+	pickup_sound = /datum/sound_effect/food_plate_pickup
+	drop_sound = /datum/sound_effect/food_plate_drop
 
 /obj/item/reagent_containers/cup/bowl/Initialize(mapload)
 	. = ..()

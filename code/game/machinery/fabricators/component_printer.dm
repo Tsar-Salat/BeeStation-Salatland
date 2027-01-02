@@ -8,6 +8,7 @@
 	minimum_construction_time = 0.5 SECONDS //Quick.
 	use_station_research = TRUE
 	allowed_buildtypes = COMPONENT_PRINTER
+	uses_queue = FALSE
 
 /obj/machinery/modular_fabricator/component_printer/crowbar_act(mob/living/user, obj/item/tool)
 	return default_deconstruction_crowbar(tool)
@@ -26,16 +27,6 @@
 
 /obj/machinery/modular_fabricator/component_printer/set_working_sprite()
 	add_overlay("fab-active")
-
-/obj/item/circuitboard/machine/component_printer
-	name = "\improper Component Printer (Machine Board)"
-	icon_state = "science"
-	build_path = /obj/machinery/modular_fabricator/component_printer
-	req_components = list(
-		/obj/item/stock_parts/matter_bin = 2,
-		/obj/item/stock_parts/manipulator = 2,
-		/obj/item/reagent_containers/cup/beaker = 2, //this doesn't make any sense, yet i wasn't allowed to fix it.
-	)
 
 /// Module duplicator, allows you to save and recreate module components.
 /obj/machinery/module_duplicator
@@ -85,6 +76,8 @@
 
 	switch (action)
 		if ("print")
+			if (materials.silo && !materials.silo.can_user_access(usr))
+				return TRUE
 			var/design_id = text2num(params["designId"])
 
 			if (design_id < 1 || design_id > length(scanned_designs))
@@ -102,9 +95,11 @@
 
 			balloon_alert_to_viewers("printed [design["name"]]")
 			materials.mat_container?.use_materials(design["materials"])
-			materials.silo_log(src, "printed", -1, design["name"], design["materials"])
+			materials.silo_log(src, "printed", -1, design["name"], design["materials"], usr)
 			print_module(design)
 		if ("remove_mat")
+			if (materials.silo && !materials.silo.can_user_access(usr))
+				return TRUE
 			var/datum/material/material = locate(params["ref"])
 			var/amount = text2num(params["amount"])
 
@@ -118,7 +113,7 @@
 	return TRUE
 
 /obj/machinery/module_duplicator/proc/print_module(list/design)
-	flick("module-fab-print", src)
+	z_flick("module-fab-print", src)
 	addtimer(CALLBACK(src, PROC_REF(finish_module_print), design), 1.6 SECONDS)
 
 /obj/machinery/module_duplicator/proc/finish_module_print(list/design)
@@ -138,7 +133,7 @@
 	created_atom.pixel_y = initial(created_atom.pixel_y) + rand(-5, 5)
 	update_static_data_for_all_viewers()
 
-/obj/machinery/module_duplicator/attackby(obj/item/weapon, mob/user, params)
+/obj/machinery/module_duplicator/attackby(obj/item/weapon, mob/user, list/modifiers)
 	var/list/data = list()
 
 	if(istype(weapon, /obj/item/circuit_component/module))
@@ -176,7 +171,7 @@
 			balloon_alert(user, "name already exists!")
 			return ..()
 
-	flick("module-fab-scan", src)
+	z_flick("module-fab-scan", src)
 	addtimer(CALLBACK(src, PROC_REF(finish_module_scan), user, data), 1.4 SECONDS)
 
 /obj/machinery/module_duplicator/proc/finish_module_scan(mob/user, data)
@@ -187,9 +182,10 @@
 	update_static_data_for_all_viewers()
 
 /obj/machinery/module_duplicator/RefreshParts()
+	. = ..()
 	var/efficiency = 1.2
-	for(var/obj/item/stock_parts/manipulator/new_manipulator in component_parts)
-		efficiency -= new_manipulator.rating * 0.15
+	for(var/datum/stock_part/manipulator/new_manipulator in component_parts)
+		efficiency -= new_manipulator.tier * 0.15
 	creation_efficiency = max(0.1,efficiency)
 	update_static_data_for_all_viewers()
 
@@ -201,8 +197,8 @@
 	for (var/list/D as anything in scanned_designs)
 		//Calculate cost
 		var/list/material_cost = list()
-		for(var/mat_id in D["materials"])
-			material_cost[mat_id] = D["materials"][mat_id] * creation_efficiency
+		for(var/mat_id, mat_cost in D["materials"])
+			material_cost[mat_id] = mat_cost * creation_efficiency
 
 		//Add
 		designs["[index]"] = list(
@@ -219,29 +215,12 @@
 	return data
 
 /obj/machinery/module_duplicator/crowbar_act(mob/living/user, obj/item/tool)
-	if(..())
-		return TRUE
-	return default_deconstruction_crowbar(tool)
+	if(default_deconstruction_crowbar(tool))
+		return ITEM_INTERACT_SUCCESS
+	return ITEM_INTERACT_BLOCKING
 
 /obj/machinery/module_duplicator/screwdriver_act(mob/living/user, obj/item/tool)
-	if(..())
-		return TRUE
-	return default_deconstruction_screwdriver(user, "module-fab-o", "module-fab-idle", tool)
+	if(default_deconstruction_screwdriver(user, "module-fab-o", "module-fab-idle", tool))
+		return ITEM_INTERACT_SUCCESS
+	return ITEM_INTERACT_BLOCKING
 
-/obj/machinery/module_duplicator/proc/get_material_cost_data(list/materials)
-	var/list/data = list()
-
-	for (var/datum/material/material_type as anything in materials)
-		data[initial(material_type.name)] = materials[material_type]
-
-	return data
-
-/obj/item/circuitboard/machine/module_duplicator
-	name = "\improper Module Duplicator (Machine Board)"
-	icon_state = "science"
-	build_path = /obj/machinery/module_duplicator
-	req_components = list(
-		/obj/item/stock_parts/matter_bin = 2,
-		/obj/item/stock_parts/manipulator = 2,
-		/obj/item/reagent_containers/cup/beaker = 2,
-	)

@@ -42,7 +42,7 @@ In my current plan for it, 'solid' will be defined as anything with density == 1
 /obj/effect/immovablerod
 	name = "immovable rod"
 	desc = "What the fuck is that?"
-	icon = 'icons/obj/objects.dmi'
+	icon = 'icons/obj/anomaly.dmi'
 	icon_state = "immrod"
 	throwforce = 100
 	move_force = INFINITY
@@ -64,7 +64,7 @@ In my current plan for it, 'solid' will be defined as anything with density == 1
 	z_original = get_virtual_z_level()
 	destination = end
 	special_target = aimed_at
-	AddElement(/datum/element/point_of_interest)
+	SSpoints_of_interest.make_point_of_interest(src)
 	ADD_TRAIT(src, TRAIT_FREE_HYPERSPACE_MOVEMENT, INNATE_TRAIT)
 
 	var/special_target_valid = FALSE
@@ -79,10 +79,6 @@ In my current plan for it, 'solid' will be defined as anything with density == 1
 	else if(end && end.get_virtual_z_level() == z_original)
 		SSmove_manager.home_onto(src, destination)
 		previous_distance = get_dist(src, destination)
-
-/obj/effect/immovablerod/Destroy()
-	SSaugury.unregister_doom(src)
-	. = ..()
 
 /obj/effect/immovablerod/Topic(href, href_list)
 	if(href_list["orbit"])
@@ -145,7 +141,7 @@ In my current plan for it, 'solid' will be defined as anything with density == 1
 		qdel(src)
 		qdel(other)
 
-/obj/effect/immovablerod/Process_Spacemove()
+/obj/effect/immovablerod/Process_Spacemove(movement_dir = 0, continuous_move = FALSE)
 	return TRUE
 
 /obj/effect/immovablerod/proc/penetrate(mob/living/L)

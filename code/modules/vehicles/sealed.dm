@@ -1,5 +1,7 @@
 /obj/vehicle/sealed
 	flags_1 = PREVENT_CONTENTS_EXPLOSION_1
+	interaction_flags_mouse_drop = NEED_HANDS
+
 	var/enter_delay = 2 SECONDS
 	var/mouse_pointer
 	/// Is combat indicator on for this vehicle? Boolean.
@@ -57,7 +59,7 @@
 	. = ..()
 	disable_ci(occupant_exiting)
 
-/obj/vehicle/sealed/MouseDrop_T(atom/dropping, mob/M)
+/obj/vehicle/sealed/mouse_drop_receive(atom/dropping, mob/M, params)
 	if(!istype(dropping) || !istype(M))
 		return ..()
 	if(M != dropping)
@@ -134,7 +136,7 @@
 /obj/vehicle/sealed/proc/exit_location(M)
 	return drop_location()
 
-/obj/vehicle/sealed/attackby(obj/item/I, mob/user, params)
+/obj/vehicle/sealed/attackby(obj/item/I, mob/user, list/modifiers)
 	if(key_type && !is_key(inserted_key) && is_key(I))
 		if(user.transferItemToLoc(I, src))
 			to_chat(user, span_notice("You insert [I] into [src]."))

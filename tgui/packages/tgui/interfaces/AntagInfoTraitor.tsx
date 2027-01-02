@@ -1,10 +1,10 @@
-import { BooleanLike } from 'common/react';
+import { BlockQuote, Section, Stack } from 'tgui-core/components';
+import { BooleanLike } from 'tgui-core/react';
 
 import { useBackend } from '../backend';
-import { BlockQuote, Section, Stack } from '../components';
 import { Window } from '../layouts';
 import { AntagInfoHeader } from './common/AntagInfoHeader';
-import { Objective, ObjectivesSection } from './common/ObjectiveSection';
+import { Objective, ObjectivesSection } from './common/Objectives';
 
 const badstyle = {
   color: 'red',

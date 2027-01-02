@@ -221,7 +221,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/machinery/conveyor)
 	SSmove_manager.stop_looping(thing, SSconveyors)
 
 // attack with item, place item on conveyor
-/obj/machinery/conveyor/attackby(obj/item/I, mob/living/user, params)
+/obj/machinery/conveyor/attackby(obj/item/I, mob/living/user, list/modifiers)
 	if(I.tool_behaviour == TOOL_CROWBAR)
 		user.visible_message(span_notice("[user] struggles to pry up \the [src] with \the [I]."), \
 		span_notice("You struggle to pry up \the [src] with \the [I]."))
@@ -251,7 +251,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/machinery/conveyor)
 			to_chat(user, span_notice("You reverse [src]'s direction."))
 
 	else if(!user.combat_mode)
-		user.transferItemToLoc(I, drop_location())
+		user.transfer_item_to_turf(I, drop_location())
 	else
 		return ..()
 
@@ -415,7 +415,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/machinery/conveyor_switch)
 /// Called when a user clicks on this switch with an open hand.
 /obj/machinery/conveyor_switch/interact(mob/user)
 	add_fingerprint(user)
-	play_click_sound("switch")
+	play_click_sound(/datum/sound_effect/lever_switch)
 	update_position()
 	update_icon()
 	update_linked_conveyors()
@@ -527,7 +527,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/stack/conveyor)
 	transfer_fingerprints_to(C)
 	use(1)
 
-/obj/item/stack/conveyor/attackby(obj/item/I, mob/user, params)
+/obj/item/stack/conveyor/attackby(obj/item/I, mob/user, list/modifiers)
 	..()
 	if(istype(I, /obj/item/conveyor_switch_construct))
 		to_chat(user, span_notice("You link the switch to the conveyor belt assembly."))

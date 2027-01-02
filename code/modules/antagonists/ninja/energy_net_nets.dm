@@ -16,6 +16,7 @@
 	anchored = TRUE //Can't drag/grab the net.
 	layer = ABOVE_ALL_MOB_LAYER
 	//plane = ABOVE_GAME_PLANE
+	mouse_opacity = MOUSE_OPACITY_OPAQUE // The net is mostly holes, so this can have the issue of hitting yourself trying to hit the net
 	max_integrity = 60 //How much health it has.
 	can_buckle = TRUE
 	buckle_lying = 0
@@ -41,6 +42,12 @@
 /obj/structure/energy_net/Destroy()
 	STOP_PROCESSING(SSobj, src)
 	. = ..()
+
+/obj/structure/energy_net/examine(mob/user) // Every click is going towards the net, so.. we can still examine whoever is inside
+	. = ..()
+	for(var/mob/living/caught as anything in buckled_mobs)
+		. += span_warning("[caught] is tangled up inside!")
+		. += caught.examine(user)
 
 /obj/structure/energy_net/play_attack_sound(damage, damage_type = BRUTE, damage_flag = 0)
 	if(damage_type == BRUTE || damage_type == BURN)
@@ -75,7 +82,7 @@
 		// After we remove items, at least give them what they need to live.
 		affected_human.dna.species.give_important_for_life(affected_human)
 
-	playsound(affecting, 'sound/effects/sparks4.ogg', 50, 1)
+	playsound(affecting, 'sound/effects/sparks/sparks4.ogg', 50, 1)
 	new /obj/effect/temp_visual/dir_setting/ninja/phase/out(affecting.drop_location(), affecting.dir)
 
 	visible_message("[affecting] suddenly vanishes!")
@@ -91,7 +98,7 @@
 				capture.register_capture(affecting)
 	do_sparks(5, FALSE, affecting)
 	playsound(affecting, 'sound/effects/phasein.ogg', 25, 1)
-	playsound(affecting, 'sound/effects/sparks2.ogg', 50, 1)
+	playsound(affecting, 'sound/effects/sparks/sparks2.ogg', 50, 1)
 	new /obj/effect/temp_visual/dir_setting/ninja/phase(affecting.drop_location(), affecting.dir)
 	// Return the mob to the station after 5 minutes in prison
 	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(force_teleport_to_safe_location), affecting), 5 MINUTES)

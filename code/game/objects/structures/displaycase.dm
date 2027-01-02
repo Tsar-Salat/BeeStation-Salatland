@@ -93,7 +93,7 @@
 	else
 		switch(damage_type)
 			if(BRUTE)
-				playsound(src, 'sound/effects/glasshit.ogg', 75, 1)
+				playsound(src, 'sound/effects/glass/glasshit.ogg', 75, 1)
 			if(BURN)
 				playsound(src, 'sound/items/welder.ogg', 100, 1)
 
@@ -113,9 +113,9 @@
 		broken = TRUE
 		if(shatter)
 			new /obj/item/shard(drop_location())
-			playsound(src, "shatter", 70, TRUE)
+			playsound(src, /datum/sound_effect/shatter, 70, TRUE)
 		else
-			playsound(src, "sound/magic/summonitems_generic.ogg", 70, TRUE)
+			playsound(src, 'sound/magic/summonitems_generic.ogg', 70, TRUE)
 		update_appearance()
 		trigger_alarm()
 
@@ -145,7 +145,7 @@
 	else if(!open)
 		. += "[initial(icon_state)]_closed"
 
-/obj/structure/displaycase/attackby(obj/item/W, mob/living/user, params)
+/obj/structure/displaycase/attackby(obj/item/W, mob/living/user, list/modifiers)
 	if(W.GetID() && !broken && openable)
 		if(open)	//You do not require access to close a case, only to open it.
 			to_chat(user, span_notice("You close [src]."))
@@ -242,7 +242,7 @@
 	var/obj/item/electronics/airlock/electronics
 
 
-/obj/structure/displaycase_chassis/attackby(obj/item/I, mob/user, params)
+/obj/structure/displaycase_chassis/attackby(obj/item/I, mob/user, list/modifiers)
 	if(I.tool_behaviour == TOOL_WRENCH) //The player can only deconstruct the wooden frame
 		to_chat(user, span_notice("You start disassembling [src]..."))
 		I.play_tool_sound(src)
@@ -329,7 +329,7 @@
 	GLOB.trophy_cases -= src
 	return ..()
 
-/obj/structure/displaycase/trophy/attackby(obj/item/W, mob/living/user, params)
+/obj/structure/displaycase/trophy/attackby(obj/item/W, mob/living/user, list/modifiers)
 
 	if(!user.Adjacent(src)) //no TK museology
 		return
@@ -489,7 +489,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/showpiece_dummy)
 			if(!payments_acc)
 				to_chat(usr, span_notice("[src] hasn't been registered yet."))
 				return
-			if(!usr.canUseTopic(src, BE_CLOSE, FALSE, NO_TK))
+			if(!usr.can_perform_action(src, FORBID_TELEKINESIS_REACH))
 				return
 			if(!potential_acc)
 				to_chat(usr, span_notice("No ID card detected."))
@@ -508,7 +508,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/showpiece_dummy)
 				usr.put_in_hands(showpiece)
 				to_chat(usr, span_notice("You purchase [showpiece] for [sale_price] credits."))
 				playsound(src, 'sound/effects/cashregister.ogg', 40, TRUE)
-				flick("[initial(icon_state)]_vend", src)
+				z_flick("[initial(icon_state)]_vend", src)
 				showpiece = null
 				update_icon()
 				. = TRUE
@@ -543,7 +543,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/showpiece_dummy)
 			if(isnull(new_price_input) || (payments_acc != potential_acc.registered_account))
 				to_chat(usr, span_warning("[src] rejects your new price."))
 				return
-			if(!usr.canUseTopic(src, BE_CLOSE, FALSE, NO_TK) )
+			if(!usr.can_perform_action(src, FORBID_TELEKINESIS_REACH))
 				to_chat(usr, span_warning("You need to get closer!"))
 				return
 			new_price_input = clamp(round(new_price_input, 1), 10, 1000)
@@ -551,7 +551,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/showpiece_dummy)
 			to_chat(usr, span_notice("The cost is now set to [sale_price]."))
 			. = TRUE
 
-/obj/structure/displaycase/forsale/attackby(obj/item/I, mob/living/user, params)
+/obj/structure/displaycase/forsale/attackby(obj/item/I, mob/living/user, list/modifiers)
 	if(isidcard(I))
 		//Card Registration
 		var/obj/item/card/id/potential_acc = I
@@ -617,7 +617,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/item/showpiece_dummy)
 	. = ..()
 	if(!broken && !(flags_1 & NODECONSTRUCT_1))
 		broken = TRUE
-		playsound(src, "shatter", 70, TRUE)
+		playsound(src, /datum/sound_effect/shatter, 70, TRUE)
 		update_icon()
 		trigger_alarm() //In case it's given an alarm anyway.
 		ui_update()

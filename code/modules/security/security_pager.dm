@@ -9,7 +9,7 @@
 /obj/item/clothing/accessory/security_pager/Initialize(mapload)
 	. = ..()
 	radio = new(src)
-	radio.keyslot = /obj/item/encryptionkey/headset_sec
+	radio.keyslot = new /obj/item/encryptionkey/headset_sec
 	radio.subspace_transmission = TRUE
 	radio.canhear_range = 0
 	radio.recalculateChannels()
@@ -33,7 +33,7 @@
 	if (!COOLDOWN_FINISHED(src, deathgasp_cooldown))
 		return COMSIG_MOB_CANCEL_DEATHGASP_SOUND
 	COOLDOWN_START(src, deathgasp_cooldown, 10 SECONDS)
-	playsound(source, 'sound/voice/sec_death.ogg', 200, TRUE, TRUE)
+	playsound(source, 'sound/items/sec_death.ogg', 200, TRUE, TRUE)
 	return COMSIG_MOB_CANCEL_DEATHGASP_SOUND
 
 /obj/item/clothing/accessory/security_pager/proc/on_owner_died(mob/living/source)

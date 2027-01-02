@@ -35,13 +35,13 @@
 				span_danger("Your body begins to flash in a fiery glow, but you are protected!")
 			)
 			continue
-		if(!victim.blood_volume)
+		if(!victim.get_blood_volume())
 			continue
 		victim.visible_message(
 			span_danger("[victim]'s veins are shredded from within as an unholy blaze erupts from [victim.p_their()] blood!"),
 			span_danger("Your veins burst from within and unholy flame erupts from your blood!")
 		)
-		var/obj/item/bodypart/bodypart = pick(victim.bodyparts)
+		var/obj/item/bodypart/bodypart = pick(victim.get_bodyparts())
 		victim.apply_damage(20, BURN, bodypart)
 
 		new /obj/effect/temp_visual/cleave(get_turf(victim))

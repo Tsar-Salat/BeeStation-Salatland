@@ -6,7 +6,7 @@
 	// them - is accountable for the department's output, and runs Engineering when there is no CE.
 	description = "Coordinate the engineering team and turn the Chief Engineer's priorities into assigned work. You carry the same access and gear as the engineers under you: your job is to direct and unblock them, not to outrank them. Run Engineering yourself when there is no Chief Engineer."
 	department_for_prefs = DEPARTMENT_NAME_ENGINEERING
-	department_head = list(JOB_NAME_CHIEFENGINEER)
+	department_head_for_prefs = JOB_NAME_CHIEFENGINEER
 	supervisors = "the chief engineer"
 	faction = FACTION_STATION
 	total_positions = 1
@@ -24,8 +24,8 @@
 
 	// Deliberately identical to a Station Engineer's access. The Senior is NOT a more-capable engineer
 	// - the difference is the role, not the kit; handing them more access is the "Engineer+" trap.
-	// Extra breadth (atmospherics, EVA, CE controls) arrives only via the acting-head grant below, and
-	// only when there is genuinely no Chief Engineer to hold it.
+	// Extra breadth (atmospherics, EVA, CE controls) arrives only through skeleton crew access or an
+	// acting-head appointment, and only when there is genuinely no Chief Engineer to hold it.
 	base_access = list(ACCESS_ENGINE, ACCESS_ENGINE_EQUIP, ACCESS_TECH_STORAGE, ACCESS_MAINT_TUNNELS, ACCESS_MECH_ENGINE,
 						ACCESS_EXTERNAL_AIRLOCKS, ACCESS_CONSTRUCTION, ACCESS_TCOMSAT, ACCESS_MINERAL_STOREROOM, ACCESS_AUX_BASE)
 
@@ -46,12 +46,6 @@
 	)
 
 	lightup_areas = list(/area/station/engineering/atmos)
-
-/datum/job/senior_engineer/get_access()
-	. = ..()
-	// Stand in for the head: when no Chief Engineer is present at low population, the Senior Engineer
-	// assumes the CE's access and, with it, responsibility for the department.
-	LOWPOP_GRANT_ACCESS(JOB_NAME_CHIEFENGINEER, ACCESS_CE)
 
 /datum/outfit/job/senior_engineer
 	name = JOB_NAME_SENIORENGINEER

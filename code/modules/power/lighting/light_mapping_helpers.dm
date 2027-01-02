@@ -27,6 +27,10 @@
 /obj/machinery/light/cold/no_nightlight
 	nightshift_allowed = FALSE
 
+/obj/machinery/light/red
+	bulb_colour = COLOR_VIVID_RED
+	nightshift_allowed = FALSE
+
 /obj/machinery/light/red/dim
 	brightness = 4
 	bulb_power = 0.7
@@ -46,8 +50,8 @@
 /obj/machinery/light/small
 	icon_state = "bulb"
 	base_state = "bulb"
-	idle_power_usage = 0.014 KILOWATT
-	active_power_usage = 0.14 KILOWATT //they're way dimmer than light tubes but use only 20 watts less than tubes' 220, this changes that
+	idle_power_usage = BASE_MACHINE_IDLE_CONSUMPTION * 0.014
+	active_power_usage = BASE_MACHINE_ACTIVE_CONSUMPTION * 0.014 //they're way dimmer than light tubes, so they draw proportionally less
 	fitting = "bulb"
 	brightness = 6
 	desc = "A small lighting fixture."
@@ -110,6 +114,12 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/cold, 0)
 
 // ---- No nightlight cold light tubes
 MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/cold/no_nightlight, 0)
+
+// ---- Red tubes
+MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/red, 0)
+
+// ---- Red dim tubes
+MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/red/dim, 0)
 
 // ---- Blacklight tubes
 MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/blacklight, 0)

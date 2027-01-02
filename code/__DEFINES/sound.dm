@@ -7,16 +7,16 @@
 #define CHANNEL_HEARTBEAT 1019 //sound channel for heartbeats
 #define CHANNEL_AMBIENT_EFFECTS	1018
 #define CHANNEL_AMBIENT_MUSIC 1017
-#define CHANNEL_BUZZ 1017
-#define CHANNEL_ELEVATOR_MUSIC 1016
-#define CHANNEL_SOUNDTRACK 1015
-#define CHANNEL_ANTAG_GREETING 1014
-#define CHANNEL_WEATHER 1013
+#define CHANNEL_BUZZ 1016
+#define CHANNEL_ELEVATOR_MUSIC 1015
+#define CHANNEL_SOUNDTRACK 1014
+#define CHANNEL_ANTAG_GREETING 1013
+#define CHANNEL_WEATHER 1012
 //THIS SHOULD ALWAYS BE THE LOWEST ONE!
 //KEEP IT UPDATED
-#define CHANNEL_HIGHEST_AVAILABLE 1012
+#define CHANNEL_HIGHEST_AVAILABLE 1011
 
-/// Used for /client/var/list/sound_channel_initial_volumes
+/// Used for /client/var/alist/sound_channel_initial_volumes
 #define HAS_UNIQUE_SOUND_CHANNEL(sound) (sound.channel > CHANNEL_HIGHEST_AVAILABLE)
 
 /// This is the lowest volume that can be used by playsound otherwise it gets ignored
@@ -72,11 +72,12 @@
 #define MAX_INSTRUMENT_CHANNELS (128 * 6)
 
 #define SOUND_MINIMUM_PRESSURE 10
-#define FALLOFF_SOUNDS 1
+
 #define INTERACTION_SOUND_RANGE_MODIFIER -3
+#define LIQUID_SLOSHING_SOUND_VOLUME 10
+#define PICKUP_SOUND_VOLUME 15
+#define DROP_SOUND_VOLUME 20
 #define EQUIP_SOUND_VOLUME 30
-#define PICKUP_SOUND_VOLUME 40
-#define DROP_SOUND_VOLUME 50
 #define YEET_SOUND_VOLUME 90
 
 #define AMBIENCE_GENERIC "generic"

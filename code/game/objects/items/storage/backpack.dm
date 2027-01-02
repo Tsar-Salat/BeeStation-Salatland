@@ -17,6 +17,10 @@
 	icon_state = "backpack"
 	inhand_icon_state = "backpack"
 	worn_icon = 'icons/mob/clothing/back/backpack.dmi'
+
+	stamina_damage = 0
+	stamina_cost = 0
+
 	lefthand_file = 'icons/mob/inhands/equipment/backpack_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/equipment/backpack_righthand.dmi'
 	w_class = WEIGHT_CLASS_BULKY
@@ -25,6 +29,9 @@
 	max_integrity = 300
 	custom_price = 50
 	storage_type = /datum/storage/backpack
+	pickup_sound = 'sound/items/handling/backpack/backpack_pickup.ogg'
+	drop_sound = 'sound/items/handling/backpack/backpack_drop.ogg'
+	equip_sound = 'sound/items/equip/backpack_equip.ogg'
 
 /*
  * Backpack Types
@@ -39,6 +46,8 @@
 	item_flags = NO_MAT_REDEMPTION
 	armor_type = /datum/armor/backpack_holding
 	storage_type = /datum/storage/bag_of_holding
+	pickup_sound = null
+	drop_sound = null
 
 /datum/armor/backpack_holding
 	fire = 60
@@ -55,7 +64,7 @@
 	user.dropItemToGround(src, TRUE)
 	user.Stun(10 SECONDS, ignore_canstun = TRUE)
 	sleep(2 SECONDS)
-	playsound(src, "rustle", 50, TRUE, -5)
+	playsound(src, /datum/sound_effect/rustle, 50, TRUE, -5)
 	user.suicide_log()
 	qdel(user)
 
@@ -710,21 +719,13 @@
 	new /obj/item/ammo_box/magazine/m12g(src)
 	new /obj/item/clothing/glasses/thermal/syndi(src)
 
-/obj/item/storage/backpack/duffelbag/syndie/med/medicalbundle
-	desc = "A large duffel bag containing a tactical medkit, a Donksoft machine gun, a big jumbo box of riot darts, and a knock-off pair of magboots."
+/obj/item/storage/backpack/duffelbag/syndie/med/medicalbundle // Why would you buy this over the other medkits? easy answer is it has extra hyposprays and a suit mounted medical beam gun
+	desc = "A large duffel bag containing medical equipment, a Donksoft LMG, a big jumbo box of riot darts, and a medbeam MODsuit module."
 
 /obj/item/storage/backpack/duffelbag/syndie/med/medicalbundle/PopulateContents()
-	new /obj/item/clothing/shoes/magboots/syndie(src)
-	new /obj/item/storage/firstaid/tactical(src)
-	new /obj/item/gun/ballistic/automatic/l6_saw/toy(src)
-	new /obj/item/ammo_box/foambox/riot(src)
-
-/obj/item/storage/backpack/duffelbag/syndie/med/medicalbundle
-	desc = "A large duffel bag containing a medical equipment, a Donksoft LMG, a big jumbo box of riot darts, and a knock-off pair of magboots."
-
-/obj/item/storage/backpack/duffelbag/syndie/med/medicalbundle/PopulateContents()
-	new /obj/item/clothing/shoes/magboots/syndie(src)
-	new /obj/item/storage/firstaid/tactical(src)
+	new /obj/item/mod/module/medbeam(src)
+	new /obj/item/storage/box/combathypos(src)
+	new /obj/item/storage/firstaid/tactical/premium(src)
 	new /obj/item/gun/ballistic/automatic/l6_saw/toy(src)
 	new /obj/item/ammo_box/foambox/riot(src)
 

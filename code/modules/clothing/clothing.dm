@@ -8,6 +8,11 @@
 	integrity_failure = 0.4
 	custom_price = 20 // Basic costum price for clothing. If it does not fit anything else.
 	max_demand = 15 // Demand shouldn't be too big for clothing or else you can just sell clothing like crazy
+
+	stamina_damage = 0
+	stamina_cost = 0
+	stamina_critical_chance = 0
+
 	var/damaged_clothes = CLOTHING_PRISTINE //similar to machine's BROKEN stat and structure's broken var
 	var/flash_protect = FLASH_PROTECTION_NONE 		//What level of bright light protection item has. 1 = Flashers, Flashes, & Flashbangs | 2 = Welding | -1 = OH GOD WELDING BURNT OUT MY RETINAS
 	var/bang_protect = 0		//what level of sound protection the item has. 1 is the level of a normal bowman.
@@ -39,12 +44,6 @@
 
 	/// Trait modification, lazylist of traits to add/take away, on equipment/drop in the correct slot
 	var/list/clothing_traits
-	//These allow head/mask items to dynamically alter the user's hair
-	// and facial hair, checking hair_extensions.dmi and facialhair_extensions.dmi
-	// for a state matching hair_state+dynamic_hair_suffix
-	// THESE OVERRIDE THE HIDEHAIR FLAGS
-	var/dynamic_hair_suffix = ""//head > mask for head hair
-	var/dynamic_fhair_suffix = ""//mask > head for facial hair
 
 	var/high_pressure_multiplier = 1
 	var/static/list/high_pressure_multiplier_types = list(MELEE, BULLET, LASER, ENERGY, BOMB)
@@ -69,17 +68,12 @@
 	if(!icon_state)
 		item_flags |= ABSTRACT
 
-/obj/item/clothing/MouseDrop(atom/over_object)
-	. = ..()
-	var/mob/M = usr
+	AddElement(/datum/element/drag_pickup)
 
-	if(ismecha(M.loc)) // stops inventory actions in a mech
-		return
-
-	if(!M.incapacitated && loc == M && istype(over_object, /atom/movable/screen/inventory/hand))
-		var/atom/movable/screen/inventory/hand/H = over_object
-		if(M.putItemFromInventoryInHandIfPossible(src, H.held_index))
-			add_fingerprint(usr)
+/obj/item/clothing/can_mob_unequip(mob/user)
+	if(ismecha(user.loc))
+		return FALSE
+	return ..()
 
 /obj/item/food/clothing // fuck you
 	name = "temporary moth clothing snack item"
@@ -130,7 +124,7 @@
 			return
 	qdel(resolved_item)
 
-/obj/item/clothing/attack(mob/living/target, mob/living/user, params)
+/obj/item/clothing/attack(mob/living/target, mob/living/user, list/modifiers)
 	if(user.combat_mode)
 		return //combat mode doesnt eat
 	var/obj/item/organ/tongue/tongue = target.get_organ_slot(ORGAN_SLOT_TONGUE)
@@ -143,35 +137,34 @@
 		moth_snack = new
 		moth_snack.name = name
 		moth_snack.clothing = WEAKREF(src)
-	moth_snack.attack(target, user, params)
+	moth_snack.attack(target, user, modifiers)
 
-/obj/item/clothing/attackby(obj/item/attacking_item, mob/user, params)
-	if(!istype(attacking_item, repairable_by))
-		return ..()
+/obj/item/clothing/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	. = NONE
+	if(!istype(tool, repairable_by))
+		return
 
 	switch(damaged_clothes)
 		if(CLOTHING_PRISTINE)
-			return..()
+			return
 		if(CLOTHING_DAMAGED)
-			var/obj/item/stack/cloth_repair = attacking_item
+			var/obj/item/stack/cloth_repair = tool
 			cloth_repair.use(1)
-			repair(user, params)
-			return TRUE
+			repair(user)
+			return ITEM_INTERACT_SUCCESS
 		if(CLOTHING_SHREDDED)
-			var/obj/item/stack/cloth_repair = attacking_item
+			var/obj/item/stack/cloth_repair = tool
 			if(cloth_repair.amount < 3)
 				to_chat(user, span_warning("You require 3 [cloth_repair.name] to repair [src]."))
-				return TRUE
+				return ITEM_INTERACT_BLOCKING
 			to_chat(user, span_notice("You begin fixing the damage to [src] with [cloth_repair]..."))
 			if(!do_after(user, 6 SECONDS, src) || !cloth_repair.use(3))
-				return TRUE
-			repair(user, params)
-			return TRUE
-
-	return ..()
+				return ITEM_INTERACT_BLOCKING
+			repair(user)
+			return ITEM_INTERACT_SUCCESS
 
 /// Set the clothing's integrity back to 100%, remove all damage to bodyparts, and generally fix it up
-/obj/item/clothing/proc/repair(mob/user, params)
+/obj/item/clothing/proc/repair(mob/user)
 	update_clothes_damaged_state(CLOTHING_PRISTINE)
 	atom_integrity = max_integrity
 	name = initial(name) // remove "tattered" or "shredded" if there's a prefix
@@ -593,6 +586,7 @@ BLIND	 // can't see anything
 
 	if(iscarbon(user))
 		var/mob/living/carbon/C = user
+		C.refresh_obscured()
 		C.head_update(src, forced = TRUE)
 	update_action_buttons()
 	return TRUE
@@ -675,3 +669,17 @@ BLIND	 // can't see anything
 		return . * high_pressure_multiplier
 
 #undef MOTH_EATING_CLOTHING_DAMAGE
+
+/// Returns an overlay of our blood, if we're bloodied
+/obj/item/clothing/proc/get_blood_overlay(blood_state, item_layer)
+	if (!GET_ATOM_BLOOD_DECAL_LENGTH(src))
+		return
+
+	var/mutable_appearance/blood_overlay = mutable_appearance('icons/effects/blood.dmi', blood_state, item_layer)
+	blood_overlay.color = get_blood_dna_color()
+
+	var/emissive_alpha = get_blood_emissive_alpha(is_worn = TRUE)
+	if (emissive_alpha)
+		blood_overlay.overlays += emissive_appearance(blood_overlay.icon, blood_overlay.icon_state, item_layer, alpha = emissive_alpha)
+
+	return blood_overlay

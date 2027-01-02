@@ -58,10 +58,30 @@ GLOBAL_VAR_INIT(nuke_off_station, 0)
 
 /obj/machinery/nuclearbomb/examine(mob/user)
 	. = ..()
-	if(exploding)
-		to_chat(user, "It is in the process of exploding. Perhaps reviewing your affairs is in order.")
-	if(timing)
-		to_chat(user, "There are [get_time_left()] seconds until detonation.")
+	switch(deconstruction_state)
+		if(NUKESTATE_UNSCREWED)
+			. += span_notice("The front panel has been unscrewed and can be <b>pried open</b>.")
+		if(NUKESTATE_PANEL_REMOVED)
+			. += span_notice("The inner plate is exposed and can be cut with a <b>welding tool</b>.")
+		if(NUKESTATE_WELDED)
+			. += span_notice("The inner plate has been cut through and can be <b>pried off</b>.")
+		if(NUKESTATE_CORE_EXPOSED)
+			. += span_danger("The inner chamber is exposed, revealing [core] to the outside!")
+			. += span_notice("The damaged inner plate covering the inner chamber can be replaced with some <b>iron</b>.")
+		if(NUKESTATE_CORE_REMOVED)
+			. += span_notice("The inner chamber is exposed, but is empty.")
+		if(NUKESTATE_INTACT)
+			. += span_notice("The front panel is secured.")
+
+	switch(get_nuke_state())
+		if(NUKE_OFF_LOCKED)
+			. += span_notice("The device is awaiting activation codes.")
+		if(NUKE_OFF_UNLOCKED)
+			. += span_notice("The device is set and is ready for arming the detonation countdown.")
+		if(NUKE_ON_TIMING)
+			. += span_danger("There are [get_time_left()] seconds until detonation.")
+		if(NUKE_ON_EXPLODING)
+			. += span_bolddanger("It is in the process of exploding. Perhaps reviewing your affairs is in order.")
 
 /obj/machinery/nuclearbomb/selfdestruct
 	name = "station self-destruct terminal"
@@ -90,7 +110,7 @@ GLOBAL_VAR_INIT(nuke_off_station, 0)
 	else
 		return TRUE
 
-/obj/machinery/nuclearbomb/attackby(obj/item/I, mob/user, params)
+/obj/machinery/nuclearbomb/attackby(obj/item/I, mob/user, list/modifiers)
 	if (istype(I, /obj/item/disk/nuclear))
 		if(!disk_check(I))
 			return
@@ -98,7 +118,7 @@ GLOBAL_VAR_INIT(nuke_off_station, 0)
 			return
 		auth = I
 		update_ui_mode()
-		playsound(src, 'sound/machines/terminal_insert_disc.ogg', 50, FALSE)
+		playsound(src, 'sound/machines/terminal/terminal_insert_disc.ogg', 50, FALSE)
 		add_fingerprint(user)
 		ui_update()
 		return
@@ -332,11 +352,11 @@ GLOBAL_VAR_INIT(nuke_off_station, 0)
 /obj/machinery/nuclearbomb/ui_act(action, params)
 	if(..())
 		return
-	playsound(src, "terminal_type", 20, FALSE)
+	playsound(src, /datum/sound_effect/terminal_type, 20, FALSE)
 	switch(action)
 		if("eject_disk")
 			if(auth && auth.loc == src)
-				playsound(src, 'sound/machines/terminal_insert_disc.ogg', 50, FALSE)
+				playsound(src, 'sound/machines/terminal/terminal_insert_disc.ogg', 50, FALSE)
 				playsound(src, 'sound/machines/nuke/general_beep.ogg', 50, FALSE)
 				auth.forceMove(get_turf(src))
 				auth = null
@@ -344,7 +364,7 @@ GLOBAL_VAR_INIT(nuke_off_station, 0)
 			else
 				var/obj/item/I = usr.is_holding_item_of_type(/obj/item/disk/nuclear)
 				if(I && disk_check(I) && usr.transferItemToLoc(I, src))
-					playsound(src, 'sound/machines/terminal_insert_disc.ogg', 50, FALSE)
+					playsound(src, 'sound/machines/terminal/terminal_insert_disc.ogg', 50, FALSE)
 					playsound(src, 'sound/machines/nuke/general_beep.ogg', 50, FALSE)
 					auth = I
 					. = TRUE
@@ -443,6 +463,11 @@ GLOBAL_VAR_INIT(nuke_off_station, 0)
 			S.switch_mode_to(TRACK_INFILTRATOR)
 		countdown.start()
 		SSsecurity_level.set_level(SEC_LEVEL_DELTA)
+		notify_ghosts(
+			"A nuclear device has been armed in [get_area_name(src)]!",
+			source = src,
+			header = "Nuke Armed",
+		)
 
 		if(proper_bomb) // Why does this exist
 			play_soundtrack_music(/datum/soundtrack_song/bee/countdown)
@@ -551,14 +576,17 @@ GLOBAL_VAR_INIT(nuke_off_station, 0)
 /obj/machinery/nuclearbomb/beer/examine(mob/user)
 	. = ..()
 	if(keg.reagents.total_volume)
-		to_chat(user, span_notice("It has [keg.reagents.total_volume] unit\s left."))
+		. += span_notice("It has [keg.reagents.total_volume] unit\s left.")
 	else
-		to_chat(user, span_danger("It's empty."))
+		. += span_danger("It's empty.")
 
-/obj/machinery/nuclearbomb/beer/attackby(obj/item/W, mob/user, params)
-	if(W.is_refillable())
-		W.afterattack(keg, user, TRUE) 	// redirect refillable containers to the keg, allowing them to be filled
-		return TRUE 										// pretend we handled the attack, too.
+/obj/machinery/nuclearbomb/beer/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(!tool.is_refillable())
+		return ..()
+	tool.interact_with_atom(keg, user) // redirect refillable containers to the keg, allowing them to be filled
+	return ITEM_INTERACT_SUCCESS
+
+/obj/machinery/nuclearbomb/beer/attackby(obj/item/W, mob/user, list/modifiers)
 	if(istype(W, /obj/item/nuke_core_container))
 		to_chat(user, span_notice("[src] has had its plutonium core removed as a part of being decommissioned."))
 		return TRUE

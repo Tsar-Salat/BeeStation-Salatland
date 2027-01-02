@@ -58,7 +58,13 @@ GLOBAL_VAR_INIT(pirates_spawned, FALSE)
 	var/list/candidates = SSpolling.poll_ghost_candidates(config)
 	shuffle_inplace(candidates)
 
-	var/datum/map_template/shuttle/pirate/default/ship = new
+	var/datum/map_template/shuttle/pirate/ship
+	var/total_players = GLOB.clients.len
+	if(total_players < 12)
+		ship = new /datum/map_template/shuttle/pirate/bratica()
+	else
+		ship = new /datum/map_template/shuttle/pirate/default()
+
 	var/x = rand(TRANSITIONEDGE,world.maxx - TRANSITIONEDGE - ship.width)
 	var/y = rand(TRANSITIONEDGE,world.maxy - TRANSITIONEDGE - ship.height)
 	var/z = SSmapping.empty_space.z_value
@@ -78,9 +84,17 @@ GLOBAL_VAR_INIT(pirates_spawned, FALSE)
 				var/mob/M = candidates[1]
 				spawner.create(M.ckey)
 				candidates -= M
-				notify_ghosts("The pirate ship has an object of interest: [M]!", source=M, action=NOTIFY_ORBIT, header="Something's Interesting!")
+				notify_ghosts(
+					"The pirate ship has an object of interest: [M]!",
+					source=M,
+					header="Something's Interesting!"
+				)
 			else
-				notify_ghosts("The pirate ship has an object of interest: [spawner]!", source=spawner, action=NOTIFY_ORBIT, header="Something's Interesting!")
+				notify_ghosts(
+					"The pirate ship has an object of interest: [spawner]!",
+					source=spawner,
+					header="Something's Interesting!"
+				)
 
 //Shuttle equipment
 
@@ -121,16 +135,17 @@ GLOBAL_VAR_INIT(pirates_spawned, FALSE)
 	START_PROCESSING(SSobj,src)
 
 /obj/machinery/shuttle_scrambler/interact(mob/user)
-	if(!active)
-		if(alert(user, "Turning the scrambler on will make the shuttle trackable by GPS. Are you sure you want to do it?", "Scrambler", "Yes", "Cancel") != "Yes")
-			return
-		if(active || !user.canUseTopic(src, BE_CLOSE))
-			return
-		toggle_on(user)
-		update_icon()
-		send_notification()
-	else
+	if(active)
 		dump_loot(user)
+		return
+	var/scramble_response = tgui_alert(user, "Turning the scrambler on will make the shuttle trackable by GPS. Are you sure you want to do it?", "Scrambler", list("Yes", "Cancel"))
+	if(scramble_response != "Yes")
+		return
+	if(active || !user.can_perform_action(src))
+		return
+	toggle_on(user)
+	update_icon()
+	send_notification()
 
 //interrupt_research
 /obj/machinery/shuttle_scrambler/proc/interrupt_research()
@@ -367,7 +382,8 @@ DEFINE_BUFFER_HANDLER(/obj/machinery/computer/piratepad_control)
 		total_report = ex
 	else
 		for(var/datum/export/E in ex.total_amount)
-			total_report.exported_atoms[E] = ex.exported_atoms
+			var/list/merged_atoms = total_report.exported_atoms[E] || list()
+			total_report.exported_atoms[E] = merged_atoms + ex.exported_atoms[E]
 			total_report.total_amount[E] += ex.total_amount[E]
 			total_report.total_value[E] += ex.total_value[E]
 
@@ -377,7 +393,7 @@ DEFINE_BUFFER_HANDLER(/obj/machinery/computer/piratepad_control)
 		status_report += "Nothing"
 
 	pad.visible_message(span_notice("[pad] activates!"))
-	flick(pad.sending_state,pad)
+	z_flick(pad.sending_state,pad)
 	pad.icon_state = pad.idle_state
 	sending = FALSE
 	ui_update()

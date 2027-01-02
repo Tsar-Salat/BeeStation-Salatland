@@ -10,7 +10,7 @@ const ExtractCssPlugin = require('mini-css-extract-plugin');
 
 const createStats = (verbose) => ({
   assets: verbose,
-  builtAt: verbose,
+  builtAt: false,
   cached: false,
   children: false,
   chunks: false,
@@ -26,7 +26,6 @@ const createStats = (verbose) => ({
 
 module.exports = (env = {}, argv) => {
   const mode = argv.mode || 'production';
-  const bench = env.TGUI_BENCH;
   const config = {
     mode: mode === 'production' ? 'production' : 'development',
     context: path.resolve(__dirname),
@@ -73,6 +72,14 @@ module.exports = (env = {}, argv) => {
               },
             },
           ],
+        },
+        {
+          test: /\.m?js$/,
+          include: /[\\/]node_modules[\\/]tgui-core[\\/]/,
+          type: 'javascript/auto',
+          resolve: {
+            fullySpecified: false,
+          },
         },
         {
           test: /\.(s)?css$/,
@@ -140,12 +147,6 @@ module.exports = (env = {}, argv) => {
       }),
     ],
   };
-
-  if (bench) {
-    config.entry = {
-      'tgui-bench': './packages/tgui-bench/entrypoint',
-    };
-  }
 
   // Production build specific options
   if (mode === 'production') {

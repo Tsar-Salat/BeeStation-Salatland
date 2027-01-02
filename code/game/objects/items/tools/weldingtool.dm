@@ -13,10 +13,10 @@
 	slot_flags = ITEM_SLOT_BELT
 	force = 3
 	throwforce = 5
-	hitsound = "swing_hit"
+	hitsound = /datum/sound_effect/swing_hit
 	usesound = list('sound/items/welder.ogg', 'sound/items/welder2.ogg')
-	drop_sound = 'sound/items/handling/weldingtool_drop.ogg'
-	pickup_sound =  'sound/items/handling/weldingtool_pickup.ogg'
+	drop_sound = 'sound/items/handling/tools/weldingtool_drop.ogg'
+	pickup_sound =  'sound/items/handling/tools/weldingtool_pickup.ogg'
 	var/acti_sound = 'sound/items/welderactivate.ogg'
 	var/deac_sound = 'sound/items/welderdeactivate.ogg'
 	light_system = MOVABLE_LIGHT
@@ -103,7 +103,7 @@
 	return FIRELOSS
 
 
-/obj/item/weldingtool/attackby(obj/item/I, mob/user, params)
+/obj/item/weldingtool/attackby(obj/item/I, mob/user, list/modifiers)
 	if(I.tool_behaviour == TOOL_SCREWDRIVER)
 		flamethrower_screwdriver(I, user)
 	else if(istype(I, /obj/item/stack/rods))
@@ -139,24 +139,9 @@
 				log_game("[key_name(user)] set [key_name(attacked_mob)] on fire with [src] at [AREACOORD(user)]")
 
 	if(!status && attacked_atom.is_refillable())
-		reagents.trans_to(attacked_atom, reagents.total_volume, transfered_by = user)
+		reagents.trans_to(attacked_atom, reagents.total_volume, transferred_by = user)
 		to_chat(user, span_notice("You empty [src]'s fuel tank into [attacked_atom]."))
 		update_appearance()
-
-/obj/item/weldingtool/attack_qdeleted(atom/attacked_atom, mob/user, proximity)
-	. = ..()
-	if(!proximity)
-		return
-
-	if(isOn())
-		handle_fuel_and_temps(1, user)
-
-		if(!QDELETED(attacked_atom) && isliving(attacked_atom)) // can't ignite something that doesn't exist
-			var/mob/living/attacked_mob = attacked_atom
-			if(attacked_mob.ignite_mob())
-				message_admins("[ADMIN_LOOKUPFLW(user)] set [key_name_admin(attacked_mob)] on fire with [src] at [AREACOORD(user)].")
-				log_game("set [key_name(attacked_mob)] on fire with [src]")
-
 
 /obj/item/weldingtool/attack_self(mob/user)
 	if(src.reagents.has_reagent(/datum/reagent/toxin/plasma))
@@ -244,7 +229,7 @@
 
 	force = 3
 	damtype = BRUTE
-	hitsound = "swing_hit"
+	hitsound = /datum/sound_effect/swing_hit
 	update_icon()
 
 
@@ -280,12 +265,10 @@
 	if(!isOn() || !check_fuel())
 		balloon_alert(user, "You need to turn [src] on to do that.")
 		return FALSE
-
-	if(get_fuel() >= amount)
-		return TRUE
-	else
+	if(get_fuel() < amount)
 		balloon_alert(user, "The [src] doesn't have enough fuel to complete this task.")
 		return FALSE
+	return TRUE
 
 
 /obj/item/weldingtool/proc/flamethrower_screwdriver(obj/item/I, mob/user)

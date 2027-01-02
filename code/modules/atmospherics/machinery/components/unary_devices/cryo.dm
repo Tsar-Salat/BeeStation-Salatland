@@ -37,7 +37,6 @@
 
 	if(occupant)
 		vis_contents -= occupant
-		occupant.remove_traits(list(TRAIT_IMMOBILIZED, TRAIT_FORCED_STANDING), CRYO_TRAIT)
 
 	occupant = new_occupant
 	if(!occupant)
@@ -46,8 +45,6 @@
 	occupant.setDir(SOUTH)
 	vis_contents += occupant
 	pixel_y = 22
-	// Keep them standing! They'll go sideways in the tube when they fall asleep otherwise.
-	occupant.add_traits(list(TRAIT_IMMOBILIZED, TRAIT_FORCED_STANDING), CRYO_TRAIT)
 
 /// COMSIG_CRYO_SET_ON callback
 /atom/movable/visual/cryo_occupant/proc/on_set_on(datum/source, on)
@@ -60,6 +57,7 @@
 		animate(src)
 
 /obj/machinery/cryo_cell
+	interaction_flags_click = ALLOW_SILICON_REACH
 	name = "cryo cell"
 	icon = 'icons/obj/medical/cryogenics.dmi'
 	icon_state = "pod-off"
@@ -71,9 +69,10 @@
 	occupant_typecache = list(/mob/living/carbon, /mob/living/simple_animal, /mob/living/basic)
 	processing_flags = START_PROCESSING_MANUALLY
 	use_power = IDLE_POWER_USE
-	idle_power_usage = 75
-	active_power_usage = 150
+	idle_power_usage = BASE_MACHINE_IDLE_CONSUMPTION * 0.75
+	active_power_usage = BASE_MACHINE_ACTIVE_CONSUMPTION * 1.5
 	flags_1 = PREVENT_CLICK_UNDER_1
+	interaction_flags_mouse_drop = NEED_DEXTERITY
 	seller_department = ACCOUNT_MED_BITFLAG
 	fair_market_price = 10
 
@@ -159,13 +158,16 @@
 			. += span_notice("[src] can be [EXAMINE_HINT("pried")] open.")
 
 /obj/machinery/cryo_cell/set_occupant(atom/movable/new_occupant)
+	occupant?.remove_traits(list(TRAIT_IMMOBILIZED, TRAIT_FORCED_STANDING), CRYO_TRAIT)
 	. = ..()
+	occupant?.add_traits(list(TRAIT_IMMOBILIZED, TRAIT_FORCED_STANDING), CRYO_TRAIT)
 	update_appearance(UPDATE_ICON)
 
 /obj/machinery/cryo_cell/RefreshParts()
+	. = ..()
 	var/max_tier = 0
-	for(var/obj/item/stock_parts/matter_bin/bin in component_parts)
-		max_tier += bin.rating
+	for(var/datum/stock_part/matter_bin/bin in component_parts)
+		max_tier += bin.tier
 
 	efficiency = initial(efficiency) * max_tier
 	sleep_factor = initial(sleep_factor) / max_tier
@@ -190,6 +192,9 @@
 
 /obj/machinery/cryo_cell/get_remote_view_fullscreens(mob/user)
 	user.overlay_fullscreen("remote_view", /atom/movable/screen/fullscreen/impaired, 1)
+
+/obj/machinery/cryo_cell/on_deconstruction(disassembled)
+	beaker?.forceMove(drop_location())
 
 /obj/machinery/cryo_cell/contents_explosion(severity, target)
 	. = ..()
@@ -271,7 +276,7 @@
 				occupant,
 				(CRYO_TX_QTY / (efficiency * CRYO_MULTIPLY_FACTOR)) * seconds_per_tick,
 				efficiency * CRYO_MULTIPLY_FACTOR,
-				method = VAPOR,
+				methods = VAPOR,
 			)
 
 /obj/machinery/cryo_cell/process_atmos()
@@ -314,7 +319,7 @@
 				var/mob/living/carbon/human/humi = mob_occupant
 				humi.adjust_coretemperature(humi.bodytemperature - humi.coretemperature)
 
-		SET_MOLES(/datum/gas/oxygen, air1, max(0,GET_MOLES(/datum/gas/oxygen, air1) - 0.5 / efficiency)) // Magically consume gas? Why not, we run on cryo magic.
+		air1.adjust_gas(/datum/gas/oxygen, -0.5 / efficiency) // Magically consume gas? Why not, we run on cryo magic.
 
 	//spread temperature changes throughout the pipenet
 	internal_connector.gas_connector.update_parents()
@@ -338,13 +343,13 @@
 /obj/machinery/cryo_cell/open_machine(drop = TRUE, density_to_set = FALSE)
 	if(!state_open && !panel_open)
 		set_on(FALSE)
-	flick("pod-open-anim", src)
+	z_flick("pod-open-anim", src)
 	return ..()
 
 /obj/machinery/cryo_cell/close_machine(mob/living/carbon/user, density_to_set = TRUE)
 	if(!state_open || panel_open)
 		return
-	flick("pod-close-anim", src)
+	z_flick("pod-close-anim", src)
 	. = ..()
 	if(!QDELETED(occupant)) //auto on if an occupant is inside
 		set_on(TRUE)
@@ -365,7 +370,7 @@
 		)
 		open_machine()
 
-/obj/machinery/cryo_cell/attackby(obj/item/attacking_item, mob/living/user, params)
+/obj/machinery/cryo_cell/attackby(obj/item/attacking_item, mob/living/user, list/modifiers)
 	if(user.combat_mode || (attacking_item.item_flags & ABSTRACT) || (attacking_item.flags_1 & HOLOGRAM_1) || !istype(attacking_item, /obj/item/reagent_containers/cup))
 		return ..()
 
@@ -393,7 +398,7 @@
 	else if(panel_open) //can deconstruct
 		can_crowbar = TRUE
 	if(!can_crowbar)
-		return TOOL_ACT_SIGNAL_BLOCKING
+		return ITEM_INTERACT_BLOCKING
 
 	var/obj/machinery/atmospherics/node = internal_connector.gas_connector.nodes[1]
 	var/internal_pressure = 0
@@ -427,41 +432,41 @@
 	tool.play_tool_sound(src, 50)
 	if(deconstruct)
 		deconstruct(TRUE)
-	return TOOL_ACT_TOOLTYPE_SUCCESS
+	return ITEM_INTERACT_SUCCESS
 
 /obj/machinery/cryo_cell/wrench_act(mob/living/user, obj/item/tool)
 	if(user.combat_mode)
 		return
 	if(on)
 		balloon_alert(user, "turn off!")
-		return TOOL_ACT_SIGNAL_BLOCKING
+		return ITEM_INTERACT_BLOCKING
 	if(occupant)
 		balloon_alert(user, "occupant inside!")
-		return TOOL_ACT_SIGNAL_BLOCKING
+		return ITEM_INTERACT_BLOCKING
 	if(state_open)
 		balloon_alert(user, "close first!")
-		return TOOL_ACT_SIGNAL_BLOCKING
+		return ITEM_INTERACT_BLOCKING
 	if(!panel_open)
 		balloon_alert(user, "open panel first!")
-		return TOOL_ACT_SIGNAL_BLOCKING
+		return ITEM_INTERACT_BLOCKING
 
 	if(default_change_direction_wrench(user, tool))
 		update_appearance(UPDATE_ICON)
-		return TOOL_ACT_TOOLTYPE_SUCCESS
+		return ITEM_INTERACT_SUCCESS
 
 /obj/machinery/cryo_cell/screwdriver_act(mob/living/user, obj/item/tool)
 	if(user.combat_mode)
 		return
 	if(on)
 		balloon_alert(user, "turn off!")
-		return TOOL_ACT_SIGNAL_BLOCKING
+		return ITEM_INTERACT_BLOCKING
 	if(occupant)
 		balloon_alert(user, "occupant inside!")
-		return TOOL_ACT_SIGNAL_BLOCKING
+		return ITEM_INTERACT_BLOCKING
 
 	if(default_deconstruction_screwdriver(user, "pod-off", "pod-off", tool))
 		update_appearance(UPDATE_ICON)
-		return TOOL_ACT_TOOLTYPE_SUCCESS
+		return ITEM_INTERACT_SUCCESS
 
 /obj/machinery/cryo_cell/ui_state(mob/user)
 	return GLOB.notcontained_state
@@ -551,30 +556,35 @@
 					beaker.forceMove(drop_location())
 				return TRUE
 
-/obj/machinery/cryo_cell/CtrlClick(mob/user)
-	if(!user.canUseTopic(src, !issilicon(user)) || occupant == user)
-		return
-	if(!is_operational || state_open)
-		return
+/obj/machinery/cryo_cell/click_ctrl(mob/user)
+	if(user == occupant)
+		return CLICK_ACTION_BLOCKING
+	if(is_operational && !state_open)
+		set_on(!on)
+		balloon_alert(user, "turned [on ? "on" : "off"]")
+		return CLICK_ACTION_SUCCESS
+	return CLICK_ACTION_BLOCKING
 
-	set_on(!on)
-	balloon_alert(user, "turned [on ? "on" : "off"]")
+/obj/machinery/cryo_cell/click_alt(mob/user)
+	//Required so players don't close the cryo on themselves without a doctor's help
+	if(get_turf(user) == get_turf(src))
+		return CLICK_ACTION_BLOCKING
 
-/obj/machinery/cryo_cell/AltClick(mob/user)
-	if(!user.canUseTopic(src, !issilicon(user)) || occupant == user)
-		return
-
-	if(state_open)
+	if(state_open )
 		close_machine()
 	else
 		open_machine()
 	balloon_alert(user, "door [state_open ? "opened" : "closed"]")
+	return CLICK_ACTION_SUCCESS
 
-/obj/machinery/cryo_cell/MouseDrop_T(mob/target, mob/user, params)
-	if(user.incapacitated || !Adjacent(user) || !user.Adjacent(target) || !isliving(target) || !ISADVANCEDTOOLUSER(user) || !state_open)
+/obj/machinery/cryo_cell/mouse_drop_receive(mob/target, mob/user, params)
+	if(!iscarbon(target) || !state_open)
 		return
 
-	user.visible_message(span_notice("[user] starts shoving [target] inside [src]."), span_notice("You start shoving [target] inside [src]."))
+	user.visible_message(
+		span_notice("[user] starts shoving [target] inside [src]."),
+		span_notice("You start shoving [target] inside [src].")
+	)
 	if (do_after(user, 2.5 SECONDS, target = target))
 		close_machine(target)
 
@@ -609,7 +619,7 @@
  */
 /obj/machinery/cryo_cell/proc/has_valid_gas_enviroment()
 	var/datum/gas_mixture/air1 = internal_connector.gas_connector.airs[1]
-	return internal_connector.gas_connector.nodes[1] && length(air1?.gases) && air1.total_moles() >= CRYO_MIN_GAS_MOLES
+	return internal_connector.gas_connector.nodes[1] && length(air1?.moles) && air1.total_moles() >= CRYO_MIN_GAS_MOLES
 
 /datum/aas_config_entry/medical_cryo_announcements
 	name = "Medical Alert: Cryogenics Reports"

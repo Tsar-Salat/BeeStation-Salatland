@@ -73,7 +73,7 @@
 	attack_sound = 'sound/weapons/smash.ogg'
 	combat_mode = TRUE
 	loot = null
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_plas" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
 	unsuitable_atmos_damage = 0
 	minbodytemp = 0
 	status_flags = CANPUSH
@@ -183,7 +183,7 @@
 	armour_penetration = 50
 	attack_verb_continuous = "punches"
 	attack_verb_simple = "punch"
-	attack_sound = 'sound/weapons/punch1.ogg'
+	attack_sound = 'sound/weapons/punch/punch1.ogg'
 	speak = list("Give us the nuke disk!","Stop running!","HAH!","Weakling!","I'm gonna beat you into the ground!","You'll never stop us!")
 
 //////////// Security variant - No godmode
@@ -246,5 +246,5 @@
 	armour_penetration = 25
 	attack_verb_continuous = "punches"
 	attack_verb_simple = "punch"
-	attack_sound = 'sound/weapons/punch1.ogg'
+	attack_sound = 'sound/weapons/punch/punch1.ogg'
 	speak = list("Stop right there, criminal scum!","Dead or alive you're coming with me.","You have the right to shut the fuck up.","Prepare for justice!","I am, the LAW!")

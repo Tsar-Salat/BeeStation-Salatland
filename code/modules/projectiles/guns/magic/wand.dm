@@ -13,7 +13,8 @@
 	. = ..()
 	. += "Has [charges] charge\s remaining."
 
-/obj/item/gun/magic/wand/update_icon()
+/obj/item/gun/magic/wand/update_icon_state()
+	. = ..()
 	icon_state = "[initial(icon_state)][charges ? "" : "-drained"]"
 
 /obj/item/gun/magic/wand/attack(atom/target, mob/living/user)
@@ -21,7 +22,7 @@
 		return
 	..()
 
-/obj/item/gun/magic/wand/pull_trigger(atom/target, mob/living/user, params, aimed)
+/obj/item/gun/magic/wand/pull_trigger(atom/target, mob/living/user, list/modifiers, aimed)
 	if(!charges)
 		shoot_with_empty_chamber(user)
 		return
@@ -70,7 +71,7 @@
 	inhand_icon_state = "drainwand"
 	var/datum/status_effect/life_drain/active_effect
 
-/obj/item/gun/magic/wand/drain/pull_trigger(atom/target, mob/living/user, params, aimed)
+/obj/item/gun/magic/wand/drain/pull_trigger(atom/target, mob/living/user, list/modifiers, aimed)
 	if(charges && active_effect)
 		active_effect.end_drain()
 	return ..()
@@ -102,7 +103,7 @@
 	ammo_type = /obj/item/ammo_casing/magic/icy_blast
 	icon_state = "icewand"
 	inhand_icon_state = "icewand"
-	fire_sound = 'sound/effects/glass_step.ogg'
+	fire_sound = 'sound/effects/footstep/glass_step.ogg'
 
 /////////////////////////////////////
 //WAND OF TELEPORTATION

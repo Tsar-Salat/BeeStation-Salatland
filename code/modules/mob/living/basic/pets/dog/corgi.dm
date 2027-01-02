@@ -109,7 +109,7 @@
 			armorval += inventory_back.get_armor_rating(type)
 	return armorval * 0.5
 
-/mob/living/basic/pet/dog/corgi/attackby(obj/item/attacking_item, mob/user, params)
+/mob/living/basic/pet/dog/corgi/attackby(obj/item/attacking_item, mob/user, list/modifiers)
 	if(istype(attacking_item, /obj/item/razor))
 		if(shaved)
 			to_chat(user, span_warning("You can't shave this corgi, [p_they()] has already been shaved!"))
@@ -292,7 +292,7 @@
 			possible_headwear += item
 	if(!length(possible_headwear))
 		for(var/obj/item/item in orange(1))
-			if(ispath(item.dog_fashion, /datum/dog_fashion/head) && CanReach(item))
+			if(ispath(item.dog_fashion, /datum/dog_fashion/head) && item.IsReachableBy(src))
 				possible_headwear += item
 	if(!length(possible_headwear))
 		return
@@ -325,7 +325,7 @@
 /mob/living/basic/pet/dog/corgi/exoticcorgi
 	name = "Exotic Corgi"
 	desc = "As cute as they are colorful!"
-	icon = 'icons/mob/pets.dmi'
+	icon = 'icons/mob/simple/pets.dmi'
 	icon_state = "corgigrey"
 	icon_living = "corgigrey"
 	icon_dead = "corgigrey_dead"
@@ -481,22 +481,14 @@
 
 /mob/living/basic/pet/dog/corgi/narsie/Life(delta_time = SSMOBS_DT, times_fired)
 	. = ..()
-	//consume simple_animal pets
-	for(var/mob/living/simple_animal/pet/simple_pet in range(1, src))
-		if(simple_pet != src && !istype(simple_pet,/mob/living/basic/pet/dog/corgi/narsie))
-			visible_message(span_warning("[src] devours [simple_pet]!"), \
-			span_cultbigbold("DELICIOUS SOULS"))
-			playsound(src, 'sound/magic/demon_attack1.ogg', 75, TRUE)
-			narsie_act()
-			simple_pet.gib()
-	for(var/mob/living/basic/pet/basic_pet in range(1, src))
-		if(basic_pet != src && !istype(basic_pet, /mob/living/basic/pet/dog/corgi/narsie))
-			visible_message(span_warning("[src] devours [basic_pet]!"), \
-			span_cultbigbold("DELICIOUS SOULS"))
-			playsound(src, 'sound/magic/demon_attack1.ogg', 75, TRUE)
-			narsie_act()
-			basic_pet.investigate_log("has been gibbed by [src].", INVESTIGATE_DEATHS)
-			basic_pet.gib()
+	//consume other pets
+	for(var/mob/living/basic/pet/other_pet in orange(1, src))
+		if(istype(other_pet, /mob/living/basic/pet/dog/corgi/narsie))
+			continue
+		visible_message(span_warning("[src] devours [other_pet]!"), span_cultbigbold("DELICIOUS SOULS"))
+		playsound(src, 'sound/magic/demon_attack1.ogg', 75, TRUE)
+		narsie_act()
+		other_pet.gib()
 
 /mob/living/basic/pet/dog/corgi/narsie/update_corgi_fluff()
 	..()

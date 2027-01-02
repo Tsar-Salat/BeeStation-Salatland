@@ -8,6 +8,8 @@
 	density = TRUE
 	move_resist = MOVE_FORCE_VERY_STRONG
 	layer = OPEN_DOOR_LAYER
+	idle_power_usage = BASE_MACHINE_IDLE_CONSUMPTION * 0.1
+	active_power_usage = BASE_MACHINE_ACTIVE_CONSUMPTION * 0.2
 	power_channel = AREA_USAGE_ENVIRON
 	pass_flags_self = PASSDOORS
 	z_flags = Z_BLOCK_IN_DOWN | Z_BLOCK_IN_UP
@@ -59,6 +61,10 @@
 	air_update_turf(TRUE, TRUE)
 	spark_system = new /datum/effect_system/spark_spread
 	spark_system.set_up(2, 1, src)
+	if(density)
+		flags_1 |= PREVENT_CLICK_UNDER_1
+	else
+		flags_1 &= ~PREVENT_CLICK_UNDER_1
 
 	//doors only block while dense though so we have to use the proc
 	real_explosion_block = explosion_block
@@ -143,19 +149,21 @@
 
 /// Helper method for bumpopen() and try_to_activate_door(). Don't override.
 /obj/machinery/door/proc/activate_door_base(mob/user, can_close_door)
+	set waitfor = FALSE
 	if(user)
 		add_fingerprint(user)
 	if(operating)
 		return
 	// Cutting WIRE_IDSCAN disables normal entry
 	if(!id_scan_hacked() && allowed(user))
+		. = TRUE
 		if(density)
 			open()
 		else
 			if(!can_close_door)
 				return FALSE
 			close()
-		return TRUE
+		return .
 	if(density)
 		do_animate("deny")
 
@@ -210,15 +218,15 @@
 /obj/machinery/door/welder_act(mob/living/user, obj/item/tool)
 	if (!user.combat_mode)
 		try_to_weld(tool, user)
-		return TOOL_ACT_TOOLTYPE_SUCCESS
+		return ITEM_INTERACT_SUCCESS
 
 /obj/machinery/door/crowbar_act(mob/living/user, obj/item/tool)
 	if(user.combat_mode || HAS_TRAIT(tool, TRAIT_DOOR_PRYER))
 		return
 	try_to_crowbar(tool, user)
-	return TOOL_ACT_TOOLTYPE_SUCCESS
+	return ITEM_INTERACT_SUCCESS
 
-/obj/machinery/door/attackby(obj/item/attacking_item, mob/living/user, params)
+/obj/machinery/door/attackby(obj/item/attacking_item, mob/living/user, list/modifiers)
 	if(!user.combat_mode && HAS_TRAIT(attacking_item, TRAIT_DOOR_PRYER))
 		try_to_crowbar(attacking_item, user, forced = TRUE)
 		return TRUE
@@ -235,13 +243,13 @@
 
 /obj/machinery/door/welder_act_secondary(mob/living/user, obj/item/tool)
 	try_to_weld_secondary(tool, user)
-	return TOOL_ACT_TOOLTYPE_SUCCESS
+	return ITEM_INTERACT_SUCCESS
 
 /obj/machinery/door/crowbar_act_secondary(mob/living/user, obj/item/tool)
 	if(HAS_TRAIT(tool, TRAIT_DOOR_PRYER))
 		return
 	try_to_crowbar(tool, user)
-	return TOOL_ACT_TOOLTYPE_SUCCESS
+	return ITEM_INTERACT_SUCCESS
 
 /obj/machinery/door/take_damage(damage_amount, damage_type = BRUTE, damage_flag = 0, sound_effect = 1, attack_dir, armour_penetration = 0)
 	. = ..()
@@ -253,7 +261,7 @@
 	switch(damage_type)
 		if(BRUTE)
 			if(glass)
-				playsound(loc, 'sound/effects/glasshit.ogg', 90, TRUE)
+				playsound(loc, 'sound/effects/glass/glasshit.ogg', 90, TRUE)
 			else if(damage_amount)
 				playsound(loc, 'sound/weapons/smash.ogg', 50, TRUE)
 			else
@@ -276,17 +284,17 @@
 	switch(animation)
 		if("opening")
 			if(panel_open)
-				flick("o_doorc0", src)
+				z_flick("o_doorc0", src)
 			else
-				flick("doorc0", src)
+				z_flick("doorc0", src)
 		if("closing")
 			if(panel_open)
-				flick("o_doorc1", src)
+				z_flick("o_doorc1", src)
 			else
-				flick("doorc1", src)
+				z_flick("doorc1", src)
 		if("deny")
 			if(!machine_stat)
-				flick("door_deny", src)
+				z_flick("door_deny", src)
 
 
 /obj/machinery/door/proc/open()
@@ -295,10 +303,12 @@
 	if(operating)
 		return
 	operating = TRUE
+	use_power(active_power_usage)
 	do_animate("opening")
 	set_opacity(0)
 	sleep(open_speed)
 	set_density(FALSE)
+	flags_1 &= ~PREVENT_CLICK_UNDER_1
 	z_flags &= ~(Z_BLOCK_IN_DOWN | Z_BLOCK_IN_UP)
 	sleep(open_speed)
 	layer = initial(layer)
@@ -333,6 +343,7 @@
 		z_flags |= Z_BLOCK_IN_DOWN | Z_BLOCK_IN_UP
 	sleep(open_speed)
 	set_density(TRUE)
+	flags_1 |= PREVENT_CLICK_UNDER_1
 	z_flags |= Z_BLOCK_IN_DOWN | Z_BLOCK_IN_UP
 	sleep(open_speed)
 	update_appearance()

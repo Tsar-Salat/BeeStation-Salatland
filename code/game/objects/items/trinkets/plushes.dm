@@ -118,7 +118,7 @@
 	else
 		to_chat(user, span_notice("You try to pet [src], but it has no stuffing. Aww..."))
 
-/obj/item/toy/plush/attackby(obj/item/I, mob/living/user, params)
+/obj/item/toy/plush/attackby(obj/item/I, mob/living/user, list/modifiers)
 	if(I.get_sharpness())
 		if(!grenade)
 			if(!stuffed)
@@ -644,7 +644,7 @@
 	attack_verb_continuous = list("stings")
 	attack_verb_simple = list("sting")
 	gender = FEMALE
-	squeak_override = list('sound/voice/moth/scream_moth.ogg' = 1)
+	squeak_override = list('sound/mobs/humanoids/moth/scream_moth.ogg' = 1)
 
 /obj/item/toy/plush/rouny
 	name = "runner plushie"
@@ -660,7 +660,7 @@
 	icon_state = "moffplush"
 	attack_verb_continuous = list("flutters", "flaps")
 	attack_verb_simple = list("flutter", "flap")
-	squeak_override = list('sound/voice/moth/scream_moth.ogg' = 1)
+	squeak_override = list('sound/mobs/humanoids/moth/scream_moth.ogg' = 1)
 ///Used to track how many people killed themselves with item/toy/plush/moth
 	var/suicide_count = 0
 

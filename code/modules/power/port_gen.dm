@@ -121,24 +121,24 @@
 	return ..()
 
 /obj/machinery/power/port_gen/pacman/RefreshParts()
+	. = ..()
 	var/temp_rating = 0
 	var/matter_bin_rating = 0
 	var/consumption_coeff = 0
 
-	for(var/obj/item/stock_parts/part in component_parts)
-		if(istype(part, /obj/item/stock_parts/micro_laser))
-			temp_rating += part.rating
-		else if(istype(part, /obj/item/stock_parts/capacitor))
-			temp_rating += part.rating
-		else if(istype(part, /obj/item/stock_parts/matter_bin))
-			matter_bin_rating += part.rating
+	for(var/datum/stock_part/part in component_parts)
+		if(istype(part, /datum/stock_part/micro_laser))
+			temp_rating += part.tier
+		else if(istype(part, /datum/stock_part/capacitor))
+			temp_rating += part.tier
+		else if(istype(part, /datum/stock_part/matter_bin))
+			matter_bin_rating += part.tier
 		else
-			consumption_coeff += part.rating
+			consumption_coeff += part.tier
 
 	max_sheets = 50 * clamp(matter_bin_rating, 0, 5) ** 2
 	power_gen = round(initial(power_gen) * clamp(temp_rating, 0, 20) / 2)
 	consumption = max(consumption_coeff, 1) // Ensure minimum consumption of 1
-	..()
 
 /obj/machinery/power/port_gen/pacman/examine(mob/user)
 	. = ..()
@@ -285,7 +285,7 @@
 	else
 		disconnect_from_network()
 
-/obj/machinery/power/port_gen/pacman/attackby(obj/item/O, mob/user, params)
+/obj/machinery/power/port_gen/pacman/attackby(obj/item/O, mob/user, list/modifiers)
 	if(istype(O, sheet_path))
 		var/obj/item/stack/addstack = O
 		var/amount = min((max_sheets - sheets), addstack.amount)
@@ -338,7 +338,7 @@
 		ui.set_autoupdate(TRUE) // Fuel left, power generated, power in powernet, current heat(?)
 
 /obj/machinery/power/port_gen/pacman/ui_data()
-	var/data = list()
+	var/list/data = list()
 
 	data["active"] = active
 	data["sheet_name"] = capitalize(sheet_name)
@@ -346,15 +346,15 @@
 	data["stack_percent"] = round(sheet_left * 100, 0.1)
 
 	data["anchored"] = anchored
-	data["connected"] = (powernet == null ? 0 : 1)
+	data["connected"] = !!powernet
 	data["ready_to_boot"] = anchored && HasFuel()
 	data["power_generated"] = display_power_persec(power_gen)
 	data["power_output"] = display_power_persec(power_gen * power_output)
-	data["power_available"] = (powernet == null ? 0 : display_power_persec(avail()))
+	data["power_available"] = (isnull(powernet) ? 0 : display_power_persec(avail()))
 	data["current_heat"] = round(operating_temperature - T0C, 0.1) // Display in Celsius
 	data["max_temperature"] = round(max_temperature - T0C) // ditto
 	data["overheat_percent"] = round((overheating / max_overheat) * 100, 0.1)
-	. =  data
+	return data
 
 /obj/machinery/power/port_gen/pacman/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()

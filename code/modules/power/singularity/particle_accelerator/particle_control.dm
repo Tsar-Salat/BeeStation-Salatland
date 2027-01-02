@@ -30,11 +30,9 @@
 /obj/machinery/particle_accelerator/control_box/Destroy()
 	if(active)
 		toggle_power()
-	for(var/CP in connected_parts)
-		var/obj/structure/particle_accelerator/part = CP
+	for(var/obj/structure/particle_accelerator/part as anything in connected_parts)
 		part.master = null
-	connected_parts.Cut()
-	QDEL_NULL(wires)
+	connected_parts = null
 	return ..()
 
 /obj/machinery/particle_accelerator/control_box/multitool_act(mob/living/user, obj/item/I)
@@ -209,7 +207,7 @@
 	update_state()
 	update_icon()
 
-/obj/machinery/particle_accelerator/control_box/attackby(obj/item/W, mob/user, params)
+/obj/machinery/particle_accelerator/control_box/attackby(obj/item/W, mob/user, list/modifiers)
 	var/did_something = FALSE
 
 	switch(construction_state)

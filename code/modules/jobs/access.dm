@@ -91,7 +91,7 @@
 
 // Check if an item has access to this object
 /obj/proc/check_access(obj/item/I)
-	return check_access_list(I ? I.GetAccess() : null)
+	return check_access_list(I?.GetAccess())
 
 
 /obj/proc/check_access_list(list/accesses_to_check)
@@ -171,6 +171,19 @@
 		if("HONK Squad Trooper")
 			return list(ACCESS_CENT_GENERAL, ACCESS_CENT_SPECOPS, ACCESS_CENT_LIVING, ACCESS_CENT_STORAGE)
 
+/// Every station access. Shorthand for the REGION_ALL_STATION region list
+/proc/get_all_accesses()
+	return SSid_access.get_region_access_list(list(REGION_ALL_STATION))
+
+/// Takes one access or a list of them
+/proc/get_access_desc(access_code)
+	if(islist(access_code))
+		var/list/descriptions = list()
+		for(var/access in access_code)
+			descriptions += get_access_desc(access)
+		return english_list(descriptions)
+	return SSid_access.get_access_desc(access_code) || "Unknown [access_code]"
+
 /// Returns the CentCom access levels allotted to a given ERT class. Not part of the region system as these are class-specific subsets.
 /proc/get_ert_access(class)
 	switch(class)
@@ -186,5 +199,11 @@
 /// Returns the SecHUD job icon state for whatever this object's ID card is, if it has one.
 /obj/item/proc/get_sechud_job_icon_state()
 	var/obj/item/card/id/id_card = GetID()
+	if(!id_card)
+		return "hudno_id"
+	var/icon_hud = id_card.get_hud_state()
+	if(icon_hud)
+		return "hud[icon_hud]"
 
-	return id_card?.get_sechud_icon_state() || "hudno_id"
+	// If none of the above apply, job name is unknown.
+	return "hudunknown"

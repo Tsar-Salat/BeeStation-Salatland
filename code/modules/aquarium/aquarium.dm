@@ -41,7 +41,7 @@
 /obj/structure/aquarium/Initialize(mapload)
 	. = ..()
 	update_icon()
-	RegisterSignal(src,COMSIG_ATOM_ATTACKBY, PROC_REF(feed_feedback))
+	RegisterSignal(src, COMSIG_ATOM_ATTACKBY, PROC_REF(feed_feedback))
 
 
 /obj/structure/aquarium/proc/request_layer(layer_type)
@@ -90,17 +90,16 @@
 	. = ..()
 	. += span_notice("Alt-click to [panel_open ? "close" : "open"] the control panel.")
 
-/obj/structure/aquarium/AltClick(mob/user)
-	if(!user.canUseTopic(src, BE_CLOSE))
-		return ..()
+/obj/structure/aquarium/click_alt(mob/living/user)
 	panel_open = !panel_open
 	update_icon()
+	return CLICK_ACTION_SUCCESS
 
 /obj/structure/aquarium/wrench_act(mob/living/user, obj/item/I)
 	if(default_unfasten_wrench(user,I))
 		return TRUE
 
-/obj/structure/aquarium/attackby(obj/item/I, mob/living/user, params)
+/obj/structure/aquarium/attackby(obj/item/I, mob/living/user, list/modifiers)
 	if(broken)
 		var/obj/item/stack/sheet/glass/glass = I
 		if(istype(glass))
@@ -127,7 +126,7 @@
 			return ..()
 	return ..()
 
-/obj/structure/aquarium/proc/feed_feedback(datum/source, obj/item/thing, mob/user, params)
+/obj/structure/aquarium/proc/feed_feedback(datum/source, obj/item/thing, mob/user, list/modifiers)
 	SIGNAL_HANDLER
 	if(istype(thing, /obj/item/fish_feed))
 		to_chat(user,span_notice("You feed the fish."))
@@ -241,7 +240,7 @@
 		possible_destinations_for_fish = get_adjacent_open_turfs(droploc)
 	else
 		possible_destinations_for_fish = list(droploc)
-	playsound(src, 'sound/effects/glassbr3.ogg', 100, TRUE)
+	playsound(src, 'sound/effects/glass/glassbr3.ogg', 100, TRUE)
 	for(var/atom/movable/fish in contents)
 		fish.forceMove(pick(possible_destinations_for_fish))
 	if(fluid_type != AQUARIUM_FLUID_AIR)

@@ -4,8 +4,10 @@
 	icon = 'icons/obj/machines/pda.dmi'
 	icon_state = "pdapainter"
 	base_icon_state = "pdapainter"
-	max_integrity = 200
 	density = TRUE
+	max_integrity = 200
+	integrity_failure = 0.5
+	interaction_flags_click = ALLOW_SILICON_REACH
 	/// Current ID card inserted into the machine.
 	var/obj/item/card/id/stored_id_card = null
 	/// Current PDA inserted into the machine.
@@ -64,15 +66,14 @@
 	to_chat(user, span_warning("You short out the design locking circuitry, allowing contraband and special designs."))
 
 /obj/machinery/pdapainter/update_icon_state()
+	. = ..()
 	if(machine_stat & BROKEN)
 		icon_state = "[base_icon_state]-broken"
-		return ..()
-	icon_state = "[base_icon_state][powered() ? null : "-off"]"
-	return ..()
+		return
+	icon_state = "[base_icon_state][powered() ? "" : "-off"]"
 
 /obj/machinery/pdapainter/update_overlays()
 	. = ..()
-
 	if(machine_stat & BROKEN)
 		return
 
@@ -85,12 +86,8 @@
 	return ..()
 
 /obj/machinery/pdapainter/on_deconstruction()
-	if(stored_pda)
-		stored_pda.forceMove(loc)
-		stored_pda = null
-	if(stored_id_card)
-		stored_id_card.forceMove(loc)
-		stored_id_card = null
+	stored_pda?.forceMove(loc)
+	stored_id_card?.forceMove(loc)
 
 /obj/machinery/pdapainter/contents_explosion(severity, target)
 	if(stored_pda)
@@ -98,21 +95,22 @@
 	if(stored_id_card)
 		stored_id_card.ex_act(severity, target)
 
-/obj/machinery/pdapainter/handle_atom_del(atom/A)
-	if(A == stored_pda)
+/obj/machinery/pdapainter/Exited(atom/movable/gone, direction)
+	. = ..()
+	if(gone == stored_pda)
 		stored_pda = null
-		update_appearance()
-	if(A == stored_id_card)
+		update_appearance(UPDATE_ICON)
+	else if(gone == stored_id_card)
 		stored_id_card = null
-		update_appearance()
+		update_appearance(UPDATE_ICON)
 
 /obj/machinery/pdapainter/wrench_act(mob/living/user, obj/item/tool)
 	. = ..()
 	if(default_unfasten_wrench(user, tool))
 		power_change()
-	return TOOL_ACT_TOOLTYPE_SUCCESS
+	return ITEM_INTERACT_SUCCESS
 
-/obj/machinery/pdapainter/attackby(obj/item/O, mob/living/user, params)
+/obj/machinery/pdapainter/attackby(obj/item/O, mob/living/user, list/modifiers)
 	if(istype(O, /obj/item/modular_computer/tablet/pda))
 		if(stored_pda)
 			to_chat(user, span_warning("There is already a PDA inside!"))
@@ -165,9 +163,6 @@
 		eject_id_card(user)
 	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
-/obj/machinery/pdapainter/deconstruct(disassembled = TRUE)
-	atom_break()
-
 /obj/machinery/pdapainter/attack_hand(mob/user, list/modifiers)
 	if(!..())
 		add_fingerprint(user)
@@ -198,21 +193,20 @@
 				stored_id_card.hud_state = get_hud_by_jobname(newidskin)
 
 				// QoL to correct the system behavior
-				GLOB.manifest.modify(stored_id_card.registered_name, stored_id_card.assignment, stored_id_card.hud_state) // update crew manifest
+				stored_id_card.sync_manifest() // update crew manifest
 				// There are the same code lines in `card.dm`
 				eject_id_card(user)
 		else
 			to_chat(user, span_notice("[src] is empty."))
 
-/obj/machinery/pdapainter/AltClick(mob/user)
-	if(!user.canUseTopic(src, !issilicon(user)) || user.stat != CONSCIOUS || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
-		return
-	if(stored_pda || stored_id_card)
-		eject_id_card(user)
-		eject_pda()
-		to_chat(usr, span_notice("You eject the contents."))
-	else
-		to_chat(usr, span_notice("[src] is empty."))
+/obj/machinery/pdapainter/click_alt(mob/user)
+	if(!stored_pda && !stored_id_card)
+		to_chat(user, span_notice("[src] is empty."))
+		return CLICK_ACTION_BLOCKING
+	eject_id_card(user)
+	eject_pda()
+	to_chat(user, span_notice("You eject the contents."))
+	return CLICK_ACTION_SUCCESS
 
 
 /**

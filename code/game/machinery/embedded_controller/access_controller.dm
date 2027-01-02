@@ -1,8 +1,8 @@
 /obj/machinery/doorButtons
 	power_channel = AREA_USAGE_ENVIRON
 	use_power = IDLE_POWER_USE
-	idle_power_usage = 2
-	active_power_usage = 4
+	idle_power_usage = BASE_MACHINE_IDLE_CONSUMPTION * 0.05
+	active_power_usage = BASE_MACHINE_ACTIVE_CONSUMPTION * 0.04
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF
 	mouse_over_pointer = MOUSE_HAND_POINTER
 	var/idSelf
@@ -24,7 +24,7 @@
 	..()
 	req_access = list()
 	req_one_access = list()
-	playsound(src, "sparks", 100, 1)
+	playsound(src, /datum/sound_effect/sparks, 100, TRUE)
 	to_chat(user, span_warning("You short out the access controller."))
 
 /obj/machinery/doorButtons/proc/removeMe()
@@ -71,9 +71,12 @@
 					controller.cycleClose(door)
 		else
 			controller.onlyClose(door)
-		sleep(20)
-		busy = FALSE
-		update_icon()
+		use_power(active_power_usage)
+		addtimer(CALLBACK(src, PROC_REF(not_busy)), 2 SECONDS)
+
+/obj/machinery/doorButtons/access_button/proc/not_busy()
+	busy = FALSE
+	update_icon()
 
 /obj/machinery/doorButtons/access_button/update_icon()
 	if(machine_stat & NOPOWER)

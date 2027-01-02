@@ -101,7 +101,7 @@
 	if(sticker)
 		. += "[base_icon_state]_tag"
 
-/obj/item/delivery/attackby(obj/item/item, mob/user, params)
+/obj/item/delivery/attackby(obj/item/item, mob/user, list/modifiers)
 	if(istype(item, /obj/item/dest_tagger))
 		var/obj/item/dest_tagger/dest_tagger = item
 
@@ -113,15 +113,15 @@
 			update_appearance(UPDATE_OVERLAYS)
 
 	else if(istype(item, /obj/item/pen))
-		if(!user.is_literate())
-			to_chat(user, span_notice("You scribble illegibly on the side of [src]!"))
+		if(!user.can_write(item))
 			return
-		var/str = stripped_input(user, "Label text?", "Set label", "", MAX_NAME_LEN)
-		if(!user.canUseTopic(src, BE_CLOSE))
+		var/str = tgui_input_text(user, "Label text?", "Set label", max_length = MAX_NAME_LEN)
+		if(!user.can_perform_action(src))
 			return
 		if(!str || !length(str))
 			to_chat(user, span_warning("Invalid text!"))
 			return
+		playsound(src, /datum/sound_effect/writing_pen, 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE, SOUND_FALLOFF_EXPONENT + 3, ignore_walls = FALSE)
 		user.visible_message("[user] labels [src] as [str].")
 		name = "[name] ([str])"
 
@@ -324,7 +324,7 @@
 	if(payments_acc)
 		. += span_notice("<b>Ctrl-click</b> to clear the registered account.")
 
-/obj/item/sales_tagger/attackby(obj/item/item, mob/living/user, params)
+/obj/item/sales_tagger/attackby(obj/item/item, mob/living/user, list/modifiers)
 	. = ..()
 	if(istype(item, /obj/item/card/id))
 		var/obj/item/card/id/potential_acc = item
@@ -369,18 +369,18 @@
 	new_barcode.cut_multiplier = cut_multiplier // Also the registered percent cut.
 	user.put_in_hands(new_barcode)
 
-/obj/item/sales_tagger/CtrlClick(mob/user)
-	. = ..()
+/obj/item/sales_tagger/item_ctrl_click(mob/user)
 	payments_acc = null
 	to_chat(user, span_notice("You clear the registered account."))
+	return CLICK_ACTION_SUCCESS
 
-/obj/item/sales_tagger/AltClick(mob/user)
-	. = ..()
+/obj/item/sales_tagger/click_alt(mob/user)
 	var/potential_cut = input("How much would you like to pay out to the registered card?","Percentage Profit ([round(cut_min*100)]% - [round(cut_max*100)]%)") as num|null
 	if(!potential_cut)
 		cut_multiplier = initial(cut_multiplier)
 	cut_multiplier = clamp(round(potential_cut/100, cut_min), cut_min, cut_max)
 	to_chat(user, span_notice("[round(cut_multiplier*100)]% profit will be received if a package with a barcode is sold."))
+	return CLICK_ACTION_SUCCESS
 
 /obj/item/barcode
 	name = "barcode tag"

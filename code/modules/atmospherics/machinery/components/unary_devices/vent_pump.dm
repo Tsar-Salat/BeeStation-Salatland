@@ -7,6 +7,7 @@
 	desc = "Has a valve and pump attached to it."
 
 	use_power = IDLE_POWER_USE
+	idle_power_usage = BASE_MACHINE_IDLE_CONSUMPTION * 0.15
 	can_unwrench = TRUE
 	welded = FALSE
 	layer = GAS_SCRUBBER_LAYER
@@ -16,6 +17,7 @@
 	vent_movement = VENTCRAWL_ALLOWED | VENTCRAWL_CAN_SEE | VENTCRAWL_ENTRANCE_ALLOWED
 	// vents are more complex machinery and so are less resistant to damage
 	max_integrity = 100
+	interaction_flags_click = NEED_VENTCRAWL
 
 	///Direction of pumping the gas (ATMOS_DIRECTION_RELEASING or ATMOS_DIRECTION_SIPHONING)
 	var/pump_direction = ATMOS_DIRECTION_RELEASING
@@ -111,13 +113,8 @@
 	return ..()
 
 /obj/machinery/atmospherics/components/unary/vent_pump/Destroy()
-	disconnect_from_area()
+	disconnect_from_area(assigned_area)
 	QDEL_NULL(sound_loop)
-
-	var/area/vent_area = get_area(src)
-	if (vent_area)
-		vent_area.air_vents -= src
-
 	return ..()
 
 /obj/machinery/atmospherics/components/unary/vent_pump/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change)
@@ -192,10 +189,10 @@
 	if(icon_state == ("vent_out-off" || "vent_in-off" || "vent_off"))
 		if(pump_direction & ATMOS_DIRECTION_RELEASING)
 			icon_state = "vent_out"
-			flick("vent_out-starting", src)
+			z_flick("vent_out-starting", src)
 		else // pump_direction == SIPHONING
 			icon_state = "vent_in"
-			flick("vent_in-starting", src)
+			z_flick("vent_in-starting", src)
 		return
 
 	if(pump_direction & ATMOS_DIRECTION_RELEASING)

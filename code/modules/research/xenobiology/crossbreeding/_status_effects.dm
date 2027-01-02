@@ -446,49 +446,34 @@
 //////////////////STABILIZED EXTRACTS//////////////////
 ///////////////////////////////////////////////////////
 
-/atom/movable/screen/alert/status_effect/stabilized
-	name = "Stabilized"
-	icon_state = "template"
-
 /datum/status_effect/stabilized //The base stabilized extract effect, has no effect of its' own.
 	id = "stabilizedbase"
 	duration = STATUS_EFFECT_PERMANENT
-	alert_type = /atom/movable/screen/alert/status_effect/stabilized
-	status_type = STATUS_EFFECT_REPLACE
+	alert_type = null
 	/// Item which provides this buff
 	var/obj/item/slimecross/stabilized/linked_extract
 	/// Colour of the extract providing the buff
 	var/colour = "null"
 
-/datum/status_effect/stabilized/proc/link_extract(obj/item/slimecross/stabilized/linked_extract)
-	src.linked_extract = linked_extract
-	if (linked_extract && linked_alert)
-		linked_alert.name = linked_extract.name
-		linked_alert.desc = linked_extract.desc
-		linked_alert.add_overlay(linked_extract)
-
 /datum/status_effect/stabilized/on_creation(mob/living/new_owner, obj/item/slimecross/stabilized/linked_extract)
-	src.link_extract(linked_extract)
+	src.linked_extract = linked_extract
 	return ..()
 
-/datum/status_effect/stabilized/tick(seconds_between_ticks)
-	if (duration != STATUS_EFFECT_PERMANENT)
-		return ..()
+/datum/status_effect/stabilized/tick()
 	if(isnull(linked_extract))
-		duration = world.time + 15 SECONDS
-		START_PROCESSING(SSfastprocess, src)
-		return ..()
+		qdel(src)
+		return
 	if(linked_extract.get_held_mob() == owner)
 		return
 	owner.balloon_alert(owner, "[colour] extract faded!")
 	if(!QDELETED(linked_extract))
 		linked_extract.linked_effect = null
 		START_PROCESSING(SSobj,linked_extract)
-	duration = world.time + 15 SECONDS
-	START_PROCESSING(SSfastprocess, src)
+	qdel(src)
 
 /datum/status_effect/stabilized/null //This shouldn't ever happen, but just in case.
 	id = "stabilizednull"
+
 
 //Stabilized effects start below.
 /datum/status_effect/stabilized/grey
@@ -496,10 +481,10 @@
 	colour = SLIME_TYPE_GREY
 
 /datum/status_effect/stabilized/grey/tick(seconds_between_ticks)
-	for(var/mob/living/simple_animal/slime/S in viewers(1, owner))
-		if(!(owner in S.Friends))
-			to_chat(owner, span_notice("[linked_extract] pulses gently as it communicates with [S]."))
-			S.set_friendship(owner, 1)
+	for(var/mob/living/basic/slime/slimes_in_range in range(1, get_turf(owner)))
+		if(!(REF(owner) in slimes_in_range.faction))
+			to_chat(owner, span_notice("[linked_extract] pulses gently as it communicates with [slimes_in_range]."))
+			slimes_in_range.befriend(owner)
 	return ..()
 
 /datum/status_effect/stabilized/orange
@@ -649,7 +634,7 @@
 
 /datum/status_effect/stabilized/darkblue/tick(seconds_between_ticks)
 	if(owner.fire_stacks > 0 && prob(80))
-		owner.fire_stacks--
+		owner.adjust_fire_stacks(-1)
 		if(owner.fire_stacks <= 0)
 			to_chat(owner, span_notice("[linked_extract] coats you in a watery goo, extinguishing the flames."))
 	var/obj/O = owner.get_active_held_item()
@@ -826,7 +811,7 @@
 		originalDNA = new H.dna.type
 		originalname = H.real_name
 		H.dna.copy_dna_to(originalDNA)
-		randomize_human(H, TRUE)
+		randomize_human(H)
 	return ..()
 
 // Only occasionally give examiners a warning.

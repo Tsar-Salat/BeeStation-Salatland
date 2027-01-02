@@ -1,7 +1,6 @@
 /obj/item/melee/baton
 	name = "police baton"
-	desc = "A wooden truncheon for beating criminal scum."
-	desc_controls = "Left click to stun, right click to harm."
+	desc = "A wooden truncheon for beating criminal scum. Left click to stun, right click to harm."
 	icon = 'icons/obj/weapons/baton.dmi'
 	icon_state = "classic_baton"
 	inhand_icon_state = "classic_baton"
@@ -9,29 +8,22 @@
 	lefthand_file = 'icons/mob/inhands/equipment/security_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/equipment/security_righthand.dmi'
 	slot_flags = ITEM_SLOT_BELT
-	item_flags = ISWEAPON
-	block_flags = BLOCKING_EFFORTLESS
+	force = 12 //9 hit crit
 	w_class = WEIGHT_CLASS_NORMAL
-
-	custom_price = 100
-	hitsound = 'sound/effects/woodhit.ogg' //Smack
 
 	/// Whether this baton is active or not
 	var/active = TRUE
-	/// Used interally, you don't want to modify
-	var/cooldown_check = 0
-	// Default wait time until it can stun again.
-	var/cooldown = (20)
-	/// The length of the knockdown applied to a struck living, non-cyborg mob.
-	var/knockdown_time = (1.5 SECONDS)
+	/// Default wait time until can stun again.
+	var/cooldown = 0
+	COOLDOWN_DECLARE(cooldown_check)
+	/// The length of the knockdown applied to a struck living mob, if they are disoriented.
+	var/knockdown_time = 6 SECONDS
 	/// If affect_cyborg is TRUE, this is how long we stun cyborgs for on a hit.
-	var/stun_time_cyborg = (5 SECONDS)
+	var/stun_time_cyborg = 5 SECONDS
 	/// The length of the knockdown applied to the user on clumsy_check()
 	var/clumsy_knockdown_time = 18 SECONDS
 	/// How much stamina damage we deal on a successful hit against a living, non-cyborg mob.
-	var/stamina_damage = 55
-	/// Chance of causing force_say() when stunning a human mob
-	var/force_say_chance = 33
+	var/charged_stamina_damage = 70
 	/// Can we stun cyborgs?
 	var/affect_cyborg = FALSE
 	/// The path of the default sound to play when we stun something.
@@ -42,30 +34,33 @@
 	var/stun_animation = TRUE
 	/// Whether the stun attack is logged. Only relevant for abductor batons, which have different modes.
 	var/log_stun_attack = TRUE
+	/// Electrical batons drain IPC power instead of stamina
+	var/electrical = FALSE
 
-	/// The context to show when the baton is active and targeting a living thing
+	/// The context to show when the baton is active and targetting a living thing
 	var/context_living_target_active = "Stun"
 
-	/// The context to show when the baton is active and targeting a living thing in combat mode
+	/// The context to show when the baton is active and targetting a living thing in combat mode
 	var/context_living_target_active_combat_mode = "Stun"
 
-	/// The context to show when the baton is inactive and targeting a living thing
+	/// The context to show when the baton is inactive and targetting a living thing
 	var/context_living_target_inactive = "Prod"
 
-	/// The context to show when the baton is inactive and targeting a living thing in combat mode
+	/// The context to show when the baton is inactive and targetting a living thing in combat mode
 	var/context_living_target_inactive_combat_mode = "Attack"
 
-	/// The RMB context to show when the baton is active and targeting a living thing
+	/// The RMB context to show when the baton is active and targetting a living thing
 	var/context_living_rmb_active = "Attack"
 
-	/// The RMB context to show when the baton is inactive and targeting a living thing
+	/// The RMB context to show when the baton is inactive and targetting a living thing
 	var/context_living_rmb_inactive = "Attack"
 
 /obj/item/melee/baton/Initialize(mapload)
 	. = ..()
 	// Adding an extra break for the sake of presentation
-	if(stamina_damage != 0)
-		offensive_notes = "It takes [span_warning("[ceil(100 / stamina_damage)] stunning hit\s")] to stun an enemy."
+	var/regen_between_hits = STAMINA_REGEN * max(cooldown, CLICK_CD_MELEE) / (1 SECONDS)
+	if(charged_stamina_damage > regen_between_hits)
+		offensive_notes = "It takes [span_warning("[floor((STAMINA_MAX * (1 - STAMINA_EXHAUSTION_THRESHOLD_MODIFIER) - regen_between_hits) / (charged_stamina_damage - regen_between_hits)) + 1] stunning hit\s")] to stun an enemy."
 
 /**
  * Ok, think of baton attacks like a melee attack chain:
@@ -80,14 +75,10 @@
  * [/baton_effect()] is third in the line. It knockdowns targets, along other effects called in additional_effects_cyborg() and
  * * additional_effects_non_cyborg().
  *
- * Last but not least [/set_batoned()], which gives the target the IWASBATONED trait with REF(user) as source and then removes it
- * * after a cooldown has passed. Basically, it stops users from cheesing the cooldowns by dual wielding batons.
- *
- * TL;DR: [/baton_attack()] -> [/finalize_baton_attack()] -> [/baton_effect()] -> [/set_batoned()]
+ * TL;DR: [/baton_attack()] -> [/finalize_baton_attack()] -> [/baton_effect()]
  */
-/obj/item/melee/baton/attack(mob/living/target, mob/living/user, params)
+/obj/item/melee/baton/attack(mob/living/target, mob/living/user, list/modifiers)
 	add_fingerprint(user)
-	var/list/modifiers = params2list(params)
 	switch(baton_attack(target, user, modifiers))
 		if(BATON_DO_NORMAL_ATTACK)
 			return ..()
@@ -125,58 +116,42 @@
 	if(!active || LAZYACCESS(modifiers, RIGHT_CLICK))
 		return BATON_DO_NORMAL_ATTACK
 
-	if(!COOLDOWN_FINISHED(src, cooldown_check))
-		var/wait_desc = get_wait_description()
-		if(wait_desc)
-			to_chat(user, wait_desc)
+	if(!can_stun(target, user))
 		return BATON_ATTACK_DONE
 
 	if(check_parried(target, user))
 		return BATON_ATTACK_DONE
 
-	if(HAS_TRAIT_FROM(target, TRAIT_IWASBATONED, REF(user)))
-		to_chat(user, span_danger("You fumble and miss [target]!"))
-		return BATON_ATTACK_DONE
-
-	if(ishuman(target))
-		var/mob/living/carbon/human/H = target
-		if(H.check_shields(src, 0, "[user]'s [name]", MELEE_ATTACK))
-			return BATON_ATTACK_DONE
-		if(check_martial_counter(H, user))
-			log_combat(user, target, "attempted to attack", src, "(blocked by martial arts)")
-			return BATON_ATTACK_DONE
-
 	if(stun_animation)
 		user.do_attack_animation(target)
 
 	var/list/desc
+
 	if(iscyborg(target))
 		if(affect_cyborg)
 			desc = get_cyborg_stun_description(target, user)
 		else
 			desc = get_unga_dunga_cyborg_stun_description(target, user)
-			playsound(get_turf(src), 'sound/effects/bang.ogg', 10, TRUE)
-			if(desc)
-				target.visible_message(desc["visible"], desc["local"])
-			return BATON_ATTACK_DONE
+			playsound(get_turf(src), 'sound/effects/bang.ogg', 10, TRUE) //bonk
+			. = BATON_ATTACK_DONE
 	else
 		desc = get_stun_description(target, user)
 
 	if(desc)
 		target.visible_message(desc["visible"], desc["local"])
 
-	return BATON_ATTACKING
-
 /obj/item/melee/baton/proc/check_parried(mob/living/carbon/human/human_target, mob/living/user)
-	if (istype(human_target) && human_target.check_block(src, 0, "[user]'s [name]", MELEE_ATTACK))
+	if(!ishuman(human_target))
+		return
+	if (human_target.check_shields(src, 0, "[user]'s [name]", MELEE_ATTACK))
 		playsound(human_target, 'sound/weapons/genhit.ogg', 50, TRUE)
 		return TRUE
-	return FALSE
+	if(check_martial_counter(human_target, user))
+		return TRUE
 
 /obj/item/melee/baton/proc/finalize_baton_attack(mob/living/target, mob/living/user, modifiers, in_attack_chain = TRUE)
-	if(!in_attack_chain && HAS_TRAIT_FROM(target, TRAIT_IWASBATONED, REF(user)))
-		return BATON_ATTACK_DONE
-
+	if(!in_attack_chain && !can_stun(target, user))
+		return
 	COOLDOWN_START(src, cooldown_check, cooldown)
 	if(on_stun_sound)
 		playsound(get_turf(src), on_stun_sound, on_stun_volume, TRUE, -1)
@@ -185,63 +160,49 @@
 		target.lastattackerckey = user.ckey
 		if(log_stun_attack)
 			log_combat(user, target, "stun attacked", src)
-	if(baton_effect(target, user, modifiers) && user)
-		set_batoned(target, user, cooldown)
 
-	return BATON_ATTACK_DONE
+	if(baton_effect(target, user, modifiers) && user && cooldown)
+		//Stops a second baton from skipping the cooldown
+		var/user_ref = REF(user)
+		ADD_TRAIT(target, TRAIT_IWASBATONED, user_ref)
+		addtimer(TRAIT_CALLBACK_REMOVE(target, TRAIT_IWASBATONED, user_ref), cooldown)
 
-/obj/item/melee/baton/proc/baton_effect(mob/living/target, mob/living/user, modifiers, stun_override)
+/// Checks the stun cooldown and the per-attacker lockout, telling the user if either blocks the stun.
+/obj/item/melee/baton/proc/can_stun(mob/living/target, mob/living/user, silent = FALSE)
+	if(!COOLDOWN_FINISHED(src, cooldown_check))
+		if(user && !silent)
+			to_chat(user, span_warning("[src] isn't ready yet!"))
+		return FALSE
+	if(user && HAS_TRAIT_FROM(target, TRAIT_IWASBATONED, REF(user)))
+		if(!silent)
+			to_chat(user, span_warning("You can't stun [target] again so soon!"))
+		return FALSE
+	return TRUE
+
+/obj/item/melee/baton/proc/baton_effect(mob/living/target, mob/living/user, modifiers)
 	var/trait_check = HAS_TRAIT(target, TRAIT_BATON_RESISTANCE)
-
+	var/disable_duration =  knockdown_time * (trait_check ? 0.1 : 1)
 	if(iscyborg(target))
 		if(!affect_cyborg)
 			return FALSE
-
 		target.flash_act(affect_silicon = TRUE)
-		target.Paralyze((isnull(stun_override) ? stun_time_cyborg : stun_override) * (trait_check ? 0.1 : 1))
+		target.Paralyze(stun_time_cyborg * (trait_check ? 0.1 : 1))
 		additional_effects_cyborg(target, user)
-		return TRUE
-	else
-		if(ishuman(target))
-			var/mob/living/carbon/human/human_target = target
-			if(prob(force_say_chance))
-				human_target.force_say()
-
-		// Non-cyborg: delegate to hook
-		return baton_effect_non_cyborg(target, user, modifiers, stun_override, trait_check)
-
-/obj/item/melee/baton/proc/baton_effect_non_cyborg(mob/living/target, mob/living/user, modifiers, stun_override, trait_check)
-	target.adjustStaminaLoss(stamina_damage)
-	if(!trait_check)
-		target.Knockdown((isnull(stun_override) ? knockdown_time : stun_override))
-
-	additional_effects_non_cyborg(target, user)
+	else if(target.takes_stamina_damage())
+		var/armor_block = target.run_armor_check(user?.get_combat_bodyzone(target), STAMINA, armour_penetration = armour_penetration, silent = TRUE)
+		var/was_floored = target.IsParalyzed()
+		if(target.Disorient(6 SECONDS, charged_stamina_damage, paralyze = disable_duration, stack_status = FALSE, protection = armor_block, electrical = electrical) && !was_floored)
+			target.visible_message(span_danger("[target] goes limp!"), span_userdanger("Your body goes limp!"))
+		additional_effects_non_cyborg(target, user)
 	return TRUE
 
-/// Description for trying to stun when still on cooldown.
-/obj/item/melee/baton/proc/get_wait_description()
-	return
 
-// Default message for stunning mob.
+/// Default message for stunning a living, non-cyborg mob.
 /obj/item/melee/baton/proc/get_stun_description(mob/living/target, mob/living/user)
 	. = list()
 
-	.["visibletrip"] =  span_danger("[user] has knocked [target]'s legs out from under them with [src]!")
-	.["localtrip"] = span_danger("[user] has knocked your legs out from under you with [src]!")
-	.["visibleknockout"] =  span_danger("[user] has violently knocked out [target] with [src]!")
-	.["localknockout"] = span_danger("[user] has beat you with such force on the head with [src] you fall unconscious...")
-	.["visibledisarm"] =  span_danger("[user] has disarmed [target] with [src]!")
-	.["localdisarm"] = span_danger("[user] whacks your arm with [src], causing a coursing pain!")
-	.["visiblestun"] =  span_danger("[user] beat [target] with [src]!")
-	.["localstun"] = span_danger("[user] has beat you with [src]!")
-	.["visibleshead"] =  span_danger("[user] beat [target] on the head with [src]!")
-	.["localhead"] = span_danger("[user] has beat your head with [src]!")
-	.["visiblearm"] =  span_danger("[user] beat [target]'s arm with [src]!")
-	.["localarm"] = span_danger("[user] has beat your arm with [src]!")
-	.["visibleleg"] =  span_danger("[user] beat [target]'s leg with [src]!")
-	.["localleg"] = span_danger("[user] has beat you in the leg with [src]!")
-	.["visible"] = span_danger("[user] beats [target] with [src]!")
-	.["local"] = span_danger("[user] beats you with [src]!")
+	.["visible"] = span_danger("[user] strikes [target] with [src]!")
+	.["local"] = span_userdanger("[user] strikes you with [src]!")
 
 	return .
 
@@ -271,39 +232,24 @@
 /obj/item/melee/baton/proc/additional_effects_cyborg(mob/living/target, mob/living/user)
 	return
 
-/obj/item/melee/baton/proc/set_batoned(mob/living/target, mob/living/user, cooldown)
-	if(!cooldown)
-		return
-	var/user_ref = REF(user) // avoids harddels.
-	ADD_TRAIT(target, TRAIT_IWASBATONED, user_ref)
-	addtimer(TRAIT_CALLBACK_REMOVE(target, TRAIT_IWASBATONED, user_ref), cooldown)
-
 /obj/item/melee/baton/proc/clumsy_check(mob/living/user, mob/living/intented_target)
 	if(!active || !HAS_TRAIT(user, TRAIT_CLUMSY) || prob(50))
 		return FALSE
-	user.visible_message(
-		span_danger("[user] accidentally hits [user.p_them()]self over the head with [src]! What a doofus!"),
-		span_userdanger("You accidentally hit yourself over the head with [src]!")
-	)
-	user.adjustStaminaLoss(stamina_damage)
+	user.visible_message(span_danger("[user] accidentally hits [user.p_them()]self over the head with [src]! What a doofus!"), span_userdanger("You accidentally hit yourself over the head with [src]!"))
 
 	if(iscyborg(user))
 		if(affect_cyborg)
 			user.flash_act(affect_silicon = TRUE)
 			user.Paralyze(clumsy_knockdown_time)
-			additional_effects_cyborg(user, user)
+			additional_effects_cyborg(user, user) // user is the target here
 			if(on_stun_sound)
 				playsound(get_turf(src), on_stun_sound, on_stun_volume, TRUE, -1)
 		else
 			playsound(get_turf(src), 'sound/effects/bang.ogg', 10, TRUE)
 	else
-		//straight up always force say for clumsy humans
-		if(ishuman(user))
-			var/mob/living/carbon/human/human_user = user
-			human_user.force_say()
 		user.Knockdown(clumsy_knockdown_time)
-		user.apply_damage(stamina_damage, STAMINA, BODY_ZONE_HEAD)
-		additional_effects_non_cyborg(user, user)
+		user.stamina.adjust(-charged_stamina_damage)
+		additional_effects_non_cyborg(user, user) // user is the target here
 		if(on_stun_sound)
 			playsound(get_turf(src), on_stun_sound, on_stun_volume, TRUE, -1)
 
@@ -317,8 +263,8 @@
 /obj/item/melee/baton/deputy
 	name = "deputy baton"
 	force = 12
-	cooldown = 10
-	stamina_damage = 20
+	charged_stamina_damage = 55
+	knockdown_time = 5 SECONDS
 	stun_animation = TRUE
 	custom_price = 120
 
@@ -327,12 +273,11 @@
 	desc = "A strange box containing wood working tools and an instruction paper to turn stun batons into something else."
 	icon = 'icons/obj/storage/box.dmi'
 	icon_state = "uk"
-	custom_price = PAYCHECK_COMMAND * 4.5
+	custom_price = PAYCHECK_HARD * 4.5
 
-//Telescopic Baton
 /obj/item/melee/baton/telescopic
 	name = "telescopic baton"
-	desc = "A compact and harmless personal defense weapon. Sturdy enough to knock the feet out from under attackers and robust enough to disarm with a quick strike to the hand"
+	desc = "A compact yet robust personal defense weapon. Can be concealed when folded."
 	icon_state = "telebaton"
 	lefthand_file = 'icons/mob/inhands/weapons/melee_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/weapons/melee_righthand.dmi'
@@ -340,110 +285,57 @@
 	attack_verb_continuous = list("hits", "pokes")
 	attack_verb_simple = list("hit", "poke")
 	worn_icon_state = "tele_baton"
-	stamina_damage = 0
-	stun_animation = FALSE
 	slot_flags = ITEM_SLOT_BELT
-	block_flags = BLOCKING_EFFORTLESS
 	w_class = WEIGHT_CLASS_SMALL
 	item_flags = ISWEAPON
 	force = 0
+	charged_stamina_damage = 50
+	knockdown_time = 3 SECONDS
+	clumsy_knockdown_time = 15 SECONDS
 	active = FALSE
+	var/folded_drop_sound = 'sound/items/baton/telescopic_baton_folded_drop.ogg'
+	var/folded_pickup_sound = 'sound/items/baton/telescopic_baton_folded_pickup.ogg'
+	var/unfolded_drop_sound = 'sound/items/baton/telescopic_baton_unfolded_drop.ogg'
+	var/unfolded_pickup_sound = 'sound/items/baton/telescopic_baton_unfolded_pickup.ogg'
+	pickup_sound = 'sound/items/baton/telescopic_baton_folded_pickup.ogg'
+	drop_sound = 'sound/items/baton/telescopic_baton_folded_drop.ogg'
 
 	/// The sound effect played when our baton is extended.
-	var/on_sound = 'sound/weapons/batonextend.ogg'
+	var/on_sound = 'sound/items/baton/batonextend.ogg'
 	/// The inhand iconstate used when our baton is extended.
 	var/on_inhand_icon_state = "nullrod"
 	/// The force on extension.
-	var/active_force = 0
+	var/active_force = 10
 
 /obj/item/melee/baton/telescopic/Initialize(mapload)
 	. = ..()
-	AddComponent( \
-		/datum/component/transforming, \
+	AddComponent(/datum/component/transforming, \
 		force_on = active_force, \
 		hitsound_on = hitsound, \
-		w_class_on = WEIGHT_CLASS_BULKY, \
+		w_class_on = WEIGHT_CLASS_NORMAL, \
 		clumsy_check = FALSE, \
 		attack_verb_continuous_on = list("smacks", "strikes", "cracks", "beats"), \
-		attack_verb_simple_on = list("smack", "strike", "crack", "beat"), \
-	)
+		attack_verb_simple_on = list("smack", "strike", "crack", "beat"))
 	RegisterSignal(src, COMSIG_TRANSFORMING_ON_TRANSFORM, PROC_REF(on_transform))
 
-/obj/item/melee/baton/telescopic/hit_reaction(mob/living/carbon/human/owner, atom/movable/hitby, attack_text = "the attack", damage = 0, attack_type = MELEE_ATTACK)
-	if(active)
-		return ..()
-	return 0
-
-/obj/item/melee/baton/telescopic/get_stun_description(mob/living/target, mob/living/user)
-	. = ..() // gets your big list with visibletrip/localtrip/etc
-
-	// Default to "stun" pair
-	.["visible"] = .["visiblestun"]
-	.["local"] = .["localstun"]
-
-	// Called shot legs => trip pair
-	if(!user.combat_mode && (user.is_zone_selected(BODY_ZONE_R_LEG) || user.is_zone_selected(BODY_ZONE_L_LEG)))
-		.["visible"] = .["visibletrip"]
-		.["local"] = .["localtrip"]
-		return .
-
-	// Arms => disarm pair
-	// Use get_combat_bodyzone to match your effect logic
-	var/zone = user.get_combat_bodyzone(target)
-	if(!user.combat_mode && (zone == BODY_ZONE_L_ARM || zone == BODY_ZONE_R_ARM))
-		.["visible"] = .["visibledisarm"]
-		.["local"] = .["localdisarm"]
-
-	return .
-
-/obj/item/melee/baton/telescopic/suicide_act(mob/living/user)
-	var/mob/living/carbon/human/H = user
-	var/obj/item/organ/brain/B = H.get_organ_by_type(/obj/item/organ/brain)
+/obj/item/melee/baton/telescopic/suicide_act(mob/user)
+	var/mob/living/carbon/human/human_user = user
+	var/obj/item/organ/brain/our_brain = human_user.get_organ_by_type(/obj/item/organ/brain)
 
 	user.visible_message(span_suicide("[user] stuffs [src] up [user.p_their()] nose and presses the 'extend' button! It looks like [user.p_theyre()] trying to clear [user.p_their()] mind."))
-	if(!active)
-		src.attack_self(user)
-	else
-		playsound(src, on_sound, 50, 1)
+	if(active)
+		playsound(src, on_sound, 50, TRUE)
 		add_fingerprint(user)
-	sleep(3)
-	if (!QDELETED(H))
-		if(!QDELETED(B))
-			H.internal_organs -= B
-			qdel(B)
-		new /obj/effect/gibspawner/generic(H.drop_location(), H)
-		return BRUTELOSS
+	else
+		attack_self(user)
 
-/obj/item/melee/baton/telescopic/baton_effect_non_cyborg(mob/living/target, mob/living/user, modifiers, stun_override, trait_check)
-	if(user.combat_mode)
-		return ..()
-
-	var/def_check = target.getarmor(type = MELEE, penetration = armour_penetration)
-
-	// Head/Chest: stamina hit
-	if(user.is_zone_selected(BODY_ZONE_HEAD) || user.is_zone_selected(BODY_ZONE_CHEST))
-		target.apply_damage(stamina_damage, STAMINA, BODY_ZONE_CHEST, def_check)
-		log_combat(user, target, "stunned", src)
-		additional_effects_non_cyborg(target, user)
-		return TRUE
-
-	// Legs: trip
-	if(user.is_zone_selected(BODY_ZONE_R_LEG) || user.is_zone_selected(BODY_ZONE_L_LEG))
-		if(!trait_check)
-			target.Knockdown(30)
-		log_combat(user, target, "tripped", src)
-		additional_effects_non_cyborg(target, user)
-		return TRUE
-
-	// Arms: “disarm” (stamina to arm)
-	var/combat_zone = user.get_combat_bodyzone(target)
-	if(combat_zone == BODY_ZONE_L_ARM || combat_zone == BODY_ZONE_R_ARM)
-		target.apply_damage(50, STAMINA, combat_zone, def_check)
-		log_combat(user, target, "disarmed", src)
-		additional_effects_non_cyborg(target, user)
-		return TRUE
-
-	return ..()
+	sleep(0.3 SECONDS)
+	if (QDELETED(human_user))
+		return
+	if(!QDELETED(our_brain))
+		qdel(our_brain)
+	new /obj/effect/gibspawner/generic(human_user.drop_location(), human_user)
+	return (BRUTELOSS)
 
 /*
  * Signal proc for [COMSIG_TRANSFORMING_ON_TRANSFORM].
@@ -457,13 +349,19 @@
 	inhand_icon_state = active ? on_inhand_icon_state : null // When inactive, there is no inhand icon_state.
 	if(user)
 		balloon_alert(user, active ? "extended" : "collapsed")
+	if(!active)
+		drop_sound = folded_drop_sound
+		pickup_sound = folded_pickup_sound
+	else
+		drop_sound = unfolded_drop_sound
+		pickup_sound = unfolded_pickup_sound
 	playsound(src, on_sound, 50, TRUE)
 	return COMPONENT_NO_DEFAULT_MESSAGE
-
 //Contractor Baton
 /obj/item/melee/baton/telescopic/contractor_baton
 	name = "contractor baton"
-	desc = "A compact, specialised baton assigned to Syndicate contractors. Applies light electric shocks that can resonate with a specific target's brain frequency causing significant stunning effects."
+	desc = "A compact, specialised baton assigned to Syndicate contractors. Applies light electrical shocks to targets."
+	icon = 'icons/obj/weapons/baton.dmi'
 	icon_state = "contractor_baton"
 	worn_icon_state = "contractor_baton"
 	lefthand_file = 'icons/mob/inhands/weapons/melee_lefthand.dmi'
@@ -476,18 +374,19 @@
 	force = 5
 	var/datum/antagonist/traitor/owner_data = null
 
-	force_say_chance = 80
-	stamina_damage = 85
+	charged_stamina_damage = 130
+	knockdown_time = 10 SECONDS
+	clumsy_knockdown_time = 24 SECONDS
 	affect_cyborg = TRUE
-	on_sound = 'sound/weapons/contractorbatonextend.ogg'
-	on_stun_sound = 'sound/effects/contractorbatonhit.ogg'
-	stun_animation = TRUE
+	electrical = TRUE
 
 	on_inhand_icon_state = "contractor_baton_on"
-	active_force = 10
+	on_sound = 'sound/items/baton/contractorbatonextend.ogg'
+	on_stun_sound = 'sound/effects/contractorbatonhit.ogg'
+	active_force = 16
 
-/obj/item/melee/baton/telescopic/contractor_baton/get_wait_description()
-	return span_danger("The baton is still charging!")
+	unfolded_drop_sound = 'sound/items/baton/contractor_baton_unfolded_pickup.ogg'
+	unfolded_pickup_sound = 'sound/items/baton/contractor_baton_unfolded_pickup.ogg'
 
 /obj/item/melee/baton/telescopic/contractor_baton/additional_effects_non_cyborg(mob/living/target, mob/living/user)
 	target.set_jitter_if_lower(20 SECONDS)
@@ -497,37 +396,6 @@
 	if(!owner_data || owner_data?.owner?.current != user)
 		return BATON_DO_NORMAL_ATTACK
 	return ..()
-
-/obj/item/melee/baton/telescopic/contractor_baton/get_stun_description(mob/living/target, mob/living/user)
-	. = ..()
-
-	var/targeted = owner_data?.contractor_hub?.current_contract?.contract?.target == target.mind
-	if(targeted)
-		.["visible"] = span_danger("[user] shocks [target] with [src], dropping [target.p_their()] guard completely!")
-		.["local"] = span_userdanger("[user] shocks you with [src]—your body locks up!")
-	else
-		.["visible"] = span_danger("[user] zaps [target] with [src]!")
-		.["local"] = span_userdanger("[user] zaps you with [src]!")
-
-	return .
-
-/obj/item/melee/baton/telescopic/contractor_baton/baton_effect_non_cyborg(mob/living/target, mob/living/user, modifiers, stun_override, trait_check)
-	var/targeted = owner_data?.contractor_hub?.current_contract?.contract?.target == target.mind
-
-	if(!trait_check)
-		target.Knockdown(knockdown_time)
-
-	if(targeted)
-		target.drop_all_held_items()
-		target.adjustStaminaLoss(stamina_damage)
-		target.adjust_confusion_up_to(4 SECONDS, 6 SECONDS)
-	else
-		target.adjustStaminaLoss(max(stamina_damage - 30, 0))
-
-	additional_effects_non_cyborg(target, user)
-
-	log_combat(user, target, targeted ? "stunned (target)" : "stunned (non-target)", src)
-	return TRUE
 
 /obj/item/melee/baton/telescopic/contractor_baton/pickup(mob/user)
 	..()
@@ -547,24 +415,38 @@
 	desc = "A stun baton for incapacitating people with."
 	desc_controls = "Left click to stun, right click to harm."
 	icon_state = "stunbaton"
+	base_icon_state = "stunbaton"
 	inhand_icon_state = "baton"
 	worn_icon_state = "baton"
-	force = 8
-	stamina_damage = 40
-	cooldown = 0
+
+	force = 10
 	attack_verb_continuous = list("beats")
 	attack_verb_simple = list("beat")
+
 	armor_type = /datum/armor/melee_baton
-	force_say_chance = 50
+
+	throwforce = 7
+	charged_stamina_damage = 70
+	knockdown_time = 6 SECONDS
+	clumsy_knockdown_time = 15 SECONDS
+	electrical = TRUE
 	on_stun_sound = 'sound/weapons/egloves.ogg'
 	on_stun_volume = 50
 	active = FALSE
-	context_living_rmb_active = "Harmful Stun"
+
 	light_range = 1.5
 	light_system = MOVABLE_LIGHT
 	light_on = FALSE
 	light_color = LIGHT_COLOR_ORANGE
 	light_power = 0.5
+
+	hitsound = /datum/sound_effect/swing_hit
+	drop_sound = 'sound/items/baton/stun_baton_inactive_drop.ogg'
+	pickup_sound = 'sound/items/baton/stun_baton_inactive_pickup.ogg'
+	var/inactive_drop_sound = 'sound/items/baton/stun_baton_inactive_drop.ogg'
+	var/inactive_pickup_sound = 'sound/items/baton/stun_baton_inactive_pickup.ogg'
+	var/active_drop_sound = 'sound/items/baton/stun_baton_active_drop.ogg'
+	var/active_pickup_sound = 'sound/items/baton/stun_baton_active_pickup.ogg'
 
 	var/throw_stun_chance = 35
 	var/obj/item/stock_parts/cell/cell
@@ -629,14 +511,14 @@
 		update_appearance()
 
 /obj/item/melee/baton/security/update_icon_state()
+	. = ..()
 	if(active)
-		icon_state = "[initial(icon_state)]_active"
-		return ..()
+		icon_state = "[base_icon_state]_active"
+		return
 	if(!cell)
-		icon_state = "[initial(icon_state)]_nocell"
-		return ..()
-	icon_state = "[initial(icon_state)]"
-	return ..()
+		icon_state = "[base_icon_state]_nocell"
+		return
+	icon_state = base_icon_state
 
 /obj/item/melee/baton/security/examine(mob/user)
 	. = ..()
@@ -650,7 +532,7 @@
 		tool.play_tool_sound(src)
 	return TRUE
 
-/obj/item/melee/baton/security/attackby(obj/item/item, mob/user, params)
+/obj/item/melee/baton/security/attackby(obj/item/item, mob/user, list/modifiers)
 	if(istype(item, /obj/item/stock_parts/cell))
 		var/obj/item/stock_parts/cell/active_cell = item
 		if(cell)
@@ -678,25 +560,44 @@
 	return FALSE
 
 /obj/item/melee/baton/security/attack_self(mob/user)
-	if(cell?.charge >= cell_hit_cost)
-		active = !active
-		balloon_alert(user, "turned [active ? "on" : "off"]")
-		playsound(src, "sparks", 75, TRUE, -1)
-		toggle_light(user)
-		do_sparks(1, TRUE, src)
+	if(cell?.charge >= cell_hit_cost && !active)
+		turn_on(user)
+		balloon_alert(user, "turned on")
 	else
-		active = FALSE
+		turn_off()
 		if(!cell)
 			balloon_alert(user, "no power source!")
-		else
+		else if(cell?.charge < cell_hit_cost)
 			balloon_alert(user, "out of charge!")
-	update_appearance()
+		else
+			balloon_alert(user, "turned off")
 	add_fingerprint(user)
 
 /// Toggles the stun baton's light
-/obj/item/melee/baton/security/proc/toggle_light(mob/user)
+/obj/item/melee/baton/security/proc/toggle_light()
 	set_light_on(!light_on)
 	return
+
+/obj/item/melee/baton/security/proc/turn_on(mob/user)
+	if(active)
+		return
+	active = TRUE
+	playsound(src, /datum/sound_effect/sparks, 75, TRUE, -1)
+	update_appearance(UPDATE_ICON_STATE)
+	toggle_light()
+	do_sparks(1, TRUE, src)
+	drop_sound = active_drop_sound
+	pickup_sound = active_pickup_sound
+
+/obj/item/melee/baton/security/proc/turn_off()
+	if(!active)
+		return
+	active = FALSE
+	set_light_on(FALSE)
+	update_appearance(UPDATE_ICON_STATE)
+	playsound(src, /datum/sound_effect/sparks, 75, TRUE, -1)
+	drop_sound = inactive_drop_sound
+	pickup_sound = inactive_pickup_sound
 
 /obj/item/melee/baton/security/proc/deductcharge(deducted_charge)
 	if(!cell)
@@ -706,21 +607,20 @@
 	. = cell.use(deducted_charge)
 	if(active && cell.charge < cell_hit_cost)
 		//we're below minimum, turn off
-		active = FALSE
-		set_light_on(FALSE)
-		update_appearance()
-		playsound(src, "sparks", 75, TRUE, -1)
+		turn_off()
 
-/// Handles prodding targets with turned off stunbatons and right clicking stun'n'bash
+/obj/item/melee/baton/security/clumsy_check(mob/living/carbon/human/user)
+	. = ..()
+	if(.)
+		SEND_SIGNAL(user, COMSIG_LIVING_MINOR_SHOCK)
+		deductcharge(cell_hit_cost)
+
+/// Handles prodding targets with turned off stunbatons
 /obj/item/melee/baton/security/baton_attack(mob/living/target, mob/living/user, modifiers)
 	. = ..()
 	if(. != BATON_DO_NORMAL_ATTACK)
 		return .
-	if(LAZYACCESS(modifiers, RIGHT_CLICK))
-		if(active && COOLDOWN_FINISHED(src, cooldown_check) && !check_parried(target, user))
-			finalize_baton_attack(target, user, modifiers, in_attack_chain = FALSE)
-			return BATON_ATTACK_DONE
-	else if(!user.combat_mode)
+	if(!LAZYACCESS(modifiers, RIGHT_CLICK) && !user.combat_mode)
 		target.visible_message(span_warning("[user] prods [target] with [src]. Luckily it was off."), \
 			span_warning("[user] prods you with [src]. Luckily it was off."))
 		return BATON_ATTACK_DONE
@@ -732,72 +632,25 @@
 			return FALSE
 	else if(!deductcharge(cell_hit_cost))
 		return FALSE
-
-	// For cyborgs, use parent behavior (they get stunned)
-	if(iscyborg(target))
-		return ..()
-
-	var/trait_check = HAS_TRAIT(target, TRAIT_BATON_RESISTANCE)
-	return baton_effect_non_cyborg(target, user, modifiers, stun_override, trait_check)
-
-/obj/item/melee/baton/security/baton_effect_non_cyborg(mob/living/target, mob/living/user, modifiers, stun_override, trait_check)
-	// Special handling for stamina-immune limbs
-	if(ishuman(target))
-		var/mob/living/carbon/human/H = target
-		var/target_zone = user ? user.get_combat_bodyzone(H) : target.get_random_valid_zone()
-		var/obj/item/bodypart/affecting = H.get_bodypart(target_zone)
-		if(!affecting)
-			affecting = H.bodyparts[1]
-
-		// Check if the limb is stamina-immune
-		if(affecting && affecting.stamina_modifier == 0)
-			// take burn damage from electrical shock instead of stamina
-			var/armor_block = H.run_armor_check(affecting, STAMINA, armour_penetration = armour_penetration)
-
-			// Electrocute and deal burn damage (force/4)
-			H.electrocute_act(1, src, flags = SHOCK_NOGLOVES|SHOCK_NOSTUN)
-			H.apply_damage(force/4, BURN, affecting, armor_block)
-
-			// Still apply effects and signals
-			if(stun_animation)
-				target.do_stun_animation(target)
-			SEND_SIGNAL(target, COMSIG_LIVING_MINOR_SHOCK)
-			additional_effects_non_cyborg(target, user)
-			return TRUE
-
-	target.adjustStaminaLoss(stamina_damage)
-
-	// Apply minor effects
-	if(stun_animation)
-		target.do_stun_animation(target)
-	SEND_SIGNAL(target, COMSIG_LIVING_MINOR_SHOCK)
-
-	// Call any additional effects
-	additional_effects_non_cyborg(target, user)
-	return TRUE
+	stun_override = 0 //Avoids knocking people down prematurely.
+	return ..()
 
 /*
- * Additional effects after stamina damage.
- * For stun batons, this is minimal - just a brief trait to prevent rapid double-batoning.
+ * After a target is hit, we apply some status effects.
+ * After a period of time, we then check to see what stun duration we give.
  */
 /obj/item/melee/baton/security/additional_effects_non_cyborg(mob/living/target, mob/living/user)
-	// Brief anti-double-baton trait (0.75 second)
-	var/user_ref = REF(user)
-	ADD_TRAIT(target, TRAIT_IWASBATONED, user_ref)
-	addtimer(TRAIT_CALLBACK_REMOVE(target, TRAIT_IWASBATONED, user_ref), 0.75 SECONDS)
+	target.set_timed_status_effect(10 SECONDS, /datum/status_effect/jitter, only_if_higher = TRUE)
+	target.set_timed_status_effect(10 SECONDS, /datum/status_effect/confusion, only_if_higher = TRUE)
+	target.set_timed_status_effect(10 SECONDS, /datum/status_effect/speech/stutter, only_if_higher = TRUE)
 
-/obj/item/melee/baton/security/get_wait_description()
-	if(!cell)
-		return span_warning("[src] does not have a power source!")
-	if(cell.charge < cell_hit_cost)
-		return span_warning("[src] is out of charge.")
-	return span_danger("The baton is still charging!") // Shouldn't happen with cooldown=0
+	SEND_SIGNAL(target, COMSIG_LIVING_MINOR_SHOCK)
 
 /obj/item/melee/baton/security/get_stun_description(mob/living/target, mob/living/user)
 	. = list()
 
-	.["visible"] = span_danger("[user] stuns [target] with [src]!")
-	.["local"] = span_userdanger("[user] stuns you with [src]!")
+	.["visible"] = span_danger("[user] jolts [target] with [src]!")
+	.["local"] = span_userdanger("[user] jolts you with [src]!")
 
 /obj/item/melee/baton/security/get_unga_dunga_cyborg_stun_description(mob/living/target, mob/living/user)
 	. = list()
@@ -809,7 +662,7 @@
 	. = ..()
 	//base 35% success chance if you throw it
 	if(!. && active && prob(throw_stun_chance) && isliving(hit_atom))
-		finalize_baton_attack(hit_atom, thrownby?.resolve(), in_attack_chain = FALSE)
+		finalize_baton_attack(hit_atom, throwingdatum?.get_thrower(), in_attack_chain = FALSE)
 
 /obj/item/melee/baton/security/emp_act(severity)
 	. = ..()
@@ -827,11 +680,10 @@
 /obj/item/melee/baton/security/proc/scramble_mode()
 	if (!cell || cell.charge < cell_hit_cost)
 		return
-	active = !active
-	toggle_light()
-	do_sparks(1, TRUE, src)
-	playsound(src, "sparks", 75, TRUE, -1)
-	update_appearance()
+	if(active)
+		turn_off()
+	else
+		turn_on()
 
 //This one starts with a cell pre-installed.
 /obj/item/melee/baton/security/loaded
@@ -853,6 +705,7 @@
 	throwforce = 5
 	custom_price = 25
 	cell_hit_cost = 20 KILOWATT
+	throw_stun_chance = 10
 	slot_flags = ITEM_SLOT_BACK
 	convertible = FALSE
 	var/obj/item/assembly/igniter/sparkler
@@ -863,7 +716,7 @@
 	. = ..()
 	sparkler = new (src)
 
-/obj/item/melee/baton/security/cattleprod/attackby(obj/item/item, mob/user, params)//handles sticking a crystal onto a stunprod to make a teleprod
+/obj/item/melee/baton/security/cattleprod/attackby(obj/item/item, mob/user, list/modifiers)//handles sticking a crystal onto a stunprod to make a teleprod
 	if(!istype(item, /obj/item/stack))
 		return ..()
 
@@ -894,7 +747,7 @@
 
 /obj/item/melee/baton/security/cattleprod/baton_effect()
 	if(!sparkler.activate())
-		return BATON_ATTACK_DONE
+		return FALSE
 	return ..()
 
 /obj/item/melee/baton/security/cattleprod/Destroy()
@@ -912,8 +765,17 @@
 	block_flags = BLOCKING_ACTIVE | BLOCKING_COUNTERATTACK
 	block_power = 50
 
+/obj/item/melee/baton/security/cattleprod/teleprod/clumsy_check(mob/living/carbon/human/user)
+	. = ..()
+	if(!.)
+		return
+	do_teleport(user, get_turf(user), 50, channel = TELEPORT_CHANNEL_BLUESPACE)
+
 /obj/item/melee/baton/security/cattleprod/teleprod/baton_effect(mob/living/target, mob/living/user, modifiers, stun_override)
 	. = ..()
 	if(!. || target.move_resist >= MOVE_FORCE_OVERPOWERING)
 		return
 	do_teleport(target, get_turf(target), 15, channel = TELEPORT_CHANNEL_BLUESPACE)
+
+/obj/item/melee/baton/security/debug
+	preload_cell_type = /obj/item/stock_parts/cell/bluespace

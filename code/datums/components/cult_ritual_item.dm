@@ -95,7 +95,7 @@
 
 	. = COMPONENT_CANCEL_ATTACK_CHAIN // No hurting other cultists.
 
-	if(!target.reagents.get_reagent(/datum/reagent/water/holywater))
+	if(!target.reagents.has_reagent(/datum/reagent/water/holywater))
 		return
 
 	INVOKE_ASYNC(src, PROC_REF(do_purge_holywater), user)
@@ -122,7 +122,7 @@
  * Signal proc for [COMSIG_ITEM_ATTACK_EFFECT].
  * Allows the ritual items to remove runes.
  */
-/datum/component/cult_ritual_item/proc/try_clear_rune(datum/source, obj/effect/target, mob/living/cultist, params)
+/datum/component/cult_ritual_item/proc/try_clear_rune(datum/source, obj/effect/target, mob/living/cultist, list/modifiers)
 	SIGNAL_HANDLER
 
 	if(!isliving(cultist) || !IS_CULTIST(cultist))
@@ -288,14 +288,16 @@
 		if(!scribe_narsie_rune(cultist, user_team))
 			return
 
+	var/can_have_blood = CAN_HAVE_BLOOD(cultist)
+
 	cultist.visible_message(
-		span_warning("[cultist] [cultist.blood_volume ? "cuts open [cultist.p_their()] arm and begins writing in [cultist.p_their()] own blood":"begins sketching out a strange design"]!"),
-		span_cult("You [cultist.blood_volume ? "slice open your arm and ":""]begin drawing a sigil of the Geometer.")
+		span_warning("[cultist] [can_have_blood ? "cuts open [cultist.p_their()] arm and begins writing in [cultist.p_their()] own blood":"begins sketching out a strange design"]!"),
+		span_cult("You [can_have_blood ? "slice open your arm and ":""]begin drawing a sigil of the Geometer.")
 		)
 	log_game("[key_name(cultist)] has begun inscribing the Narsie summon rune at [AREACOORD(cultist)]")
 
-	if(cultist.blood_volume)
-		cultist.apply_damage(initial(rune_to_scribe.scribe_damage), BRUTE, pick(BODY_ZONE_L_ARM, BODY_ZONE_R_ARM)) // *cuts arm* *bone explodes* ever have one of those days?
+	if(can_have_blood)
+		cultist.apply_damage(initial(rune_to_scribe.scribe_damage), BRUTE, pick(GLOB.arm_zones)) // *cuts arm* *bone explodes* ever have one of those days?
 		if (iscarbon(cultist))
 			var/mob/living/carbon/carbon_cultist = cultist
 			carbon_cultist.add_bleeding(BLEED_TINY)
@@ -313,7 +315,7 @@
 		return FALSE
 
 	cultist.visible_message(
-		span_warning("[cultist] creates a strange circle[cultist.blood_volume ? " in [cultist.p_their()] own blood":""]."),
+		span_warning("[cultist] creates a strange circle[can_have_blood ? " in [cultist.p_their()] own blood":""]."),
 		span_cult("You finish drawing the arcane markings of the Geometer.")
 		)
 	log_game("[key_name(cultist)] has finished inscribing the Narsie summon rune at [AREACOORD(cultist)]")
@@ -344,17 +346,28 @@
 	if(summon_objective.check_completion())
 		to_chat(cultist, span_cultlarge("\"I am already here. There is no need to try to summon me now.\""))
 		return FALSE
-	var/confirm_final = alert(cultist, "This is the FINAL step to summon Nar'Sie; it is a long, painful ritual and the crew will be alerted to your presence.", "Are you prepared for the final battle?", "My life for Nar'Sie!", "No")
+	var/confirm_final = tgui_alert(cultist, "This is the FINAL step to summon Nar'Sie; it is a long, painful ritual and the crew will be alerted to your presence.", "Are you prepared for the final battle?", list("My life for Nar'Sie!", "No"))
 	if(confirm_final == "No" || !confirm_final)
 		to_chat(cultist, span_cult("You decide to prepare further before scribing the rune."))
 		return
 	if(!check_if_in_ritual_site(cultist, cult_team))
 		return FALSE
 	var/static/cult_music_played = FALSE
-	priority_announce("Figments from an eldritch god are being summoned by [cultist.real_name] into [get_area(cultist)] from an unknown dimension. Disrupt the ritual at all costs!","Central Command Higher Dimensional Affairs", cult_music_played ? ANNOUNCER_SPANOMALIES : 'sound/ambience/antag/bloodcult_scribe.ogg')
+	priority_announce(
+		"Figments from an eldritch god are being summoned by [cultist.real_name] into [get_area(cultist)] from an unknown dimension. Disrupt the ritual at all costs!",
+		sender_override = "[command_name()] Higher Dimensional Affairs",
+		sound = cult_music_played ? ANNOUNCER_SPANOMALIES : 'sound/effects/antag/bloodcult/bloodcult_scribe.ogg',
+	)
 	cult_music_played = TRUE
 	for(var/shielded_turf in spiral_range_turfs(1, cultist, 1))
 		LAZYADD(shields, new /obj/structure/emergency_shield/sanguine(shielded_turf))
+
+	notify_ghosts(
+		"[cultist] has begun scribing a Nar'Sie rune!",
+		source = cultist,
+		header = "Maranax Infirmux!",
+		notify_flags = NOTIFY_CATEGORY_NOFLASH,
+	)
 
 	return TRUE
 

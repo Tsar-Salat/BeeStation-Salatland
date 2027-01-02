@@ -25,7 +25,7 @@
 	drag_slowdown = 0
 	imacrate = TRUE
 	breakout_time = 20 SECONDS
-	custom_price = 500
+	custom_price = 200
 	var/mob/living/resident //The vampire owner of this crate (or coffin)
 	var/pry_lid_timer = 25 SECONDS //The time it takes to pry this open with a crowbar
 	var/crate_climb_time = 20
@@ -83,7 +83,6 @@
 	is_animating_door = FALSE
 	vis_contents -= door_obj
 	update_icon()
-	COMPILE_OVERLAYS(src)
 
 /obj/structure/closet/crate/get_door_transform(crateanim_1, crateanim_2)
 	var/matrix/M = matrix()
@@ -111,9 +110,7 @@
 		tear_manifest(user)
 	return ..()
 
-/obj/structure/closet/crate/MouseDrop(atom/drop_atom, src_location, over_location)
-	. = ..()
-	var/mob/living/user = usr
+/obj/structure/closet/crate/mouse_drop_dragged(atom/drop_atom, mob/living/user, src_location, over_location, params)
 	if(!isliving(user))
 		return // Ghosts busted.
 	if(!isturf(user.loc) || user.incapacitated || !(user.mobility_flags & MOBILITY_STAND))
@@ -302,17 +299,23 @@
 	new /obj/item/paper/guides/jobs/engi/solars(src)
 	new /obj/item/electronics/tracker(src)
 
+/obj/structure/closet/crate/mod
+	name = "\improper MOD crate"
+	icon_state = "sci_crate"
+
+/obj/structure/closet/crate/mod/PopulateContents()
+	for(var/i in 1 to 3)
+		new /obj/item/mod/core/standard(src)
+	for(var/i in 1 to 2)
+		new /obj/item/clothing/neck/link_scryer/loaded(src)
+
 /obj/structure/closet/crate/goldcrate
 	name = "gold crate"
 
 /obj/structure/closet/crate/goldcrate/PopulateContents()
-	..()
 	new /obj/item/storage/belt/champion(src)
 
 /obj/structure/closet/crate/goldcrate/populate_contents_immediate()
-	. = ..()
-
-	// /datum/objective_item/stack/gold
 	for(var/i in 1 to 3)
 		new /obj/item/stack/sheet/mineral/gold(src, 1, FALSE)
 

@@ -5,7 +5,7 @@
 /turf/open/floor/plating,
 /area/template_noop)
 "c" = (
-/obj/effect/decal/cleanable/oil,
+/obj/effect/decal/cleanable/blood/oil,
 /turf/open/floor/plating,
 /area/template_noop)
 "d" = (
@@ -21,9 +21,7 @@
 /turf/open/floor/plating,
 /area/template_noop)
 "l" = (
-/obj/machinery/status_display/ai{
-	pixel_y = -32
-	},
+/obj/machinery/status_display/ai/directional/south,
 /turf/open/floor/plating,
 /area/template_noop)
 "o" = (
@@ -36,14 +34,13 @@
 /turf/closed/wall,
 /area/template_noop)
 "w" = (
-/turf/open/floor/plating{
-	broken = 1
-	},
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/plating,
 /area/template_noop)
 "x" = (
 /obj/machinery/gibber,
 /obj/structure/window/reinforced/spawner/directional/north,
-/obj/effect/decal/cleanable/oil,
+/obj/effect/decal/cleanable/blood/oil,
 /turf/open/floor/plating,
 /area/template_noop)
 "y" = (
@@ -115,9 +112,8 @@
 /area/template_noop)
 "Q" = (
 /obj/effect/spawner/random/trash/grille_or_waste,
-/turf/open/floor/plating{
-	broken = 1
-	},
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/plating,
 /area/template_noop)
 "R" = (
 /obj/effect/landmark/event_spawn,
@@ -129,9 +125,8 @@
 /area/template_noop)
 "W" = (
 /obj/effect/decal/cleanable/blood/old,
-/turf/open/floor/plating{
-	broken = 1
-	},
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/plating,
 /area/template_noop)
 "X" = (
 /obj/effect/decal/cleanable/blood/old,

@@ -1,8 +1,7 @@
-import { capitalize } from 'common/string';
 import { useSelector } from 'tgui/backend';
-import { Box, Button, Flex } from 'tgui/components';
+import { Box, Button, Divider, Flex } from 'tgui-core/components';
+import { capitalize } from 'tgui-core/string';
 
-import { Divider } from '../../tgui/components';
 import {
   STAT_ATOM,
   STAT_BLANK,
@@ -291,8 +290,10 @@ export const StatTextAtom = (props) => {
         <div className="StatAtomElement">
           <Flex direction="row" wrap="wrap">
             {
-              <Flex.Item mr={1}>
-                <img width="32px" height="32px" src={atom_icon} />
+              <Flex.Item mr={1} width="32px" height="32px">
+                {!!atom_icon && (
+                  <img width="32px" height="32px" src={atom_icon} />
+                )}
               </Flex.Item>
             }
             <Flex.Item grow={1} className="StatWordWrap">

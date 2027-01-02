@@ -46,6 +46,8 @@
 #define SUIT_TRAIT "suit"
 /// Trait associated to lying down (having a [lying_angle] of a different value than zero).
 #define LYING_DOWN_TRAIT "lying-down"
+/// Is currently EMP'd
+#define EMP_TRAIT "emp"
 /// Trait associated to lacking electrical power.
 #define POWER_LACK_TRAIT "power-lack"
 #define GLASSES_TRAIT "glasses"
@@ -55,8 +57,11 @@
 #define TRAIT_RUSTY "rust_trait"
 /// Trait from being under the floor in some manner
 #define TRAIT_UNDERFLOOR "underfloor"
+/// If the movable shouldn't be reflected by mirrors.
+#define TRAIT_NO_MIRROR_REFLECTION "no_mirror_reflection"
 #define ACTION_TRAIT "action_trait"
 #define LEANING_TRAIT "leaning"
+#define TWITCH_TRAIT "twitch"
 #define TRAIT_REGEN_COMA "regencoma"
 /// From nanites
 #define NANITES_TRAIT "nanites"
@@ -81,7 +86,6 @@
 #define ABDUCTOR_ANTAGONIST "abductor-antagonist"
 #define NUKEOP_TRAIT "nuke-op"
 #define DEATHSQUAD_TRAIT "deathsquad"
-#define MEGAFAUNA_TRAIT "megafauna"
 #define CLOWN_NUKE_TRAIT "clown-nuke"
 #define STICKY_MOUSTACHE_TRAIT "sticky-moustache"
 #define CHAINSAW_FRENZY_TRAIT "chainsaw-frenzy"
@@ -106,6 +110,7 @@
 #define GLUED_ITEM_TRAIT "glued-item"
 #define LEGION_CORE_TRAIT "legion_core_trait"
 #define MIRROR_TRAIT "mirror_trait"
+#define UPGRADE_TRAIT "upgrade_trait"
 #define CRAYON_TRAIT "crayon_trait"
 #define HOLYWATER_TRAIT "holywater"
 #define VANGUARD_TRAIT "vanguard"
@@ -155,6 +160,8 @@
 #define LICH_TRAIT "lich_trait"
 /// Trait given by stabilized light pink extracts
 #define STABILIZED_LIGHT_PINK_EXTRACT_TRAIT "stabilized_light_pink"
+/// Trait granted by lipstick
+#define LIPSTICK_TRAIT "lipstick_trait"
 /// Trait given by adamantine extracts
 #define ADAMANTINE_EXTRACT_TRAIT "adamantine_extract"
 /// Trait given to an atom/movable when they orbit something.
@@ -211,6 +218,9 @@
 ///trait source that sign language should use
 #define SPEAKING_FROM_HANDS "hands"
 
+/// Trait from an organ being inside a bodypart
+#define ORGAN_INSIDE_BODY_TRAIT "organ_inside_body"
+
 /// Trait granted by [/mob/living/silicon/robot]
 /// Traits applied to a silicon mob by their module.
 #define MODULE_TRAIT "module_trait"
@@ -220,3 +230,6 @@
 #define FROM_CHAMELEON "from_chameleon"
 /// Source for innate toggleable silicon HUDs
 #define SILICON_HUD_TRAIT "silicon_hud"
+
+/// Trait added by a xenobio console
+#define XENOBIO_CONSOLE_TRAIT "xenobio_console_trait"

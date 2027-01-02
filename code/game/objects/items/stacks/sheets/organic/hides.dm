@@ -4,9 +4,11 @@
 	abstract_type = /obj/item/stack/sheet/animalhide
 	name = "hide"
 	desc = "Something went wrong."
+	icon = 'icons/obj/stacks/organic.dmi'
 	icon_state = "sheet-hide"
 	inhand_icon_state = "sheet-hide"
-	icon = 'icons/obj/stacks/organic.dmi'
+	pickup_sound = 'sound/items/handling/materials/skin_pick_up.ogg'
+	drop_sound = 'sound/items/handling/materials/skin_drop.ogg'
 	novariants = TRUE
 	merge_type = /obj/item/stack/sheet/animalhide
 
@@ -146,7 +148,7 @@
 
 //Step one to make leather - dehairing
 
-/obj/item/stack/sheet/animalhide/attackby(obj/item/W, mob/user, params)
+/obj/item/stack/sheet/animalhide/attackby(obj/item/W, mob/user, list/modifiers)
 	if(W.get_sharpness())
 		playsound(loc, 'sound/weapons/slice.ogg', 50, 1, -1)
 		user.visible_message("[user] starts cutting hair off \the [src].", span_notice("You start cutting the hair off \the [src]..."), span_italics("You hear the sound of a knife rubbing against flesh."))

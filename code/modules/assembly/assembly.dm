@@ -9,8 +9,8 @@
 	throwforce = 2
 	throw_speed = 3
 	throw_range = 7
-	drop_sound = 'sound/items/handling/component_drop.ogg'
-	pickup_sound = 'sound/items/handling/component_pickup.ogg'
+	drop_sound = 'sound/items/handling/component/component_drop.ogg'
+	pickup_sound = 'sound/items/handling/component/component_pickup.ogg'
 
 	var/is_position_sensitive = FALSE	//set to true if the device has different icons for each position.
 										//This will prevent things such as visible lasers from facing the incorrect direction when transformed by assembly_holder's update_icon()
@@ -108,7 +108,7 @@
 		return
 	. = ..()
 
-/obj/item/assembly/attackby(obj/item/W, mob/user, params)
+/obj/item/assembly/attackby(obj/item/W, mob/user, list/modifiers)
 	if(isassembly(W))
 		var/obj/item/assembly/new_assembly = W
 

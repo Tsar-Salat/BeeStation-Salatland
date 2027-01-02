@@ -44,13 +44,14 @@
 /datum/surgery_step/incise_heart/success(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, datum/surgery/surgery, default_display_results = FALSE)
 	if(ishuman(target))
 		var/mob/living/carbon/human/target_human = target
-		if (!HAS_TRAIT(target_human, TRAIT_NOBLOOD))
+		if (target_human.can_bleed())
+			var/blood_name = target_human.get_bloodtype()?.get_blood_name() || "Blood"
 			display_results(
 				user,
 				target,
-				span_notice("Blood pools around the incision in [target_human]'s heart."),
-				span_notice("Blood pools around the incision in [target_human]'s heart."),
-				span_notice("Blood pools around the incision in [target_human]'s heart."),
+				span_notice("[blood_name] pools around the incision in [target_human]'s heart."),
+				span_notice("[blood_name] pools around the incision in [target_human]'s heart."),
+				span_notice("[blood_name] pools around the incision in [target_human]'s heart."),
 			)
 			target_human.add_bleeding(BLEED_DEEP_WOUND)
 			target_human.adjustBruteLoss(10)
@@ -94,9 +95,11 @@
 
 /datum/surgery_step/coronary_bypass/success(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, datum/surgery/surgery, default_display_results = FALSE)
 	target.setOrganLoss(ORGAN_SLOT_HEART, 60)
-	var/obj/item/organ/heart/heart = target.get_organ_slot(ORGAN_SLOT_HEART)
-	if(heart)	//slightly worrying if we lost our heart mid-operation, but that's life
-		heart.operated = TRUE
+	var/obj/item/organ/heart/target_heart = target.get_organ_slot(ORGAN_SLOT_HEART)
+	if(target_heart) //slightly worrying if we lost our heart mid-operation, but that's life
+		target_heart.operated = TRUE
+		if(target_heart.organ_flags & ORGAN_EMP)
+			target_heart.organ_flags &= ~ORGAN_EMP
 	display_results(
 		user,
 		target,

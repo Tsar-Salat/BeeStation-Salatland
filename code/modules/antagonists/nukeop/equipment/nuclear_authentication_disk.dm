@@ -5,8 +5,8 @@
 	lefthand_file = 'icons/mob/inhands/equipment/idcards_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/equipment/idcards_righthand.dmi'
 	icon_state = "datadisk0"
-	drop_sound = 'sound/items/handling/disk_drop.ogg'
-	pickup_sound =  'sound/items/handling/disk_pickup.ogg'
+	drop_sound = 'sound/items/handling/disk/disk_drop.ogg'
+	pickup_sound =  'sound/items/handling/disk/disk_pickup.ogg'
 
 /obj/item/disk/nuclear
 	name = "nuclear authentication disk"
@@ -83,7 +83,18 @@
 	if(isobserver(user) || HAS_MIND_TRAIT(user, TRAIT_DISK_VERIFIER))
 		. += span_warning("The serial numbers on [src] are incorrect.")
 
-/obj/item/disk/nuclear/attackby(obj/item/I, mob/living/user, params)
+/*
+ * You can't accidentally eat the nuke disk, bro
+ */
+/obj/item/disk/nuclear/on_accidental_consumption(mob/living/carbon/M, mob/living/carbon/user, obj/item/source_item, discover_after = TRUE)
+	M.visible_message(
+		span_warning("[M] looks like [M.p_theyve()] just bitten into something important."),
+		span_warning("Wait, is this the nuke disk?")
+	)
+
+	return discover_after
+
+/obj/item/disk/nuclear/attackby(obj/item/I, mob/living/user, list/modifiers)
 	if(istype(I, /obj/item/claymore/highlander) && !fake)
 		var/obj/item/claymore/highlander/H = I
 		if(H.nuke_disk)

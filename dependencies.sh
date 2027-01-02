@@ -14,10 +14,10 @@ export RUST_VERSION=1.89
 export RUST_G_VERSION=6.0.1
 
 #node version
-export NODE_VERSION_LTS=22.11.0
+export NODE_VERSION_LTS=26.15.1
 
 # SpacemanDMM git tag
-export SPACEMAN_DMM_VERSION=suite-1.11
+export SPACEMAN_DMM_VERSION=suite-1.12
 
 # Python version for mapmerge and other tools
 export PYTHON_VERSION=3.11.2

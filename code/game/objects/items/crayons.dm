@@ -23,16 +23,16 @@
 	desc = "A colourful crayon. Looks tasty. Mmmm..."
 	icon = 'icons/obj/crayons.dmi'
 	icon_state = "crayonred"
+	w_class = WEIGHT_CLASS_TINY
+	attack_verb_continuous = list("attacks", "colours")
+	attack_verb_simple = list("attack", "colour")
+	grind_results = list()
 
 	var/icon_capped
 	var/icon_uncapped
 	var/use_overlays = FALSE
 
 	var/crayon_color = "red"
-	w_class = WEIGHT_CLASS_TINY
-	attack_verb_continuous = list("attacks", "colours")
-	attack_verb_simple = list("attack", "colour")
-	grind_results = list()
 	var/paint_color = COLOR_RED //RGB
 
 	var/drawtype
@@ -96,7 +96,8 @@
 
 /obj/item/toy/crayon/set_painting_tool_color(chosen_color)
 	. = ..()
-	paint_color = chosen_color
+	// Ends up in paper style attributes, so never trust it to be a colour
+	paint_color = sanitize_hexcolor(chosen_color)
 	update_appearance()
 
 /obj/item/toy/crayon/proc/refill()
@@ -162,12 +163,14 @@
 		ui = new(user, src, "Crayon")
 		ui.open()
 
-/obj/item/toy/crayon/spraycan/AltClick(mob/user)
-	if(has_cap && user.canUseTopic(src, BE_CLOSE, NO_DEXTERITY, FALSE, TRUE))
-		is_capped = !is_capped
-		to_chat(user, span_notice("The cap on [src] is now [is_capped ? "on" : "off"]."))
-		update_icon()
-		ui_update()
+/obj/item/toy/crayon/spraycan/click_alt(mob/user)
+	if(!has_cap)
+		return CLICK_ACTION_BLOCKING
+	is_capped = !is_capped
+	balloon_alert(user, is_capped ? "capped" : "cap removed")
+	update_icon()
+	ui_update()
+	return CLICK_ACTION_SUCCESS
 
 /obj/item/toy/crayon/proc/staticDrawables()
 
@@ -264,11 +267,17 @@
 	var/static/regex/crayon_r = new /regex(@"[^\w!?,.=%#&+\/\-]")
 	return replacetext(LOWER_TEXT(text), crayon_r, "")
 
-/obj/item/toy/crayon/afterattack(atom/target, mob/user, proximity, params)
-	. = ..()
-	if(!proximity || !check_allowed_items(target))
-		return
+/obj/item/toy/crayon/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
+	if(!check_allowed_items(interacting_with) || !can_use_on(interacting_with, user, modifiers))
+		return NONE
+	use_on(interacting_with, user, modifiers)
+	return ITEM_INTERACT_SUCCESS
 
+/obj/item/toy/crayon/proc/can_use_on(atom/target, mob/user, list/modifiers)
+	return isturf(target) || istype(target, /obj/effect/decal)
+
+/// Attempts to color the target. Returns how many charges were used.
+/obj/item/toy/crayon/proc/use_on(atom/target, mob/user, list/modifiers)
 	if(is_capped)
 		return
 
@@ -338,7 +347,6 @@
 			else
 				graf_rot = 0
 
-	var/list/modifiers = params2list(params)
 	var/clickx
 	var/clicky
 
@@ -408,7 +416,7 @@
 		fraction /= affected_turfs.len
 	for(var/t in affected_turfs)
 		reagents.expose(t, TOUCH, fraction * volume_multiplier)
-		reagents.trans_to(t, ., volume_multiplier, transfered_by = user)
+		reagents.trans_to(t, ., volume_multiplier, transferred_by = user)
 	check_empty(user)
 
 /obj/item/toy/crayon/attack(mob/M, mob/user)
@@ -419,7 +427,7 @@
 			return
 		var/fraction = min(eaten / reagents.total_volume, 1)
 		reagents.expose(M, INGEST, fraction * volume_multiplier)
-		reagents.trans_to(M, eaten, volume_multiplier, transfered_by = user)
+		reagents.trans_to(M, eaten, volume_multiplier, transferred_by = user)
 		// check_empty() is called during afterattack
 	else
 		..()
@@ -506,9 +514,9 @@
 	dye_color = DYE_RAINBOW
 	charges = -1
 
-/obj/item/toy/crayon/rainbow/afterattack(atom/target, mob/user, proximity, params)
+/obj/item/toy/crayon/rainbow/use_on(atom/target, mob/user, list/modifiers)
 	set_painting_tool_color(rgb(rand(0,255), rand(0,255), rand(0,255)))
-	. = ..()
+	return ..()
 
 /*
  * Crayon Box
@@ -523,7 +531,7 @@
 	custom_price = 15
 
 /obj/item/storage/crayons/Initialize(mapload)
-	create_storage(canhold = list(/obj/item/toy/crayon))
+	create_storage(canhold = list(/obj/item/toy/crayon), canthold = list(/obj/item/toy/crayon/spraycan, /obj/item/toy/crayon/mime, /obj/item/toy/crayon/rainbow))
 	return ..()
 
 /obj/item/storage/crayons/PopulateContents()
@@ -540,21 +548,6 @@
 	. = ..()
 	for(var/obj/item/toy/crayon/crayon in contents)
 		. += mutable_appearance('icons/obj/crayons.dmi', crayon.crayon_color)
-
-/obj/item/storage/crayons/attackby(obj/item/W, mob/user, params)
-	if(istype(W, /obj/item/toy/crayon))
-		var/obj/item/toy/crayon/C = W
-		switch(C.crayon_color)
-			if("mime")
-				to_chat(usr, "This crayon is too sad to be contained in this box.")
-				return
-			if("rainbow")
-				to_chat(usr, "This crayon is too powerful to be contained in this box.")
-				return
-		if(istype(W, /obj/item/toy/crayon/spraycan))
-			to_chat(user, "Spraycans are not crayons.")
-			return
-	return ..()
 
 /obj/item/storage/crayons/attack_self(mob/user)
 	. = ..()
@@ -598,6 +591,7 @@
 
 	pre_noise = TRUE
 	post_noise = FALSE
+	interaction_flags_click = NEED_DEXTERITY|NEED_HANDS|ALLOW_RESTING
 
 	var/static/list/spraycan_touch_normally
 
@@ -615,28 +609,25 @@
 
 
 /obj/item/toy/crayon/spraycan/suicide_act(mob/living/user)
-	var/mob/living/carbon/human/H = user
 	if(is_capped || !actually_paints)
 		user.visible_message(span_suicide("[user] shakes up [src] with a rattle and lifts it to [user.p_their()] mouth, but nothing happens!"))
 		user.say("MEDIOCRE!!", forced="spraycan suicide")
 		return SHAME
-	else
-		user.visible_message(span_suicide("[user] shakes up [src] with a rattle and lifts it to [user.p_their()] mouth, spraying paint across [user.p_their()] teeth!"))
-		user.say("WITNESS ME!!", forced="spraycan suicide")
-		if(pre_noise || post_noise)
-			playsound(src, 'sound/effects/spray.ogg', 5, TRUE, 5)
-		if(can_change_colour)
-			set_painting_tool_color(COLOR_SILVER)
-		update_icon()
-		if(actually_paints)
-			H.lip_style = "spray_face"
-			H.lip_color = paint_color
-			H.update_body()
-		var/used = use_charges(user, 10, FALSE)
-		var/fraction = min(1, used / reagents.maximum_volume)
-		reagents.expose(user, VAPOR, fraction * volume_multiplier)
-		reagents.trans_to(user, used, volume_multiplier, transfered_by = user)
-		return OXYLOSS
+
+	user.visible_message(span_suicide("[user] shakes up [src] with a rattle and lifts it to [user.p_their()] mouth, spraying paint across [user.p_their()] teeth!"))
+	user.say("WITNESS ME!!", forced="spraycan suicide")
+	if(pre_noise || post_noise)
+		playsound(src, 'sound/effects/spray.ogg', 5, TRUE, 5)
+	if(can_change_colour)
+		set_painting_tool_color(COLOR_SILVER)
+	update_icon()
+	if(actually_paints)
+		user.AddComponent(/datum/component/face_decal, "spray", list("" = BODY_ADJ_LAYER), paint_color)
+	var/used = use_charges(user, 10, FALSE)
+	var/fraction = min(1, used / reagents.maximum_volume)
+	reagents.expose(user, VAPOR, fraction * volume_multiplier)
+	reagents.trans_to(user, used, volume_multiplier, transferred_by = user)
+	return OXYLOSS
 
 /obj/item/toy/crayon/spraycan/Initialize(mapload)
 	. = ..()
@@ -652,16 +643,54 @@
 		. += "It has [charges_left] use\s left."
 	else
 		. += "It is empty."
-	. += span_notice("Alt-click [src] to [ is_capped ? "take the cap off" : "put the cap on"].")
+	. += span_notice("Alt-click [src] to [ is_capped ? "take the cap off" : "put the cap on"]. Right-click a colored object to match its existing color.")
 
-/obj/item/toy/crayon/spraycan/afterattack(atom/target, mob/user, proximity, params)
-	if(!proximity)
-		return ..()
+/obj/item/toy/crayon/spraycan/add_context_self(datum/screentip_context/context, mob/user)
+	if(has_cap)
+		context.add_alt_click_action("[is_capped ? "Take cap off" : "Put cap on"]")
+
+/obj/item/toy/crayon/spraycan/add_context_interaction(datum/screentip_context/context, mob/user, atom/target)
+	if(target == src)
+		return
 
 	if(is_capped)
-		if(is_type_in_typecache(target, spraycan_touch_normally) || target.atom_storage)
-			return ..()
-		to_chat(user, span_warning("Take the cap off first!"))
+		context.add_left_click_action("Spray", "capped", FALSE)
+		context.add_right_click_action("Match colour", "capped", FALSE)
+		return
+
+	if(charges != -1 && !charges_left)
+		context.add_left_click_action("Spray", "empty", FALSE)
+		context.add_right_click_action("Match colour", "empty", FALSE)
+		return
+
+	var/handled_secondary = FALSE
+	if(isbodypart(target) && actually_paints)
+		var/obj/item/bodypart/limb = target
+		if(!IS_ORGANIC_LIMB(limb))
+			context.add_right_click_action("Restyle limb")
+			handled_secondary = TRUE
+	if(!handled_secondary)
+		context.add_right_click_action("Match colour")
+
+	if(iscarbon(target))
+		context.add_left_click_action("Spray in face")
+	else if(isobj(target) && !(target.flags_1 & UNPAINTABLE_1))
+		context.add_left_click_action("Coat with paint")
+	else if(isValidSurface(target))
+		context.add_left_click_action("Draw [drawtype]")
+
+/obj/item/toy/crayon/spraycan/can_use_on(atom/target, mob/user, list/modifiers)
+	if(iscarbon(target))
+		return TRUE
+	if(is_capped && (is_type_in_typecache(target, spraycan_touch_normally) || HAS_TRAIT(target, TRAIT_COMBAT_MODE_SKIP_INTERACTION)))
+		return FALSE
+	if(isobj(target) && !(target.flags_1 & UNPAINTABLE_1))
+		return TRUE
+	return ..()
+
+/obj/item/toy/crayon/spraycan/use_on(atom/target, mob/user, list/modifiers)
+	if(is_capped)
+		balloon_alert(user, "take the cap off first!")
 		return
 
 	if(check_empty(user))
@@ -682,10 +711,8 @@
 			C.set_confusion_if_lower(3 SECONDS)
 			C.Paralyze(60)
 		if(ishuman(C) && actually_paints)
-			var/mob/living/carbon/human/H = C
-			H.lip_style = "spray_face"
-			H.lip_color = paint_color
-			H.update_body()
+			var/mob/living/carbon/human/human_target = C
+			human_target.AddComponent(/datum/component/face_decal, "spray", list("" = BODY_ADJ_LAYER), paint_color)
 
 		. = use_charges(user, 10, FALSE)
 		var/fraction = min(1, . / reagents.maximum_volume)
@@ -725,7 +752,7 @@
 			return FALSE
 		var/fraction = min(1, . / reagents.maximum_volume)
 		reagents.expose(target, TOUCH, fraction * volume_multiplier)
-		reagents.trans_to(target, ., volume_multiplier, transfered_by = user)
+		reagents.trans_to(target, ., volume_multiplier, transferred_by = user)
 
 		if(pre_noise || post_noise)
 			playsound(user.loc, 'sound/effects/spray.ogg', 5, 1, 5)
@@ -734,12 +761,46 @@
 
 	. = ..()
 
-/obj/item/toy/crayon/spraycan/attackby_storage_insert(datum/component/storage, atom/storage_holder, mob/user)
-	return is_capped
-
 /obj/item/toy/crayon/spraycan/update_icon_state()
 	icon_state = is_capped ? icon_capped : icon_uncapped
 	return ..()
+
+/obj/item/toy/crayon/spraycan/interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
+	if(is_capped)
+		if(!interacting_with.color)
+			return NONE
+		balloon_alert(user, "take the cap off first!")
+		return ITEM_INTERACT_BLOCKING
+	if(check_empty(user))
+		return ITEM_INTERACT_BLOCKING
+
+	if(isbodypart(interacting_with) && actually_paints)
+		var/obj/item/bodypart/limb = interacting_with
+		if(!IS_ORGANIC_LIMB(limb))
+			var/list/skins = list()
+			var/static/list/style_list_icons = list(
+				"standard" = 'icons/mob/augmentation/augments.dmi',
+				"engineer" = 'icons/mob/augmentation/augments_engineer.dmi',
+				"security" = 'icons/mob/augmentation/augments_security.dmi',
+				"mining" = 'icons/mob/augmentation/augments_mining.dmi'
+			)
+			for(var/skin_option in style_list_icons)
+				var/image/part_image = image(icon = style_list_icons[skin_option], icon_state = "[limb.limb_id]_[limb.body_zone]")
+				if(limb.aux_zone) //Hands
+					part_image.overlays += image(icon = style_list_icons[skin_option], icon_state = "[limb.limb_id]_[limb.aux_zone]")
+				skins += list("[skin_option]" = part_image)
+			var/choice = show_radial_menu(user, src, skins, require_near = TRUE)
+			if(choice && (use_charges(user, 5, requires_full = FALSE) == 5))
+				playsound(user.loc, 'sound/effects/spray.ogg', 5, TRUE, 5)
+				limb.change_appearance(style_list_icons[choice], greyscale = FALSE)
+			return ITEM_INTERACT_SUCCESS
+	if(interacting_with.color)
+		paint_color = interacting_with.color
+		to_chat(user, span_notice("You adjust the color of [src] to match [interacting_with]."))
+		update_appearance()
+		return ITEM_INTERACT_BLOCKING
+	to_chat(user, span_warning("[interacting_with] is not colorful enough, you can't match that color!"))
+	return ITEM_INTERACT_BLOCKING
 
 /obj/item/toy/crayon/spraycan/update_overlays()
 	. = ..()
@@ -753,7 +814,7 @@
 	desc = "A metallic container containing shiny synthesised paint."
 	charges = -1
 
-/obj/item/toy/crayon/spraycan/borg/afterattack(atom/target,mob/user,proximity, params)
+/obj/item/toy/crayon/spraycan/borg/use_on(atom/target, mob/user, list/modifiers)
 	var/diff = ..()
 	if(!iscyborg(user))
 		to_chat(user, span_notice("How did you get this?"))

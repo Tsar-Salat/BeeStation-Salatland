@@ -21,7 +21,7 @@
 		MECHA_POWER = 1,
 		MECHA_ARMOR = 1,
 	)
-	step_energy_drain = 4
+	step_energy_drain = 40 WATT
 	color = "#87878715"
 
 
@@ -46,5 +46,5 @@
 	cell = new /obj/item/stock_parts/cell/hyper(src)
 	scanmod = new /obj/item/stock_parts/scanning_module/phasic(src)
 	capacitor = new /obj/item/stock_parts/capacitor/super(src)
-	servo = new /obj/item/stock_parts/manipulator/pico(src)
+	manipulator = new /obj/item/stock_parts/manipulator/pico(src)
 	update_part_values()

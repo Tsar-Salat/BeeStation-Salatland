@@ -4,9 +4,7 @@
 /obj/item/assembly/mousetrap,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/blood/old,
-/obj/machinery/light/small{
-	dir = 1
-	},
+/obj/machinery/light/small/directional/north,
 /turf/open/floor/plating,
 /area/template_noop)
 "d" = (
@@ -27,7 +25,7 @@
 /turf/open/floor/plating,
 /area/template_noop)
 "h" = (
-/obj/item/reagent_containers/food/snacks/cheesewedge,
+/obj/item/food/cheese/wedge,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating,
 /area/template_noop)

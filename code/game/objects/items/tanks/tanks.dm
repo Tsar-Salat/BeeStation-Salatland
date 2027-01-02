@@ -1,4 +1,5 @@
-#define TTV_NO_CASING_MOD 0.25
+#define TTV_NO_CASING_MOD 0.75
+#define TTV_EXPLOSION_DELAY (5 SECONDS)
 #define REACTIONS_BEFORE_EXPLOSION 3
 /// How much time (in seconds) is assumed to pass while assuming air. Used to scale overpressure/overtemp damage when assuming air.
 #define ASSUME_AIR_DT_FACTOR 1
@@ -12,11 +13,18 @@
 	slot_flags = ITEM_SLOT_BACK
 	worn_icon = 'icons/mob/clothing/back.dmi' //since these can also get thrown into suit storage slots. if something goes on the belt, set this to null.
 	hitsound = 'sound/weapons/smash.ogg'
+	pickup_sound = 'sound/items/handling/gas_tank/gas_tank_pick_up.ogg'
+	drop_sound = 'sound/items/handling/gas_tank/gas_tank_drop.ogg'
 	pressure_resistance = ONE_ATMOSPHERE * 5
+
 	force = 10
 	throwforce = 10
 	throw_speed = 1
 	throw_range = 4
+	stamina_damage = 55
+	stamina_cost = 23
+	stamina_critical_chance = 10
+
 	custom_materials = list(/datum/material/iron = 500)
 	actions_types = list(/datum/action/item_action/set_internals)
 	armor_type = /datum/armor/item_tank
@@ -33,12 +41,38 @@
 	var/excited = TRUE
 	/// Mob that is currently breathing from the tank.
 	var/mob/living/carbon/breathing_mob = null
-
+	/// Progress bar showing how much volume is in the tank when equipped.
+	var/datum/progressbar/volume_bar
+	/// If we're currently exploding or not. If TRUE, gas does not leak
+	var/currently_exploding = FALSE
+	/// The range of our explosion when we deconstruct() is called
+	var/explosion_range
+	/// Our explosion cap
+	var/explosion_cap_modifier = 1
 
 /datum/armor/item_tank
 	bomb = 10
 	fire = 80
 	acid = 30
+
+/obj/item/tank/Initialize(mapload)
+	. = ..()
+
+	air_contents = new(volume) //liters
+	air_contents.temperature = T20C
+
+	populate_gas()
+
+	START_PROCESSING(SSobj, src)
+
+/obj/item/tank/proc/populate_gas()
+	return
+
+/obj/item/tank/Destroy()
+	STOP_PROCESSING(SSobj, src)
+	QDEL_NULL(volume_bar)
+	air_contents = null
+	return ..()
 
 /obj/item/tank/dropped(mob/living/user, silent)
 	. = ..()
@@ -60,10 +94,15 @@
 /// Called by carbons after they connect the tank to their breathing apparatus.
 /obj/item/tank/proc/after_internals_opened(mob/living/carbon/carbon_target)
 	breathing_mob = carbon_target
+	playsound(loc, 'sound/items/internals/internals_on.ogg', 15, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
+	var/pressure_on_open = air_contents.return_pressure() //we start off "full" when we toggle, and count down from there.
+	volume_bar = new(carbon_target, pressure_on_open, src, pressure_on_open)
 
 /// Called by carbons after they disconnect the tank from their breathing apparatus.
 /obj/item/tank/proc/after_internals_closed(mob/living/carbon/carbon_target)
 	breathing_mob = null
+	playsound(loc, 'sound/items/internals/internals_off.ogg', 15, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
+	QDEL_NULL(volume_bar)
 
 /// Attempts to toggle the mob's internals on or off using this tank. Returns TRUE if successful.
 /obj/item/tank/proc/toggle_internals(mob/living/carbon/mob_target)
@@ -71,25 +110,6 @@
 
 /obj/item/tank/ui_action_click(mob/user)
 	toggle_internals(user)
-
-/obj/item/tank/Initialize(mapload)
-	. = ..()
-
-	air_contents = new(volume) //liters
-	air_contents.temperature = T20C
-
-	populate_gas()
-
-	START_PROCESSING(SSobj, src)
-
-/obj/item/tank/proc/populate_gas()
-	return
-
-/obj/item/tank/Destroy()
-	UnregisterSignal(air_contents, COMSIG_GASMIX_MERGED)
-	air_contents = null
-	STOP_PROCESSING(SSobj, src)
-	return ..()
 
 /obj/item/tank/examine(mob/user)
 	var/obj/icon = src
@@ -134,10 +154,10 @@
 	user.visible_message(span_suicide("[user] is putting [src]'s valve to [user.p_their()] lips! It looks like [user.p_theyre()] trying to commit suicide!"))
 	playsound(loc, 'sound/effects/spray.ogg', 10, 1, -3)
 	if (!QDELETED(human_user) && air_contents && air_contents.return_pressure() >= 1000)
-		for(var/obj/item/W in human_user)
-			human_user.dropItemToGround(W)
+		for(var/obj/item/to_drop in human_user.get_equipped_items(INCLUDE_POCKETS | INCLUDE_ACCESSORIES | INCLUDE_HELD))
+			human_user.dropItemToGround(to_drop)
 			if(prob(50))
-				step(W, pick(GLOB.alldirs))
+				step(to_drop, pick(GLOB.alldirs))
 		ADD_TRAIT(human_user, TRAIT_DISFIGURED, TRAIT_GENERIC)
 		human_user.add_bleeding(BLEED_CRITICAL)
 		human_user.gib_animation()
@@ -149,7 +169,7 @@
 
 	return BRUTELOSS
 
-/obj/item/tank/attackby(obj/item/W, mob/user, params)
+/obj/item/tank/attackby(obj/item/W, mob/user, list/modifiers)
 	add_fingerprint(user)
 	return ..()
 
@@ -251,6 +271,10 @@
 /obj/item/tank/process(delta_time)
 	if(!air_contents)
 		return
+	if(!QDELETED(volume_bar))
+		volume_bar.update(air_contents.return_pressure())
+	if(currently_exploding)
+		return
 
 	//Allow for reactions
 	excited = (excited | air_contents.react(src))
@@ -261,7 +285,7 @@
 		STOP_PROCESSING(SSobj, src)
 	excited = FALSE
 
-	if(QDELETED(src) || !air_contents || !leaking)
+	if(QDELETED(src) || !air_contents || !leaking || currently_exploding)
 		return
 	var/atom/location = loc
 	if(!location)
@@ -321,20 +345,38 @@
 	/// Handle fragmentation
 	var/pressure = air_contents.return_pressure()
 	if(pressure > TANK_FRAGMENT_PRESSURE)
-		var/explosion_mod = 1
 		if(!istype(loc, /obj/item/transfer_valve))
 			log_bomber(details = "[src.fingerprintslast] was the last key to touch", bomb = src, additional_details = ", which ruptured explosively")
-		else if(!istype(src.loc?.loc, /obj/machinery/syndicatebomb))
-			explosion_mod = TTV_NO_CASING_MOD
+
+		if(isnull(get(loc, /obj/machinery/syndicatebomb)))
+			explosion_cap_modifier = TTV_NO_CASING_MOD
+
 		//Give the gas a chance to build up more pressure through reacting
 		for(var/i in 1 to REACTIONS_BEFORE_EXPLOSION)
 			air_contents.react(src)
 		pressure = air_contents.return_pressure()
-		var/range = (pressure-TANK_FRAGMENT_PRESSURE)/TANK_FRAGMENT_SCALE
-
-		explosion(location, round(range*0.25), round(range*0.5), round(range), round(range*1.5), cap_modifier = explosion_mod)
+		explosion_range = (pressure - TANK_FRAGMENT_PRESSURE) / TANK_FRAGMENT_SCALE
 	return ..()
 
+/obj/item/tank/deconstruct(disassembled)
+	if(isnull(explosion_range))
+		return ..()
+
+	var/atom/outer_container = src
+	while(outer_container.loc && !isturf(outer_container.loc))
+		outer_container = outer_container.loc
+
+	outer_container.Shake(8, 8, TTV_EXPLOSION_DELAY)
+	outer_container.balloon_alert_to_viewers("rumbles!")
+	playsound(src, 'sound/effects/pressure_rumble.ogg', 100)
+	addtimer(CALLBACK(src, PROC_REF(finish_explosion)), TTV_EXPLOSION_DELAY)
+	currently_exploding = TRUE
+
+/obj/item/tank/proc/finish_explosion()
+	explosion(src, round(explosion_range*0.25), round(explosion_range*0.5), round(explosion_range), round(explosion_range*1.5), cap_modifier = explosion_cap_modifier)
+	qdel(src)
+
 #undef TTV_NO_CASING_MOD
+#undef TTV_EXPLOSION_DELAY
 #undef REACTIONS_BEFORE_EXPLOSION
 #undef ASSUME_AIR_DT_FACTOR

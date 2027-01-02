@@ -26,10 +26,10 @@
 	var/glass_amount = 1
 	var/mutable_appearance/crack_overlay
 	var/real_explosion_block	//ignore this, just use explosion_block
-	var/breaksound = "shatter"
-	var/knocksound = 'sound/effects/glassknock.ogg'
-	var/bashsound = 'sound/effects/glassbash.ogg'
-	var/hitsound = 'sound/effects/glasshit.ogg'
+	var/breaksound = /datum/sound_effect/shatter
+	var/knocksound = 'sound/effects/glass/glassknock.ogg'
+	var/bashsound = 'sound/effects/glass/glassbash.ogg'
+	var/hitsound = 'sound/effects/glass/glasshit.ogg'
 	flags_ricochet = RICOCHET_HARD
 	ricochet_chance_mod = 0.4
 	/// If we added a leaning component to ourselves
@@ -98,7 +98,7 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/structure/window)
 	if (flags_1 & ON_BORDER_1)
 		AddElement(/datum/element/connect_loc, loc_connections)
 
-/obj/structure/window/MouseDrop_T(atom/dropping, mob/user, params)
+/obj/structure/window/mouse_drop_receive(atom/dropping, mob/user, params)
 	. = ..()
 	if (flags_1 & ON_BORDER_1)
 		return
@@ -185,10 +185,10 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/structure/window)
 	playsound(src, knocksound, 50, 1)
 	return COMPONENT_CANCEL_ATTACK_CHAIN
 
-/obj/structure/window/attack_hulk(mob/living/carbon/human/user, does_attack_animation = 0)
+/obj/structure/window/attack_hulk(mob/living/carbon/human/user)
 	if(!can_be_reached(user))
-		return 1
-	. = ..()
+		return FALSE
+	return ..()
 
 /obj/structure/window/attack_hand(mob/living/user, list/modifiers)
 	. = ..()
@@ -210,12 +210,12 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/structure/window)
 /obj/structure/window/attack_paw(mob/user)
 	return attack_hand(user)
 
-/obj/structure/window/attack_generic(mob/user, damage_amount = 0, damage_type = BRUTE, damage_flag = 0, sound_effect = 1)	//used by attack_alien, attack_animal, and attack_slime
+/obj/structure/window/attack_generic(mob/user, damage_amount = 0, damage_type = BRUTE, damage_flag = 0, sound_effect = 1)	//used by attack_alien, attack_animal
 	if(!can_be_reached(user))
 		return
 	..()
 
-/obj/structure/window/attackby(obj/item/I, mob/living/user, params)
+/obj/structure/window/attackby(obj/item/I, mob/living/user, list/modifiers)
 	if(!can_be_reached(user))
 		return TRUE //skip the afterattack
 
@@ -348,6 +348,12 @@ CREATION_TEST_IGNORE_SUBTYPES(/obj/structure/window)
 	update_nearby_icons()
 	. = ..()
 	local_turf.air_update_turf(TRUE, FALSE)
+
+/obj/structure/window/wash(clean_types)
+	. = ..()
+	for(var/obj/effect/decal/cleanable/splatter in src)
+		if(splatter.wash(clean_types))
+			. |= COMPONENT_CLEANED
 
 
 /obj/structure/window/Move()
@@ -800,7 +806,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/depleteduranium/corner/unancho
 	can_atmos_pass = ATMOS_PASS_YES
 	resistance_flags = FLAMMABLE
 	armor_type = /datum/armor/none
-	knocksound = "pageturn"
+	knocksound = /datum/sound_effect/page_turn
 	bashsound = 'sound/weapons/slashmiss.ogg'
 	breaksound = 'sound/items/poster_ripped.ogg'
 	hitsound = 'sound/weapons/slashmiss.ogg'

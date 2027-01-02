@@ -4,7 +4,7 @@
 	category = PREFERENCE_CATEGORY_FEATURES
 	main_feature_name = "Screen Style"
 	should_generate_icons = TRUE
-	relevant_mutant_bodypart = "ipc_screen"
+	relevant_organ = /obj/item/organ/ipc_screen
 
 /datum/preference/choiced/ipc_screen/init_possible_values()
 	return assoc_to_keys_features(GLOB.ipc_screens_list)
@@ -27,7 +27,7 @@
 	return icon_with_screen
 
 /datum/preference/choiced/ipc_screen/apply_to_human(mob/living/carbon/human/target, value)
-	target.dna.features["ipc_screen"] = value
+	target.dna.features[FEATURE_IPC_SCREEN] = value
 
 /datum/preference/choiced/ipc_screen/compile_constant_data()
 	var/list/data = ..()
@@ -40,8 +40,8 @@
 	db_key = "feature_ipc_screen_color"
 	preference_type = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_SUPPLEMENTAL_FEATURES
-	relevant_mutant_bodypart = "ipc_antenna"
-	priority = PREFERENCE_PRIORITY_EYE_COLOR
+	relevant_organ = /obj/item/organ/ipc_screen
+	priority = PREFERENCE_PRIORITY_BODY_TYPE
 
 /datum/preference/color/ipc_screen_color/apply_to_human(mob/living/carbon/human/target, value)
 	if(!isipc(target))
@@ -51,7 +51,6 @@
 	if (istype(eyes_organ))
 		if (!initial(eyes_organ.eye_color_left))
 			eyes_organ.eye_color_left = value
-		eyes_organ.old_eye_color_left = value
 
 /datum/preference/color/ipc_screen_color/create_default_value()
 	return COLOR_WHITE
@@ -62,7 +61,7 @@
 	category = PREFERENCE_CATEGORY_FEATURES
 	main_feature_name = "Antenna Style"
 	should_generate_icons = TRUE
-	relevant_mutant_bodypart = "ipc_antenna"
+	relevant_organ = /obj/item/organ/ipc_antenna
 
 /datum/preference/choiced/ipc_antenna/init_possible_values()
 	return assoc_to_keys_features(GLOB.ipc_antennas_list)
@@ -87,7 +86,7 @@
 	return icon_with_antennae
 
 /datum/preference/choiced/ipc_antenna/apply_to_human(mob/living/carbon/human/target, value)
-	target.dna.features["ipc_antenna"] = value
+	target.dna.features[FEATURE_IPC_ANTENNA] = value
 
 /datum/preference/choiced/ipc_antenna/compile_constant_data()
 	var/list/data = ..()
@@ -100,8 +99,8 @@
 	db_key = "feature_ipc_antenna_color"
 	preference_type = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_SUPPLEMENTAL_FEATURES
-	relevant_mutant_bodypart = "ipc_antenna"
-	priority = PREFERENCE_PRIORITY_HAIR_COLOR
+	relevant_organ = /obj/item/organ/ipc_antenna
+	priority = PREFERENCE_PRIORITY_BODY_TYPE
 
 /datum/preference/color/ipc_antenna_color/apply_to_human(mob/living/carbon/human/target, value)
 	if(!isipc(target))
@@ -117,7 +116,10 @@
 	category = PREFERENCE_CATEGORY_FEATURES
 	main_feature_name = "Chassis Style"
 	should_generate_icons = TRUE
-	relevant_mutant_bodypart = "ipc_chassis"
+	priority = PREFERENCE_PRIORITY_BODYPARTS
+
+/datum/preference/choiced/ipc_chassis/has_relevant_feature(datum/preferences/preferences)
+	return current_species_has_savekey(preferences)
 
 /datum/preference/choiced/ipc_chassis/init_possible_values()
 	return assoc_to_keys_features(GLOB.ipc_chassis_list)
@@ -144,3 +146,6 @@
 
 /datum/preference/choiced/ipc_chassis/apply_to_human(mob/living/carbon/human/target, value)
 	target.dna.features["ipc_chassis"] = value
+	if(isipc(target))
+		var/datum/species/ipc/ipc_species = target.dna.species
+		ipc_species.apply_chassis(target)

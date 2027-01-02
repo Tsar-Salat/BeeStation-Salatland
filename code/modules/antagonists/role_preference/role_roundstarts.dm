@@ -19,9 +19,8 @@
 	var/obj/item/melee/energy/sword/sword = locate() in H.held_items
 	sword.icon_state = "swordred"
 	H.update_held_items()
-	H.hair_style = "Messy"
-	H.hair_color = "#443311"
-	H.update_hair()
+	H.set_hairstyle("Messy", update = FALSE)
+	H.set_haircolor("#443311", update = TRUE)
 
 /datum/role_preference/roundstart/changeling
 	name = "Changeling"
@@ -53,7 +52,7 @@
 	r_hand = /obj/item/melee/arm_blade
 
 /datum/outfit/medical_doctor_changeling_preview/post_equip(mob/living/carbon/human/H, visuals_only)
-	H.dna.features["mcolor"] = "#88dd88"
+	H.dna.features[FEATURE_MUTANT_COLOR] = "#88dd88"
 	H.dna.features["horns"] = "Short"
 	H.dna.features["frills"] = "Simple"
 	H.set_species(/datum/species/lizard)
@@ -95,10 +94,9 @@
 	r_hand = /obj/item/melee/blood_magic/stun
 	l_hand = /obj/item/shield/mirror
 
-/datum/outfit/blood_cult_preview/post_equip(mob/living/carbon/human/H, visuals_only)
-	H.eye_color_left = BLOODCULT_EYE
-	H.eye_color_right = BLOODCULT_EYE
-	H.update_body()
+/datum/outfit/blood_cult_preview/post_equip(mob/living/carbon/human/equipped, visuals_only)
+	equipped.set_eye_color(BLOODCULT_EYE)
+	equipped.update_eyes()
 
 /datum/role_preference/roundstart/clock_cultist
 	name = "Clock Cultist"
@@ -154,8 +152,7 @@
 
 /datum/role_preference/roundstart/revolutionary/proc/make_assistant_icon(hair_style)
 	var/mob/living/carbon/human/dummy/consistent/assistant = new
-	assistant.hair_style = hair_style
-	assistant.update_hair()
+	assistant.set_hairstyle(hair_style, update = TRUE)
 
 	var/icon/assistant_icon = render_preview_outfit(/datum/outfit/job/assistant/consistent, assistant)
 	assistant_icon.ChangeOpacity(0.5)
@@ -260,9 +257,7 @@
 	antag_datum = /datum/antagonist/vampire
 
 /datum/role_preference/roundstart/vampire/get_preview_icon()
-	var/icon/icon = render_preview_outfit(/datum/outfit/vampire)
-	icon.Blend(icon('icons/effects/blood.dmi', "uniformblood"), ICON_OVERLAY)
-	return finish_preview_icon(icon)
+	return finish_preview_icon(render_preview_outfit(/datum/outfit/vampire))
 
 /datum/role_preference/roundstart/malfunctioning_ai
 	name = "Malfunctioning AI"

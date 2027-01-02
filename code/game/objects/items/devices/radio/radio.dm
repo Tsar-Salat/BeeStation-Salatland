@@ -1,6 +1,7 @@
 #define FREQ_LISTENING (1<<0)
 
 /obj/item/radio
+	interaction_flags_click = ALLOW_SILICON_REACH
 	icon = 'icons/obj/radio.dmi'
 	name = "station bounced radio"
 	icon_state = "walkietalkie"
@@ -104,7 +105,6 @@
 
 /obj/item/radio/Destroy()
 	remove_radio_all(src) //Just to be sure
-	QDEL_NULL(wires)
 	if(istype(keyslot))
 		QDEL_NULL(keyslot)
 	return ..()
@@ -159,21 +159,19 @@
 	recalculateChannels()
 	ui_update()
 
-/obj/item/radio/AltClick(mob/user)
-	if(headset)
-		. = ..()
-	else if(user.canUseTopic(src, !issilicon(user), TRUE, FALSE))
-		set_broadcasting(!broadcasting)
-		to_chat(user, span_notice("You toggle broadcasting [broadcasting ? "on" : "off"]."))
-		ui_update()
+/obj/item/radio/click_alt(mob/user)
+	set_broadcasting(!broadcasting)
+	to_chat(user, span_notice("You toggle broadcasting [broadcasting ? "on" : "off"]."))
+	ui_update()
+	return CLICK_ACTION_SUCCESS
 
-/obj/item/radio/CtrlShiftClick(mob/user)
+/obj/item/radio/click_ctrl_shift(mob/user)
 	if(headset)
-		. = ..()
-	else if(user.canUseTopic(src, !issilicon(user), TRUE, FALSE))
-		set_listening(!listening)
-		to_chat(user, span_notice("You toggle speaker [listening ? "on" : "off"]."))
-		ui_update()
+		return NONE
+	set_listening(!listening)
+	to_chat(user, span_notice("You toggle speaker [listening ? "on" : "off"]."))
+	ui_update()
+	return CLICK_ACTION_SUCCESS
 
 /obj/item/radio/interact(mob/user)
 	if(unscrewed && !isAI(user))
@@ -630,7 +628,7 @@
 	to_chat(user, span_notice("You pop out the encryption key in the radio."))
 	return ..()
 
-/obj/item/radio/borg/attackby(obj/item/attacking_item, mob/user, params)
+/obj/item/radio/borg/attackby(obj/item/attacking_item, mob/user, list/modifiers)
 	add_fingerprint(user)
 	if(istype(attacking_item, /obj/item/encryptionkey))
 		if(keyslot)

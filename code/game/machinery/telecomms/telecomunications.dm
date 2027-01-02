@@ -1,8 +1,3 @@
-/// A list of all of the `/obj/machinery/telecomms` (and subtypes) machines
-/// that exist in the world currently.
-GLOBAL_LIST_EMPTY(telecomms_list)
-
-
 /**
  * The basic telecomms machinery type, implementing all of the logic that's
  * shared between all of the telecomms machinery.
@@ -11,6 +6,9 @@ GLOBAL_LIST_EMPTY(telecomms_list)
 	icon = 'icons/obj/machines/telecomms.dmi'
 	critical_machine = TRUE
 	light_color = LIGHT_COLOR_CYAN
+	active_power_usage = BASE_MACHINE_ACTIVE_CONSUMPTION * 0.01
+	/// Stock parts do nothing for telecomms
+	part_power_scaling = MACHINE_POWER_SCALES_NONE
 	/// list of machines this machine is linked to
 	var/list/links = list()
 	/**
@@ -111,20 +109,18 @@ GLOBAL_LIST_EMPTY(telecomms_list)
 	. = ..()
 	if(generates_heat)
 		server_component = AddComponent(/datum/component/server)
-	GLOB.telecomms_list += src
 
 /obj/machinery/telecomms/LateInitialize()
 	. = ..()
 	if(!length(autolinkers))
 		return
-	for(var/obj/machinery/telecomms/telecomms_machine as anything in GLOB.telecomms_list)
+	for(var/obj/machinery/telecomms/telecomms_machine as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/telecomms))
 		if (long_range_link || IN_GIVEN_RANGE(src, telecomms_machine, 20))
 			add_automatic_link(telecomms_machine)
 
 /obj/machinery/telecomms/Destroy()
 	server_component = null
-	GLOB.telecomms_list -= src
-	for(var/obj/machinery/telecomms/comm as anything in GLOB.telecomms_list)
+	for(var/obj/machinery/telecomms/comm as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/telecomms))
 		remove_link(comm)
 	links = null
 	return ..()

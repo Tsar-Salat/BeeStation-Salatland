@@ -154,7 +154,7 @@
 //ACTION DATUMS
 
 /datum/action/vehicle
-	check_flags = AB_CHECK_HANDS_BLOCKED | AB_CHECK_INCAPACITATED | AB_CHECK_CONSCIOUS
+	check_flags = AB_CHECK_HANDS_BLOCKED | AB_CHECK_IMMOBILE | AB_CHECK_CONSCIOUS
 	button_icon = 'icons/hud/actions/actions_vehicle.dmi'
 	button_icon_state = null
 	var/obj/vehicle/vehicle_target
@@ -164,7 +164,7 @@
 	return ..()
 
 /datum/action/vehicle/sealed
-	check_flags = AB_CHECK_INCAPACITATED | AB_CHECK_CONSCIOUS
+	check_flags = AB_CHECK_IMMOBILE | AB_CHECK_CONSCIOUS
 	var/obj/vehicle/sealed/vehicle_entered_target
 
 /datum/action/vehicle/sealed/Destroy()
@@ -276,8 +276,8 @@
 	var/multiplier = 1
 	if(HAS_TRAIT(L, TRAIT_PROSKATER))
 		multiplier = 0.3 //70% reduction
-	L.adjustStaminaLoss(V.instability * multiplier * 2)
-	if (L.getStaminaLoss() >= 100)
+	L.stamina.adjust(-V.instability * multiplier * 2)
+	if (HAS_TRAIT(L, TRAIT_EXHAUSTED))
 		playsound(src, 'sound/effects/bang.ogg', 20, TRUE)
 		V.unbuckle_mob(L)
 		L.throw_at(landing_turf, 2, 2)
@@ -312,8 +312,8 @@
 	var/multiplier = 1
 	if(HAS_TRAIT(L, TRAIT_PROSKATER))
 		multiplier = 0.3 //70% reduction
-	L.adjustStaminaLoss(V.instability * multiplier)
-	if (L.getStaminaLoss() >= 100)
+	L.stamina.adjust(-V.instability * multiplier)
+	if (HAS_TRAIT(L, TRAIT_EXHAUSTED))
 		playsound(src, 'sound/effects/bang.ogg', 20, TRUE)
 		V.unbuckle_mob(L)
 		L.Paralyze(50 * multiplier)

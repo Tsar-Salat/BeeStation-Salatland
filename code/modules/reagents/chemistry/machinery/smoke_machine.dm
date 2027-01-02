@@ -19,8 +19,8 @@
 
 /datum/effect_system/smoke_spread/chem/smoke_machine/set_up(datum/reagents/carry, setting=1, efficiency=10, loc, silent=FALSE, circle = TRUE)
 	amount = setting
-	carry.copy_to(chemholder, 20)
-	carry.remove_any(amount * 16 / efficiency)
+	carry.trans_to(chemholder, 20, copy_only = TRUE)
+	carry.remove_all(amount * 16 / efficiency)
 	location = loc
 	src.circle = circle
 
@@ -35,8 +35,8 @@
 	. = ..()
 	create_reagents(REAGENTS_BASE_VOLUME)
 	AddComponent(/datum/component/plumbing/simple_demand)
-	for(var/obj/item/stock_parts/matter_bin/B in component_parts)
-		reagents.maximum_volume += REAGENTS_BASE_VOLUME * B.rating
+	for(var/datum/stock_part/matter_bin/B in component_parts)
+		reagents.maximum_volume += REAGENTS_BASE_VOLUME * B.tier
 
 	AddElement(/datum/element/simple_rotation)
 	update_appearance() //so the input/output pipes will overlay properly during init
@@ -52,9 +52,10 @@
 	return ..()
 
 /obj/machinery/smoke_machine/RefreshParts()
+	. = ..()
 	var/new_volume = REAGENTS_BASE_VOLUME
-	for(var/obj/item/stock_parts/matter_bin/B in component_parts)
-		new_volume += REAGENTS_BASE_VOLUME * B.rating
+	for(var/datum/stock_part/matter_bin/B in component_parts)
+		new_volume += REAGENTS_BASE_VOLUME * B.tier
 	if(!reagents)
 		create_reagents(new_volume)
 	reagents.maximum_volume = new_volume
@@ -62,11 +63,11 @@
 		reagents.expose(loc, TOUCH) // if someone manages to downgrade it without deconstructing
 		reagents.clear_reagents()
 	efficiency = 9
-	for(var/obj/item/stock_parts/capacitor/C in component_parts)
-		efficiency += C.rating
+	for(var/datum/stock_part/capacitor/capacitor in component_parts)
+		efficiency += capacitor.tier
 	max_range = 1
-	for(var/obj/item/stock_parts/manipulator/M in component_parts)
-		max_range += M.rating
+	for(var/datum/stock_part/manipulator/manipulator in component_parts)
+		max_range += manipulator.tier
 	max_range = max(3, max_range)
 
 /obj/machinery/smoke_machine/process()
@@ -85,11 +86,11 @@
 		smoke.set_up(reagents, setting*3, efficiency, T)
 		smoke.start()
 
-/obj/machinery/smoke_machine/attackby(obj/item/I, mob/user, params)
+/obj/machinery/smoke_machine/attackby(obj/item/I, mob/user, list/modifiers)
 	add_fingerprint(user)
 	if(istype(I, /obj/item/reagent_containers) && I.is_open_container())
 		var/obj/item/reagent_containers/RC = I
-		var/units = RC.reagents.trans_to(src, RC.amount_per_transfer_from_this, transfered_by = user)
+		var/units = RC.reagents.trans_to(src, RC.amount_per_transfer_from_this, transferred_by = user)
 		if(units)
 			to_chat(user, span_notice("You transfer [units] units of the solution to [src]."))
 			return

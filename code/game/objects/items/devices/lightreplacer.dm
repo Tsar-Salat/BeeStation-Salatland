@@ -73,7 +73,7 @@
 	. = ..()
 	. += status_string()
 
-/obj/item/lightreplacer/attackby(obj/item/W, mob/user, params)
+/obj/item/lightreplacer/attackby(obj/item/W, mob/user, list/modifiers)
 
 	if(istype(W, /obj/item/stack/sheet/glass))
 		var/obj/item/stack/sheet/glass/G = W
@@ -150,7 +150,7 @@
 
 /obj/item/lightreplacer/on_emag(mob/user)
 	. = ..()
-	playsound(src, "sparks", 100, TRUE)
+	playsound(src, /datum/sound_effect/sparks, 100, TRUE)
 	update_appearance(UPDATE_NAME | UPDATE_ICON_STATE)
 
 /obj/item/lightreplacer/attack_self(mob/user)

@@ -40,28 +40,6 @@
 #define GENETIC_DAMAGE_PULSE_UNIQUE_IDENTITY "ui"
 #define GENETIC_DAMAGE_PULSE_UNIQUE_FEATURES "uf"
 
-/// Boilerplate define for whenever a cooldown is upgraded.
-/// This will recalculate the current timeout if the given cooldown is currently active.
-#define CALCULATE_UPGRADED_TIMEOUT(cd_index, to_index, new_length) \
-	do { \
-		var/_L = FLOOR(##new_length, 5 SECONDS); \
-		var/_CT = src.to_index##_timeout; \
-		if(!IS_FINITE(_CT) || _CT <= 0) { \
-			src.cd_index##_cooldown = 0; \
-			src.to_index##_timeout = _L; \
-			break; \
-		} else if(_L >= _CT) { \
-			break; \
-		} \
-		src.to_index##_timeout = _L; \
-		var/_CD = src.cd_index##_cooldown; \
-		if(!IS_FINITE(_CD) || world.time >= _CD) { \
-			break; \
-		} \
-		src.cd_index##_cooldown = FLOOR(_L * FLOOR((_CD - world.time) / _CT, 0.05), 1 SECONDS); \
-	} while(0)
-
-
 /obj/machinery/computer/scan_consolenew
 	name = "\improper DNA scanner access console"
 	desc = "Scan DNA."
@@ -69,13 +47,9 @@
 	icon_keyboard = "med_key"
 	density = TRUE
 	circuit = /obj/item/circuitboard/computer/scan_consolenew
-
-	use_power = IDLE_POWER_USE
-	idle_power_usage = 10
-	active_power_usage = 400
+	interaction_flags_click = ALLOW_SILICON_REACH
 	light_color = LIGHT_COLOR_BLUE
 	req_access = list(ACCESS_GENETICS)
-	clicksound = null
 
 	var/datum/techweb/stored_research
 	var/max_storage = 6
@@ -124,7 +98,6 @@
 	var/current_storage   //what storage block are we looking at?
 	///which makeup types do we want to use in injection?
 	var/list/selected_makeup = list("ui" = TRUE, "ue" = TRUE, "uf" = TRUE)
-	var/obj/machinery/dna_scannernew/connected_scanner = null
 	var/obj/item/disk/data/diskette = null
 	var/list/delayed_action = null
 
@@ -160,6 +133,8 @@
 	/// Used for setting tgui data - Time until the enzyme pulse is complete
 	var/time_to_pulse = 0
 
+	/// Currently connected DNA Scanner
+	var/obj/machinery/dna_scannernew/connected_scanner = null
 	/// Current DNA Scanner occupant
 	var/mob/living/carbon/scanner_occupant = null
 
@@ -192,7 +167,7 @@
 		genetic_damage_pulse()
 		return
 
-/obj/machinery/computer/scan_consolenew/attackby(obj/item/I, mob/user, params)
+/obj/machinery/computer/scan_consolenew/attackby(obj/item/I, mob/user, list/modifiers)
 	if(insert_disk(user, I)) //INSERT SOME DISKETTES
 		return
 	if(istype(I, /obj/item/chromosome))
@@ -234,27 +209,31 @@ DEFINE_BUFFER_HANDLER(/obj/machinery/computer/scan_consolenew)
 		return COMPONENT_BUFFER_RECEIVED
 	return NONE
 
-/obj/machinery/computer/scan_consolenew/AltClick(mob/user)
-	// Make sure the user can interact with the machine.
-	if(!user.canUseTopic(src, !issilicon(user)))
-		return
+/obj/machinery/computer/scan_consolenew/click_alt(mob/user)
 	eject_disk(user)
+	return CLICK_ACTION_SUCCESS
 
 /obj/machinery/computer/scan_consolenew/proc/calculate_timeouts()
 	if(!scanner_operational())
 		return
 	var/precision = max(1, connected_scanner.precision_coeff)
+
 	var/precise_injector_timeout = INJECTOR_TIMEOUT * (1 - 0.1 * precision)
-	CALCULATE_UPGRADED_TIMEOUT(injector, mutator, precise_injector_timeout * 5)
-	CALCULATE_UPGRADED_TIMEOUT(injector, activator, precise_injector_timeout)
-	CALCULATE_UPGRADED_TIMEOUT(injector, nullifier, precise_injector_timeout * 3)
-	CALCULATE_UPGRADED_TIMEOUT(injector, advanced, precise_injector_timeout * 8)
-	CALCULATE_UPGRADED_TIMEOUT(injector, activate, precise_injector_timeout * 0.1)
-	CALCULATE_UPGRADED_TIMEOUT(injector, mutate, precise_injector_timeout * 0.5)
-	CALCULATE_UPGRADED_TIMEOUT(joker, joker, JOKER_TIMEOUT - (JOKER_UPGRADE * (precision - 1)))
+	if(precise_injector_timeout < activator_timeout)
+		COOLDOWN_START(src, injector_cooldown, COOLDOWN_TIMELEFT(src, injector_cooldown) * (precise_injector_timeout / activator_timeout))
+		activator_timeout = precise_injector_timeout
+		mutator_timeout = precise_injector_timeout * 5
+		nullifier_timeout = precise_injector_timeout * 3
+		advanced_timeout = precise_injector_timeout * 8
+		activate_timeout = precise_injector_timeout * 0.1
+		mutate_timeout = precise_injector_timeout * 0.5
+
+	var/precise_joker_timeout = JOKER_TIMEOUT - (JOKER_UPGRADE * (precision - 1))
+	if(precise_joker_timeout < joker_timeout)
+		COOLDOWN_START(src, joker_cooldown, COOLDOWN_TIMELEFT(src, joker_cooldown) * (precise_joker_timeout / joker_timeout))
+		joker_timeout = precise_joker_timeout
 
 /obj/machinery/computer/scan_consolenew/proc/connect_to_scanner()
-	var/obj/machinery/dna_scannernew/test_scanner = null
 	var/obj/machinery/dna_scannernew/broken_scanner = null
 
 	// Look in each cardinal direction and try and find a DNA Scanner
@@ -262,29 +241,17 @@ DEFINE_BUFFER_HANDLER(/obj/machinery/computer/scan_consolenew)
 	//   If it's working, set the current scanner and return early
 	//   If it's not working, remember it anyway as a broken scanner
 	for(var/direction in GLOB.cardinals)
-		test_scanner = locate(/obj/machinery/dna_scannernew, get_step(src, direction))
+		var/obj/machinery/dna_scannernew/test_scanner = locate(/obj/machinery/dna_scannernew, get_step(src, direction))
 		if(!isnull(test_scanner))
 			if(test_scanner.is_operational)
-				connect_scanner(test_scanner)
+				set_connected_scanner(test_scanner)
 				return
 			broken_scanner = test_scanner
 
 	// Ultimately, if we have a broken scanner, we'll attempt to connect to it as
 	// a fallback case, but the code above will prefer a working scanner
 	if(!isnull(broken_scanner))
-		connect_scanner(broken_scanner)
-
-/obj/machinery/computer/scan_consolenew/proc/connect_scanner(obj/machinery/dna_scannernew/scanner)
-	if(connected_scanner)
-		UnregisterSignal(connected_scanner, COMSIG_MACHINE_OPEN)
-		UnregisterSignal(connected_scanner, COMSIG_MACHINE_CLOSE)
-
-	if(scanner)
-		RegisterSignal(scanner, COMSIG_MACHINE_OPEN, PROC_REF(on_scanner_open))
-		RegisterSignal(scanner, COMSIG_MACHINE_CLOSE, PROC_REF(on_scanner_close))
-
-	connected_scanner = scanner
-	calculate_timeouts()
+		set_connected_scanner(broken_scanner)
 
 /obj/machinery/computer/scan_consolenew/Initialize(mapload)
 	. = ..()
@@ -318,6 +285,7 @@ DEFINE_BUFFER_HANDLER(/obj/machinery/computer/scan_consolenew)
 		can_use_scanner = TRUE
 	else
 		can_use_scanner = FALSE
+		set_connected_scanner(null)
 		is_viable_occupant = FALSE
 
 	// Check for a viable occupant in the scanner.
@@ -508,6 +476,7 @@ DEFINE_BUFFER_HANDLER(/obj/machinery/computer/scan_consolenew)
 			COOLDOWN_START(src, scramble_cooldown, SCRAMBLE_TIMEOUT)
 			balloon_alert(usr, "dna scrambled.")
 			scanner_occupant.apply_status_effect(/datum/status_effect/genetic_damage, GENETIC_DAMAGE_STRENGTH_MULTIPLIER*50/(connected_scanner.damage_coeff ** 2))
+			connected_scanner.use_power(connected_scanner.active_power_usage)
 			return
 
 		// Check whether a specific mutation is eligible for discovery within the
@@ -632,7 +601,7 @@ DEFINE_BUFFER_HANDLER(/obj/machinery/computer/scan_consolenew)
 
 			// Check if we cracked a mutation
 			check_discovery(alias)
-
+			connected_scanner.use_power(connected_scanner.active_power_usage)
 			return
 
 		// Apply a chromosome to a specific mutation.
@@ -666,7 +635,7 @@ DEFINE_BUFFER_HANDLER(/obj/machinery/computer/scan_consolenew)
 				if(CM.can_apply(HM) && (CM.name == params["chromo"]))
 					stored_chromosomes -= CM
 					CM.apply(HM)
-
+			connected_scanner.use_power(connected_scanner.active_power_usage)
 			return
 
 		// Print any type of standard injector, limited right now to activators that
@@ -1035,6 +1004,7 @@ DEFINE_BUFFER_HANDLER(/obj/machinery/computer/scan_consolenew)
 			var/datum/mutation/HM = GET_INITIALIZED_MUTATION(result_path)
 			stored_research.discovered_mutations[result_path] = TRUE
 			say("Successfully mutated [HM.name].")
+			connected_scanner.use_power(connected_scanner.active_power_usage)
 			return
 
 		// Combines two mutations from the disk to try and create a new mutation
@@ -1097,6 +1067,7 @@ DEFINE_BUFFER_HANDLER(/obj/machinery/computer/scan_consolenew)
 			var/datum/mutation/HM = GET_INITIALIZED_MUTATION(result_path)
 			stored_research.discovered_mutations[result_path] = TRUE
 			say("Successfully mutated [HM.name].")
+			connected_scanner.use_power(connected_scanner.active_power_usage)
 			return
 
 		// Sets the Genetic Makeup pulse strength.
@@ -1306,7 +1277,7 @@ DEFINE_BUFFER_HANDLER(/obj/machinery/computer/scan_consolenew)
 				// If we successfully created an injector, don't forget to set the new
 				//  ready timer.
 				COOLDOWN_START(src, injector_cooldown, mutator_timeout)
-
+			connected_scanner.use_power(connected_scanner.active_power_usage)
 			return
 
 		// Applies a genetic makeup buffer to the scanner occupant
@@ -1332,6 +1303,7 @@ DEFINE_BUFFER_HANDLER(/obj/machinery/computer/scan_consolenew)
 				return
 
 			apply_genetic_makeup(selected_makeup, buffer_slot)
+			connected_scanner.use_power(connected_scanner.active_power_usage)
 			return
 
 		// Applies a genetic makeup buffer to the next scanner occupant. This sets
@@ -1396,7 +1368,8 @@ DEFINE_BUFFER_HANDLER(/obj/machinery/computer/scan_consolenew)
 					len = length(scanner_occupant.dna.unique_features)
 			COOLDOWN_START(src, genetic_damage_pulse_timer, pulse_duration * 10)
 			genetic_damage_pulse_index = WRAP(text2num(params["index"]), 1, len + 1)
-			START_PROCESSING(SSobj, src)
+			begin_processing()
+			connected_scanner.use_power(connected_scanner.active_power_usage)
 			return
 
 		// Cancels the delayed action - In this context it is not the genetic damage
@@ -1556,6 +1529,7 @@ DEFINE_BUFFER_HANDLER(/obj/machinery/computer/scan_consolenew)
 			A.copy_mutation(HM)
 			injector_selection[adv_inj] += A
 			to_chat(usr, span_notice("Mutation successfully added to advanced injector."))
+			connected_scanner.use_power(connected_scanner.active_power_usage)
 			return
 
 		// Deletes a mutation from an advanced injector
@@ -1647,7 +1621,7 @@ DEFINE_BUFFER_HANDLER(/obj/machinery/computer/scan_consolenew)
 			scanner_occupant.real_name = buffer_slot["name"]
 			scanner_occupant.name = buffer_slot["name"]
 			scanner_occupant.dna.unique_enzymes = buffer_slot["UE"]
-			scanner_occupant.dna.blood_type = buffer_slot["blood_type"]
+			scanner_occupant.set_blood_type(buffer_slot["blood_type"])
 			. = TRUE
 
 	if(.)
@@ -1687,16 +1661,20 @@ DEFINE_BUFFER_HANDLER(/obj/machinery/computer/scan_consolenew)
 	if(scanner_occupant.has_dna() && !HAS_TRAIT(scanner_occupant, TRAIT_GENELESS) && !HAS_TRAIT(scanner_occupant, TRAIT_BADDNA) || (connected_scanner.scan_level == 3))
 		return TRUE
 
-	return TRUE
+	return FALSE
 
 /**
-  * Called by connected DNA Scanners when their doors close.
-  *
+ * Called by connected DNA Scanners when their doors close.
+ *
 	* Sets the new scanner occupant and completes delayed enzyme transfer if one
 	* is queued.
-  */
+ */
 /obj/machinery/computer/scan_consolenew/proc/on_scanner_close()
-	SIGNAL_HANDLER
+	// Set the appropriate occupant now the scanner is closed
+	if(connected_scanner.occupant)
+		scanner_occupant = connected_scanner.occupant
+	else
+		scanner_occupant = null
 
 	// If we have a delayed action - In this case the only delayed action is
 	//  applying a genetic makeup buffer the next time the DNA Scanner is closed -
@@ -1707,22 +1685,21 @@ DEFINE_BUFFER_HANDLER(/obj/machinery/computer/scan_consolenew)
 		var/types = delayed_action["types"]
 		var/buffer_slot = delayed_action["buffer_slot"]
 		if(apply_genetic_makeup(types, buffer_slot))
-			to_chat(connected_scanner.occupant, "<span class='notice'>[src] activates!</span>")
+			to_chat(connected_scanner.occupant, span_notice("[src] activates!"))
 		delayed_action = null
 
 /**
-  * Called by connected DNA Scanners when their doors open.
-  *
-	* Clears enzyme pulse operations, stops processing and nulls the current
-	* scanner occupant var.
-  */
+ * Called by connected DNA Scanners when their doors open.
+ *
+ * Clears enzyme pulse operations, stops processing and nulls the current
+ * scanner occupant var.
+ */
 /obj/machinery/computer/scan_consolenew/proc/on_scanner_open()
-	SIGNAL_HANDLER
 	// If we had a genetic damage pulse action ongoing, we want to stop this.
 	// Imagine it being like a microwave stopping when you open the door.
 	genetic_damage_pulse_index = 0
 	COOLDOWN_RESET(src, genetic_damage_pulse_timer)
-	STOP_PROCESSING(SSobj, src)
+	end_processing()
 	scanner_occupant = null
 
 /**
@@ -2102,7 +2079,7 @@ DEFINE_BUFFER_HANDLER(/obj/machinery/computer/scan_consolenew)
 	// If we can't, abort the procedure.
 	if(!can_modify_occupant() || (genetic_damage_pulse_type != GENETIC_DAMAGE_PULSE_UNIQUE_IDENTITY && genetic_damage_pulse_type != GENETIC_DAMAGE_PULSE_UNIQUE_FEATURES))
 		genetic_damage_pulse_index = 0
-		STOP_PROCESSING(SSobj, src)
+		end_processing()
 		return
 
 	var/unique_sequence = genetic_damage_pulse_type == GENETIC_DAMAGE_PULSE_UNIQUE_IDENTITY ? scanner_occupant.dna.unique_identity : scanner_occupant.dna.unique_features
@@ -2119,7 +2096,7 @@ DEFINE_BUFFER_HANDLER(/obj/machinery/computer/scan_consolenew)
 	scanner_occupant.updateappearance(mutations_overlay_update = 1)
 
 	genetic_damage_pulse_index = 0
-	STOP_PROCESSING(SSobj, src)
+	end_processing()
 	return
 
 /**
@@ -2173,6 +2150,21 @@ DEFINE_BUFFER_HANDLER(/obj/machinery/computer/scan_consolenew)
 		diskette.forceMove(drop_location())
 	diskette = null
 
+/obj/machinery/computer/scan_consolenew/proc/set_connected_scanner(new_scanner)
+	if(connected_scanner)
+		UnregisterSignal(connected_scanner, COMSIG_QDELETING)
+		if(connected_scanner.linked_console == src)
+			connected_scanner.set_linked_console(null)
+	connected_scanner = new_scanner
+	if(connected_scanner)
+		RegisterSignal(connected_scanner, COMSIG_QDELETING, PROC_REF(react_to_scanner_del))
+		connected_scanner.set_linked_console(src)
+		calculate_timeouts()
+
+/obj/machinery/computer/scan_consolenew/proc/react_to_scanner_del(datum/source)
+	SIGNAL_HANDLER
+	set_connected_scanner(null)
+
 /obj/machinery/computer/scan_consolenew/on_emag(mob/user)
 	..()
 	req_access = list()
@@ -2205,5 +2197,3 @@ DEFINE_BUFFER_HANDLER(/obj/machinery/computer/scan_consolenew)
 
 #undef GENETIC_DAMAGE_PULSE_UNIQUE_IDENTITY
 #undef GENETIC_DAMAGE_PULSE_UNIQUE_FEATURES
-
-#undef CALCULATE_UPGRADED_TIMEOUT

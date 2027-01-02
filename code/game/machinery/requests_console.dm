@@ -4,7 +4,6 @@
 GLOBAL_LIST_EMPTY(req_console_assistance)
 GLOBAL_LIST_EMPTY(req_console_supplies)
 GLOBAL_LIST_EMPTY(req_console_information)
-GLOBAL_LIST_EMPTY(allConsoles)
 GLOBAL_LIST_EMPTY(req_console_ckey_departments)
 
 
@@ -30,6 +29,7 @@ GLOBAL_LIST_EMPTY(req_console_ckey_departments)
 	icon = 'icons/obj/terminals.dmi'
 	icon_state = "req_comp_off"
 	base_icon_state = "req_comp"
+	active_power_usage = BASE_MACHINE_ACTIVE_CONSUMPTION * 0.15
 	layer = ABOVE_WINDOW_LAYER
 	var/area/area // Reference to our area
 	var/areastring = null // Mapper helper to tie an apc to another area
@@ -144,8 +144,6 @@ GLOBAL_LIST_EMPTY(req_console_ckey_departments)
 		else
 			name = "\improper [department] requests console" // and if we have a 'department', our name should reflect that.
 
-	GLOB.allConsoles += src
-
 	if(departmentType) // Do we have department type flags? Old, deletable once all req consoles are cleaned
 		if((departmentType & REQ_DEP_TYPE_ASSISTANCE) && !(department in GLOB.req_console_assistance))
 			assistance_requestable = TRUE
@@ -173,7 +171,6 @@ GLOBAL_LIST_EMPTY(req_console_ckey_departments)
 
 /obj/machinery/requests_console/Destroy()
 	QDEL_NULL(Radio)
-	GLOB.allConsoles -= src
 	return ..()
 
 /obj/machinery/requests_console/ui_interact(mob/user)
@@ -229,7 +226,7 @@ GLOBAL_LIST_EMPTY(req_console_ckey_departments)
 				dat += "<A href='byond://?src=[REF(src)];setScreen=[REQ_SCREEN_MAIN]'><< Back</A><BR>"
 
 			if(REQ_SCREEN_VIEW_MSGS)
-				for (var/obj/machinery/requests_console/Console in GLOB.allConsoles)
+				for (var/obj/machinery/requests_console/Console as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/requests_console))
 					if (Console.department == department)
 						Console.newmessagepriority = REQ_NO_NEW_MESSAGE
 						Console.update_icon()
@@ -469,7 +466,7 @@ GLOBAL_LIST_EMPTY(req_console_ckey_departments)
 		Radio.set_frequency(radio_freq)
 		Radio.talk_into(src, "[alert]: <i>[message]</i>", radio_freq)
 
-/obj/machinery/requests_console/attackby(obj/item/O, mob/user, params)
+/obj/machinery/requests_console/attackby(obj/item/O, mob/user, list/modifiers)
 	if(O.tool_behaviour == TOOL_CROWBAR)
 		if(open)
 			to_chat(user, span_notice("You close the maintenance panel."))
@@ -495,12 +492,12 @@ GLOBAL_LIST_EMPTY(req_console_ckey_departments)
 
 
 	if(ID)
-		auth_id = "[ID.registered_name] ([ID.assignment])"
+		auth_id = "[ID.registered_name] ([ID.get_assignment()])"
 		if(screen == REQ_SCREEN_AUTHENTICATE)
-			msgVerified = "<font color='green'><b>Verified by [ID.registered_name] ([ID.assignment])</b></font>"
+			msgVerified = "<font color='green'><b>Verified by [ID.registered_name] ([ID.get_assignment()])</b></font>"
 			updateUsrDialog()
 		if(screen == REQ_SCREEN_ANNOUNCE)
-			if(ACCESS_RC_ANNOUNCE in ID.access)
+			if(ACCESS_RC_ANNOUNCE in ID.GetAccess())
 				announceAuth = TRUE
 			else
 				announceAuth = FALSE

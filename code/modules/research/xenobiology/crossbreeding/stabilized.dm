@@ -47,26 +47,13 @@ Stabilized extracts:
 	var/static/list/effects = subtypesof(/datum/status_effect/stabilized)
 	for(var/datum/status_effect/stabilized/effect as anything in effects)
 		if(initial(effect.colour) != colour)
-			//Does the holder already have a different stabilized effect?
-			if(holder.has_status_effect(effect))
-				holder.visible_message("[src] dissolves as you pick it up, overpowered by the [effect.colour] extract you already have!")
-				qdel(src)
-				return PROCESS_KILL
 			continue
 		effectpath = effect
-
-	var/datum/status_effect/stabilized/current_effect = holder.has_status_effect(effectpath)
-	if(!current_effect)
-		// No effect exists, apply it
-		holder.apply_status_effect(effectpath, src)
-		return PROCESS_KILL
-	else if(current_effect.duration != STATUS_EFFECT_PERMANENT)
-		// Effect exists but is temporary (fading), refresh it to permanent
-		holder.apply_status_effect(effectpath, src)
-		return PROCESS_KILL
-
-	// Effect exists and is permanent, do nothing or the extract will break because it relies on the status effect to start processing again.
-	// Users will not carry two of the same extract for long, so do not kill processing here.
+		break
+	if (holder.has_status_effect(effectpath))
+		return
+	holder.apply_status_effect(effectpath, src)
+	return PROCESS_KILL
 
 //Colors and subtypes:
 /obj/item/slimecross/stabilized/grey
@@ -123,7 +110,7 @@ Stabilized extracts:
 
 /obj/item/slimecross/stabilized/red
 	colour = SLIME_TYPE_RED
-	effect_desc = "Nullifies all equipment based slowdowns."
+	effect_desc = "Nullifies all equipment-based speed changes."
 
 /obj/item/slimecross/stabilized/green
 	colour = SLIME_TYPE_GREEN
@@ -155,8 +142,10 @@ Stabilized extracts:
 	generate_mobtype()
 
 /obj/item/slimecross/stabilized/gold/attack_self(mob/user)
-	var/choice = input(user, "Which do you want to reset?", "Familiar Adjustment") as null|anything in sort_list(list("Familiar Location", "Familiar Species", "Familiar Sentience", "Familiar Name"))
-	if(!user.canUseTopic(src, BE_CLOSE))
+	var/choice = tgui_input_list(user, "Which do you want to reset?", "Familiar Adjustment", sort_list(list("Familiar Location", "Familiar Species", "Familiar Sentience", "Familiar Name")))
+	if(isnull(choice))
+		return
+	if(!user.can_perform_action(src))
 		return
 	if(isliving(user))
 		var/mob/living/L = user
@@ -174,7 +163,7 @@ Stabilized extracts:
 		saved_mind = null
 		START_PROCESSING(SSobj, src)
 	if(choice == "Familiar Name")
-		var/newname = sanitize_name(stripped_input(user, "Would you like to change the name of [mob_name]", "Name change", mob_name, MAX_NAME_LEN))
+		var/newname = sanitize_name(tgui_input_text(user, "Would you like to change the name of [mob_name]", "Name change", mob_name, MAX_NAME_LEN))
 		if(newname)
 			mob_name = newname
 		to_chat(user, span_notice("You speak softly into [src], and it shakes slightly in response."))

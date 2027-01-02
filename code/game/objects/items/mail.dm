@@ -9,8 +9,8 @@
 	righthand_file = 'icons/mob/inhands/items_righthand.dmi'
 	item_flags = NOBLUDGEON
 	w_class = WEIGHT_CLASS_SMALL
-	drop_sound = 'sound/items/handling/paper_drop.ogg'
-	pickup_sound = 'sound/items/handling/paper_pickup.ogg'
+	drop_sound = 'sound/items/handling/paper/paper_drop.ogg'
+	pickup_sound = 'sound/items/handling/paper/paper_pickup.ogg'
 	throwforce = 0
 	throw_range = 1
 	throw_speed = 1
@@ -54,7 +54,6 @@
 		/obj/item/clothing/shoes/laceup = 1,
 		/obj/item/storage/belt/military/army = 1,
 		/obj/item/tank/jetpack/carbondioxide = 1,
-		/obj/item/tank/jetpack/suit = 1,
 		/obj/item/clothing/ears/headphones = 1,
 		/obj/item/camera = 1,
 		/obj/item/gps = 1,
@@ -147,7 +146,7 @@
 		postmark_image.appearance_flags |= RESET_COLOR
 		add_overlay(postmark_image)
 
-/obj/item/mail/attackby(obj/item/W, mob/user, params)
+/obj/item/mail/attackby(obj/item/W, mob/user, list/modifiers)
 	// Destination tagging
 	if(istype(W, /obj/item/dest_tagger))
 		var/obj/item/dest_tagger/destination_tag = W
@@ -203,6 +202,9 @@
 	var/mob/living/body = recipient.current
 	//Load the generic list of goodies
 	var/list/goodies = generic_goodies.Copy()
+	//Tiny chance of getting a christmas gift in the mail, runs from 1st of december to 23rd
+	if(SSevents.holidays?[FESTIVE_SEASON] && text2num(time2text(world.timeofday, "DD")) <= 23)
+		goodies[/obj/item/a_gift/anything] = 10
 
 	//Load the job the player have
 	var/datum/job/this_job = SSjob.name_occupations[recipient.assigned_role.title] // only station crews have 'assigned role'

@@ -23,7 +23,7 @@
 /obj/item/latexballon/proc/burst()
 	if (!air_contents || icon_state != "latexballon_blow")
 		return
-	playsound(src, 'sound/weapons/gunshot.ogg', 100, 1)
+	playsound(src, 'sound/weapons/gun/pistol/shot.ogg', 100, 1)
 	icon_state = "latexballon_bursted"
 	inhand_icon_state = "lgloves"
 	if(isliving(loc))
@@ -52,7 +52,7 @@
 	burst()
 
 
-/obj/item/latexballon/attackby(obj/item/W, mob/user, params)
+/obj/item/latexballon/attackby(obj/item/W, mob/user, list/modifiers)
 	if(istype(W, /obj/item/tank))
 		var/obj/item/tank/T = W
 		blow(T, user)

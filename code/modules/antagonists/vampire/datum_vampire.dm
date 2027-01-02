@@ -127,6 +127,8 @@
 		TRAIT_TOXIMMUNE,
 		TRAIT_STABLELIVER,
 		TRAIT_OOZELING_NO_CANNIBALIZE,
+		TRAIT_NO_MIRROR_REFLECTION,
+		TRAIT_DRINKSBLOOD,
 	)
 
 	/// List of traits applied while in torpor
@@ -334,19 +336,17 @@
 	var/mob/living/carbon/human/human_new_body = new_body
 	var/mob/living/carbon/human/human_old_body = old_body
 
-	if(ishuman(human_new_body) && ishuman(human_old_body))
-		var/datum/species/new_species = human_new_body.dna.species
-		var/datum/species/old_species = human_old_body.dna.species
-
-		new_species.species_traits += TRAIT_DRINKSBLOOD
-		old_species.species_traits -= TRAIT_DRINKSBLOOD
-
-		new_species.punchdamage = old_species.punchdamage
-		old_species.punchdamage = initial(old_species.punchdamage)
-	else if(ishuman(human_new_body))
-		var/datum/species/new_species = human_new_body.dna.species
-		new_species.punchdamage += 2
+	if(ishuman(human_new_body))
+		for(var/obj/item/bodypart/arm in human_new_body.bodyparts)
+			if(arm.body_zone == BODY_ZONE_L_ARM || arm.body_zone == BODY_ZONE_R_ARM)
+				arm.unarmed_damage = initial(arm.unarmed_damage) + 2
 		human_new_body.physiology.stamina_mod *= VAMPIRE_INHERENT_STAMINA_RESIST
+
+	if(ishuman(human_old_body))
+		for(var/obj/item/bodypart/arm in human_old_body.bodyparts)
+			if(arm.body_zone == BODY_ZONE_L_ARM || arm.body_zone == BODY_ZONE_R_ARM)
+				arm.unarmed_damage = initial(arm.unarmed_damage)
+		human_old_body.physiology.stamina_mod /= VAMPIRE_INHERENT_STAMINA_RESIST
 
 
 	// Vampire Traits
@@ -366,14 +366,14 @@
 
 	owner.announce_objectives()
 
-	owner.current.playsound_local(null, 'sound/vampires/lunge_warn.ogg', 100, FALSE, pressure_affected = FALSE)
+	owner.current.playsound_local(null, 'sound/effects/antag/vampire/lunge_warn.ogg', 100, FALSE, pressure_affected = FALSE)
 	antag_memory += "Although you were born a mortal, in undeath you earned the name <b>[fullname]</b>.<br>"
 
 /datum/antagonist/vampire/farewell()
 	to_chat(owner.current, span_userdanger("With a snap, your curse has ended. You are no longer a Vampire. You live once more!"))
 	// Refill with Blood so they don't instantly die.
-	if(!HAS_TRAIT(owner.current, TRAIT_NO_BLOOD))
-		owner.current.blood_volume = max(owner.current.blood_volume, BLOOD_VOLUME_NORMAL)
+	if(!HAS_TRAIT(owner.current, TRAIT_NO_BLOOD) && owner.current.get_blood_volume() < BLOOD_VOLUME_NORMAL)
+		owner.current.set_blood_volume(BLOOD_VOLUME_NORMAL)
 
 // Called when using admin tools to give antag status
 /datum/antagonist/vampire/admin_add(datum/mind/new_owner, mob/admin)
@@ -465,9 +465,9 @@
 
 	// Species traits
 	if(ishuman(user) && user.dna)
-		var/datum/species/user_species = user.dna.species
-		user_species.species_traits += TRAIT_DRINKSBLOOD
-		user_species.punchdamage += 2
+		for(var/obj/item/bodypart/arm in user.bodyparts)
+			if(arm.body_zone == BODY_ZONE_L_ARM || arm.body_zone == BODY_ZONE_R_ARM)
+				arm.unarmed_damage += 2
 		user.physiology.stamina_mod *= VAMPIRE_INHERENT_STAMINA_RESIST // Vampires have inherent stamina resistance
 		user.dna.remove_all_mutations()
 
@@ -514,9 +514,7 @@
 
 	/// Stats
 	if(ishuman(user))
-		var/datum/species/user_species = user.dna.species
 		var/mob/living/carbon/human/human_user = user
-		user_species.species_traits -= TRAIT_DRINKSBLOOD
 		human_user.physiology.stamina_mod /= VAMPIRE_INHERENT_STAMINA_RESIST
 
 	// Remove all vampire traits
@@ -686,7 +684,15 @@
 	name = "vampire team"
 
 /datum/team/vampire/roundend_report()
-	return
+	var/list/report = list()
+	for(var/datum/mind/member as anything in members)
+		var/datum/antagonist/vampire/vampire = IS_VAMPIRE(member.current)
+		if(!vampire || vampire.get_team() != src)
+			continue
+		report += vampire.roundend_report()
+	if(!length(report))
+		return
+	return "<div class='panel redborder'>[report.Join("<br>")]</div>"
 
 /datum/antagonist/vampire/proc/on_update_sight(mob/user)
 	SIGNAL_HANDLER

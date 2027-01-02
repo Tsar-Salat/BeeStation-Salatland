@@ -107,20 +107,16 @@
 			take_damage(RANDOM_DECIMAL(0.3, max(700 / max_integrity, 0.5)) * max_integrity, BRUTE, BOMB, 0)
 
 /turf/contents_explosion(severity, target)
-	for(var/thing in contents)
-		var/atom/atom_thing = thing
-		if(!QDELETED(atom_thing))
-			if(ismovable(atom_thing))
-				var/atom/movable/movable_thing = atom_thing
-				if(!movable_thing.ex_check(explosion_id))
-					continue
-				switch(severity)
-					if(EXPLODE_DEVASTATE)
-						SSexplosions.high_mov_atom += movable_thing
-					if(EXPLODE_HEAVY)
-						SSexplosions.med_mov_atom += movable_thing
-					if(EXPLODE_LIGHT)
-						SSexplosions.low_mov_atom += movable_thing
+	for(var/atom/movable/movable_thing as anything in contents)
+		if(QDELING(movable_thing))
+			continue
+		switch(severity)
+			if(EXPLODE_DEVASTATE)
+				SSexplosions.high_mov_atom += movable_thing
+			if(EXPLODE_HEAVY)
+				SSexplosions.med_mov_atom += movable_thing
+			if(EXPLODE_LIGHT)
+				SSexplosions.low_mov_atom += movable_thing
 
 //====================================
 // Bullets
@@ -154,7 +150,7 @@
 		log_combat(user, src, "attacked", I)
 	take_damage(I.force, I.damtype, MELEE, 1)
 
-/turf/attackby(obj/item/W, mob/user, params)
+/turf/attackby(obj/item/W, mob/user, list/modifiers)
 	if (!ISADVANCEDTOOLUSER(user))
 		to_chat(user, span_warning("You don't have the dexterity to do this!"))
 		return
@@ -189,20 +185,18 @@
 // Mob Attacks
 //====================================
 
-/turf/attack_hulk(mob/living/carbon/human/user, does_attack_animation = 0)
+/turf/attack_hulk(mob/living/carbon/human/user)
+	. = ..()
 	if (!can_hit)
-		return ..()
-	if(user.combat_mode)
-		..(user, 1)
-		user.visible_message(span_danger("[user] smashes [src]!"), span_danger("You smash [src]!"), null, COMBAT_MESSAGE_RANGE)
-		if(density)
-			playsound(src, 'sound/effects/meteorimpact.ogg', 100, 1)
-			user.say(pick(";RAAAAAAAARGH!", ";HNNNNNNNNNGGGGGGH!", ";GWAAAAAAAARRRHHH!", "NNNNNNNNGGGGGGGGHH!", ";AAAAAAARRRGH!" ), forced="hulk")
-		else
-			playsound(src, 'sound/effects/bang.ogg', 50, 1)
-		take_damage(hulk_damage(), BRUTE, MELEE, 0, get_dir(src, user))
-		return 1
-	return 0
+		return
+	user.visible_message(span_danger("[user] smashes [src]!"), span_danger("You smash [src]!"), null, COMBAT_MESSAGE_RANGE)
+	if(density)
+		playsound(src, 'sound/effects/meteorimpact.ogg', 100, 1)
+		user.say(pick(";RAAAAAAAARGH!", ";HNNNNNNNNNGGGGGGH!", ";GWAAAAAAAARRRHHH!", "NNNNNNNNGGGGGGGGHH!", ";AAAAAAARRRGH!" ), forced="hulk")
+	else
+		playsound(src, 'sound/effects/bang.ogg', 50, 1)
+	take_damage(hulk_damage(), BRUTE, MELEE, 0, get_dir(src, user))
+	return TRUE
 
 /turf/blob_act(obj/structure/blob/B)
 	if (!can_hit)
@@ -238,16 +232,6 @@
 		if(. && !play_soundeffect)
 			playsound(src, 'sound/effects/meteorimpact.ogg', 100, 1)
 
-/turf/attack_slime(mob/living/simple_animal/slime/M)
-	if (!can_hit)
-		return
-	if(!M.is_adult)
-		return
-	var/damage = 4
-	if(M.transformeffects & SLIME_EFFECT_RED)
-		damage = 10
-	attack_generic(M, damage, MELEE, 1)
-
 //====================================
 // Mechs
 //====================================
@@ -258,7 +242,7 @@
 	mecha_attacker.do_attack_animation(src)
 	switch(mecha_attacker.damtype)
 		if(BRUTE)
-			playsound(src, 'sound/weapons/punch4.ogg', 50, TRUE)
+			playsound(src, 'sound/weapons/punch/punch4.ogg', 50, TRUE)
 		if(BURN)
 			playsound(src, 'sound/items/welder.ogg', 50, TRUE)
 		else
@@ -334,13 +318,12 @@
 	return ScrapeAway(flags = CHANGETURF_INHERIT_AIR)
 
 /// Handles exposing a turf to reagents.
-/turf/expose_reagents(list/reagents, datum/reagents/source, method=TOUCH, volume_modifier=1, show_message=TRUE)
+/turf/expose_reagents(list/reagents, datum/reagents/source, methods=TOUCH, show_message=TRUE, obj/item/bodypart/affecting)
 	if((. = ..()) & COMPONENT_NO_EXPOSE_REAGENTS)
 		return
 
-	for(var/reagent in reagents)
-		var/datum/reagent/R = reagent
-		. |= R.expose_turf(src, reagents[R])
+	for(var/datum/reagent/reagent as anything in reagents)
+		. |= reagent.expose_turf(src, reagents[reagent])
 
 /turf/proc/burn_tile()
 	return

@@ -10,6 +10,10 @@
 
 	for(var/obj/item/W in M)
 		if(!M.dropItemToGround(W))
+			// I hate that this is necessary, but the code is literally just dropping or deleting everything otherwise
+			// people should be allowed to keep their fucking organs
+			if(istype(W, /obj/item/organ) || istype(W, /obj/item/bodypart))
+				continue
 			qdel(W)
 			M.regenerate_icons()
 
@@ -349,10 +353,11 @@ Traitors and the like can also be revived with the previous role mostly intact.
 		new_character.real_name = record_found.name
 		new_character.gender = record_found.gender
 		new_character.age = record_found.age
-		var/datum/dna/found_dna = record_found.weakref_dna.resolve()
-		new_character.hardset_dna(found_dna.unique_identity, record_found.unique_enzymes, null, record_found.name, record_found.blood_type, new record_found.species, found_dna.features)
+		var/datum/dna/found_dna = record_found.datum_dna
+		new_character.hardset_dna(found_dna.unique_identity, found_dna.mutation_index.Copy(), record_found.name, found_dna.blood_type, found_dna.species, found_dna.features.Copy())
+		new_character.dna.unique_enzymes = record_found.unique_enzymes
 	else
-		randomize_human(new_character)
+		randomize_human_normie(new_character)
 		//Whats the point of this?
 		//new_character.real_name = new_character.dna.species.random_name(new_character.gender, TRUE)
 		new_character.name = new_character.real_name
@@ -1194,7 +1199,7 @@ Traitors and the like can also be revived with the previous role mostly intact.
 		if("Remove")
 			if(!GLOB.trait_name_map)
 				GLOB.trait_name_map = generate_trait_name_map()
-			for(var/trait in D.status_traits)
+			for(var/trait in D._status_traits)
 				var/name = GLOB.trait_name_map[trait] || trait
 				available_traits[name] = trait
 
@@ -1217,7 +1222,7 @@ Traitors and the like can also be revived with the previous role mostly intact.
 				if("All")
 					source = null
 				if("Specific")
-					source = tgui_input_list(usr, "Source to be removed", "Trait Remove/Add", D.status_traits[chosen_trait])
+					source = tgui_input_list(usr, "Source to be removed", "Trait Remove/Add", D._status_traits[chosen_trait])
 					if(!source)
 						return
 			REMOVE_TRAIT(D, chosen_trait, source)
@@ -1240,10 +1245,7 @@ Traitors and the like can also be revived with the previous role mostly intact.
 
 	if(!check_rights(R_ADMIN))
 		return
-	var/obj/machinery/telecomms/message_server/server
-	for(var/obj/machinery/telecomms/message_server/S in GLOB.telecomms_list)
-		server = S
-		break
+	var/obj/machinery/telecomms/message_server/server = locate() in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/telecomms/message_server)
 	tgui_send_admin_pda(usr, null, server, theme = "admin", allow_send_all = TRUE)
 
 /// "Turns" people into objects. Really, we just add them to the contents of the item.

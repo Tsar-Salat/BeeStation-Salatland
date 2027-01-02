@@ -8,7 +8,7 @@
 		ShiftClickOn(A)
 		return
 	if(LAZYACCESS(modifiers, ALT_CLICK))
-		AltClickNoInteract(src, A)
+		list_turf_contents(A)
 		return
 
 	if(LAZYACCESS(modifiers, CTRL_CLICK))
@@ -169,6 +169,7 @@
 	use_runechat_telepathy = TRUE
 
 /datum/action/spell/aoe/revenant
+	abstract_type = /datum/action/spell/aoe/revenant
 	background_icon_state = "bg_revenant"
 	button_icon = 'icons/hud/actions/actions_revenant.dmi'
 	button_icon_state = "r_default"
@@ -282,7 +283,7 @@
 		addtimer(CALLBACK(src, PROC_REF(overload_shock), light, caster), 20)
 
 /datum/action/spell/aoe/revenant/overload/proc/overload_shock(obj/machinery/light/to_shock, mob/living/simple_animal/revenant/caster)
-	flick("[to_shock.base_state]2", to_shock)
+	z_flick("[to_shock.base_state]2", to_shock)
 	for(var/mob/living/carbon/human/human_mob in view(shock_range, to_shock))
 		if(human_mob == caster)
 			continue
@@ -315,8 +316,8 @@
 		var/turf/open/floor/floor = victim
 		if(floor.overfloor_placed && floor.floor_tile)
 			new floor.floor_tile(floor)
-		floor.broken = 0
-		floor.burnt = 0
+		floor.broken = FALSE
+		floor.burnt = FALSE
 		floor.make_plating(TRUE)
 
 	if(victim.type == /turf/closed/wall && prob(15) && !HAS_TRAIT(victim, TRAIT_RUSTY))
@@ -406,7 +407,7 @@
 		if(iscarbon(mob))
 			if(ishuman(mob))
 				var/mob/living/carbon/human/H = mob
-				//H.set_haircolor("#1d2953", override = TRUE) //will be reset when blight is cured
+				H.set_haircolor("#1d2953", override = TRUE) //will be reset when blight is cured
 				var/blightfound = FALSE
 				for(var/datum/disease/revblight/blight in H.diseases)
 					blightfound = TRUE

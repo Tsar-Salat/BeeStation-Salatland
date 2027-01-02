@@ -298,34 +298,35 @@ GLOBAL_VAR_INIT(hhmysteryRoomNumber, 1337)
 /turf/closed/indestructible/hoteldoor/attack_paw(mob/user)
 	promptExit(user)
 
-/turf/closed/indestructible/hoteldoor/attack_hulk(mob/living/carbon/human/user, does_attack_animation)
+/turf/closed/indestructible/hoteldoor/attack_hulk(mob/living/carbon/human/user)
 	promptExit(user)
 
 /turf/closed/indestructible/hoteldoor/attack_larva(mob/user, list/modifiers)
-	promptExit(user)
-
-/turf/closed/indestructible/hoteldoor/attack_slime(mob/user, list/modifiers)
 	promptExit(user)
 
 /turf/closed/indestructible/hoteldoor/attack_robot(mob/user)
 	if(get_dist(get_turf(src), get_turf(user)) <= 1)
 		promptExit(user)
 
-/turf/closed/indestructible/hoteldoor/AltClick(mob/user)
-	. = ..()
-	if(get_dist(get_turf(src), get_turf(user)) <= 1)
-		to_chat(user, span_notice("You peak through the door's bluespace peephole..."))
-		user.set_mob_eye_to(parentSphere)
-		user.set_machine(src)
-		var/datum/action/peepholeCancel/PHC = new
-		user.overlay_fullscreen("remote_view", /atom/movable/screen/fullscreen/impaired, 1)
-		PHC.Grant(user)
+/turf/closed/indestructible/hoteldoor/click_alt(mob/user)
+	if(user.is_blind())
+		to_chat(user, span_warning("Drats! Your vision is too poor to use this!"))
+		return CLICK_ACTION_BLOCKING
+
+	to_chat(user, span_notice("You peak through the door's bluespace peephole..."))
+	user.set_mob_eye_to(parentSphere)
+	user.set_machine(src)
+	var/datum/action/peepholeCancel/PHC = new
+	user.overlay_fullscreen("remote_view", /atom/movable/screen/fullscreen/impaired, 1)
+	PHC.Grant(user)
+	return CLICK_ACTION_SUCCESS
 
 /turf/closed/indestructible/hoteldoor/check_eye(mob/user)
-	if(get_dist(get_turf(src), get_turf(user)) >= 2)
-		user.unset_machine()
-		for(var/datum/action/peepholeCancel/PHC in user.actions)
-			PHC.trigger()
+	if(get_dist(get_turf(src), get_turf(user)) < 2)
+		return
+	user.unset_machine()
+	for(var/datum/action/peepholeCancel/PHC in user.actions)
+		PHC.trigger()
 
 /datum/action/peepholeCancel
 	name = "Cancel View"
@@ -346,7 +347,7 @@ GLOBAL_VAR_INIT(hhmysteryRoomNumber, 1337)
 	default_gravity = STANDARD_GRAVITY
 	teleport_restriction = TELEPORT_ALLOW_NONE
 	area_flags = HIDDEN_AREA
-	ambientsounds = list('sound/ambience/servicebell.ogg')
+	ambientsounds = list('sound/ambience/ruin/servicebell.ogg')
 	var/roomnumber = 0
 	var/obj/item/hilbertshotel/parentSphere
 	var/datum/turf_reservation/reservation

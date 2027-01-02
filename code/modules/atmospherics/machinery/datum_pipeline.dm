@@ -41,6 +41,7 @@
 		SSair.add_to_rebuild_queue(considered_pipe)
 	for(var/obj/machinery/atmospherics/components/considered_component in other_atmos_machines)
 		considered_component.nullify_pipenet(src)
+	members.Cut()
 	return ..()
 
 /datum/pipenet/process()
@@ -79,6 +80,10 @@
 
 ///Has the same effect as build_pipenet(), but this doesn't queue its work, so overrun abounds. It's useful for the pregame
 /datum/pipenet/proc/build_pipenet_blocking(obj/machinery/atmospherics/base)
+	// Check if another pipenet already reached the node that we were aiming for
+	if(QDELING(src))
+		return
+
 	var/volume = 0
 	if(istype(base, /obj/machinery/atmospherics/pipe))
 		var/obj/machinery/atmospherics/pipe/considered_pipe = base
@@ -92,52 +97,81 @@
 
 	if(!air)
 		set_air(new /datum/gas_mixture)
-	var/list/possible_expansions = list(base)
-	while(length(possible_expansions))
-		for(var/obj/machinery/atmospherics/borderline in possible_expansions)
-			var/list/result = borderline.pipenet_expansion(src)
-			if(!result?.len)
-				possible_expansions -= borderline
-				continue
-			for(var/obj/machinery/atmospherics/considered_device in result)
-				if(!istype(considered_device, /obj/machinery/atmospherics/pipe))
-					considered_device.set_pipenet(src, borderline)
-					add_machinery_member(considered_device)
-					continue
-				var/obj/machinery/atmospherics/pipe/item = considered_device
-				if(members.Find(item))
-					continue
-				if(item.parent)
-					var/static/pipenetwarnings = 10
-					if(pipenetwarnings > 0)
-						log_mapping("build_pipenet(): [item.type] added to a pipenet while still having one. (pipes leading to the same spot stacking in one turf) around [AREACOORD(item)].")
-						pipenetwarnings--
-					if(pipenetwarnings == 0)
-						log_mapping("build_pipenet(): further messages about pipenets will be suppressed")
-
-				members += item
-				possible_expansions += item
-
-				volume += item.volume
-				item.replace_pipenet(item.parent, src)
-
-				if(item.air_temporary)
-					air.merge(item.air_temporary)
-					item.air_temporary = null
-
-			possible_expansions -= borderline
 
 	air.volume = volume
 
-/**
- *  For a machine to properly "connect" to a pipenet and share gases,
- *  the pipenet needs to acknowledge a gas mixture as it's member.
- *  This is currently handled by the other_airs list in the pipenet datum.
- *
- *	Other_airs itself is populated by gas mixtures through the parents list that each machineries have.
-*	This parents list is populated when a machinery calls update_parents and is then added into the queue by the controller.
-*/
+	var/list/possible_expansions = list(base)
+	while(length(possible_expansions))
+		for(var/obj/machinery/atmospherics/borderline in possible_expansions)
+			for(var/obj/machinery/atmospherics/considered_device in borderline.pipenet_expansion(src))
+				expand_into(considered_device, borderline, possible_expansions)
 
+			possible_expansions -= borderline
+
+/**
+ * Adds a device we found while building ourselves outwards from one of our members.
+ *
+ * Nodes are not guaranteed to be mutual. If pipes are stacked on the same layer, they can all have the same neighbor as a node
+ * while that neighbor only has one of them as a node. We need to be careful to never hold a reference to a device
+ * that doesn't know it is a part of us, because it will not remove itself from us when it is deleted.
+ *
+ * Arguments:
+ * * considered_device - The device to add
+ * * borderline - Our member which has considered_device as a node
+ * * border - The list of devices that still need to be expanded from. Pipes we add will be added to this
+ */
+/datum/pipenet/proc/expand_into(obj/machinery/atmospherics/considered_device, obj/machinery/atmospherics/borderline, list/border)
+	var/static/pipenetwarnings = 10
+
+	if(!istype(considered_device, /obj/machinery/atmospherics/pipe))
+		if(!(borderline in considered_device.nodes))
+			if(pipenetwarnings > 0)
+				log_mapping("build_pipenet(): [borderline.type] is connected to a [considered_device.type] that isn't connected back. (pipes leading to the same spot stacking in one turf) around [AREACOORD(considered_device)].")
+				pipenetwarnings--
+				if(pipenetwarnings == 0)
+					log_mapping("build_pipenet(): further messages about pipenets will be suppressed")
+			return
+		considered_device.set_pipenet(src, borderline)
+		add_machinery_member(considered_device)
+		return
+
+	var/obj/machinery/atmospherics/pipe/considered_pipe = considered_device
+	if(members.Find(considered_pipe))
+		return
+
+	var/datum/pipenet/old_pipenet = considered_pipe.parent
+	if(old_pipenet)
+		if(pipenetwarnings > 0)
+			log_mapping("build_pipenet(): [considered_pipe.type] added to a pipenet while still having one. (pipes leading to the same spot stacking in one turf) around [AREACOORD(considered_pipe)].")
+			pipenetwarnings--
+			if(pipenetwarnings == 0)
+				log_mapping("build_pipenet(): further messages about pipenets will be suppressed")
+
+		// Absorb the entire pipenet instead of only taking the pipe. If we took every pipe from it one by one it would never
+		// be deleted, as it's no longer the parent of anything, and it would reference all of its old members forever
+		if(old_pipenet.building)
+			border += old_pipenet.members
+		merge(old_pipenet)
+		return
+
+	members += considered_pipe
+	border += considered_pipe
+
+	air.volume += considered_pipe.volume
+	considered_pipe.replace_pipenet(null, src)
+
+	if(considered_pipe.air_temporary)
+		air.merge(considered_pipe.air_temporary)
+		considered_pipe.air_temporary = null
+
+/**
+ * For a machine to properly "connect" to a pipenet and share gases,
+ * the pipenet needs to acknowledge a gas mixture as it's member.
+ * This is currently handled by the other_airs list in the pipenet datum.
+ *
+ * Other_airs itself is populated by gas mixtures through the parents list that each machineries have.
+ * This parents list is populated when a machinery calls update_parents and is then added into the queue by the controller.
+ */
 /datum/pipenet/proc/add_machinery_member(obj/machinery/atmospherics/components/considered_component)
 	other_atmos_machines |= considered_component
 	if(considered_component.custom_reconcilation)
@@ -253,12 +287,13 @@
 	var/total_thermal_energy = 0
 	var/total_heat_capacity = 0
 
-	var/list/total_gases = list()
-
 	var/volume_sum = 0
 
 	var/static/process_id = 0
 	process_id = (process_id + 1) % (SHORT_REAL_LIMIT - 1)
+	var/datum/gas_mixture/total_gas_mixture = new
+	var/list/total_cached_moles = total_gas_mixture.moles
+	var/list/cached_specific_heat = GAS_META[META_GAS_SPECIFIC_HEAT]
 
 	for(var/datum/gas_mixture/gas_mixture as anything in gas_mixture_list)
 		// Ensure we never walk the same mix twice
@@ -270,14 +305,11 @@
 
 		// This is sort of a combined merge + heat_capacity calculation
 
-		var/list/giver_gases = gas_mixture.gases
-		var/heat_capacity = 0
+		var/list/giver_cached_moles = gas_mixture.moles
+		var/heat_capacity = values_dot(giver_cached_moles, cached_specific_heat)
 		//gas transfer
-		for(var/giver_id in giver_gases)
-			var/giver_gas_data = giver_gases[giver_id]
-			ASSERT_GAS_IN_LIST(giver_id, total_gases)
-			total_gases[giver_id][MOLES] += giver_gas_data[MOLES]
-			heat_capacity += giver_gas_data[MOLES] * giver_gas_data[GAS_META][META_GAS_SPECIFIC_HEAT]
+		for(var/gas_id, amount in giver_cached_moles)
+			total_cached_moles[gas_id] += amount
 
 		total_heat_capacity += heat_capacity
 		total_thermal_energy += gas_mixture.temperature * heat_capacity
@@ -285,9 +317,8 @@
 	if(volume_sum == 0)
 		return
 
-	var/datum/gas_mixture/total_gas_mixture = new(volume_sum)
+	total_gas_mixture.volume = volume_sum
 	total_gas_mixture.temperature = total_heat_capacity ? (total_thermal_energy / total_heat_capacity) : 0
-	total_gas_mixture.gases = total_gases
 	total_gas_mixture.garbage_collect()
 
 	//Update individual gas_mixtures by volume ratio
@@ -329,10 +360,10 @@
 
 	var/current_weight = 0
 	var/current_color
-	for(var/datum/gas/gas_path as anything in air.gases)
-		var/gas_weight = air.gases[gas_path][MOLES]
+	for(var/_gas_path, gas_weight in air.moles)
 		if(!gas_weight)
 			continue
+		var/datum/gas/gas_path = _gas_path
 		var/gas_color = initial(gas_path.primary_color)
 		current_weight += gas_weight
 		if(!current_color)
@@ -357,7 +388,5 @@
 	vis_flags = VIS_INHERIT_ICON_STATE | VIS_INHERIT_LAYER | VIS_INHERIT_PLANE | VIS_INHERIT_ID
 	color = COLOR_BLACK
 
-/obj/effect/abstract/gas_visual/proc/change_color(new_color)
-	if(!new_color)
-		new_color = COLOR_BLACK
+/obj/effect/abstract/gas_visual/proc/change_color(new_color = COLOR_BLACK)
 	animate(src, color = new_color, time = 0.5 SECONDS)

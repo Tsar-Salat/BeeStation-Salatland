@@ -150,7 +150,7 @@
 			to_chat(user, span_warning("The device must first be secured to the floor!"))
 	return
 
-/obj/machinery/shieldgen/attackby(obj/item/W, mob/user, params)
+/obj/machinery/shieldgen/attackby(obj/item/W, mob/user, list/modifiers)
 	if(W.tool_behaviour == TOOL_SCREWDRIVER)
 		W.play_tool_sound(src, 100)
 		panel_open = !panel_open
@@ -204,7 +204,7 @@
 /obj/machinery/shieldgen/on_emag(mob/user)
 	..()
 	locked = FALSE
-	playsound(src, "sparks", 100, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
+	playsound(src, /datum/sound_effect/sparks, 100, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 	to_chat(user, span_warning("You short out the access controller."))
 
 /obj/machinery/shieldgen/update_icon_state()
@@ -227,8 +227,6 @@ WANTS_POWER_NODE(/obj/machinery/power/shieldwallgen)
 	req_access = list(ACCESS_TELEPORTER)
 	obj_flags = parent_type::obj_flags | CONDUCTS_ELECTRICITY
 	use_power = IDLE_POWER_USE
-	idle_power_usage = 10
-	active_power_usage = 50
 	circuit = /obj/item/circuitboard/machine/shieldwallgen
 	max_integrity = 300
 	var/shieldstate = SHIELD_NOTACTIVE
@@ -259,7 +257,6 @@ WANTS_POWER_NODE(/obj/machinery/power/shieldwallgen)
 /obj/machinery/power/shieldwallgen/Destroy()
 	for(var/direction in GLOB.cardinals)
 		cleanup_field(direction)
-	QDEL_NULL(wires)
 	return ..()
 
 /obj/machinery/power/shieldwallgen/connect_to_network()
@@ -375,7 +372,7 @@ WANTS_POWER_NODE(/obj/machinery/power/shieldwallgen)
 		connect_to_network()
 
 
-/obj/machinery/power/shieldwallgen/attackby(obj/item/item, mob/living/user, params)
+/obj/machinery/power/shieldwallgen/attackby(obj/item/item, mob/living/user, list/modifiers)
 	if(default_deconstruction_screwdriver(user, icon_state, icon_state, item))
 		update_appearance()
 		updateUsrDialog()
@@ -458,7 +455,7 @@ WANTS_POWER_NODE(/obj/machinery/power/shieldwallgen)
 /obj/machinery/power/shieldwallgen/on_emag(mob/user)
 	..()
 	locked = FALSE
-	playsound(src, "sparks", 100, 1)
+	playsound(src, /datum/sound_effect/sparks, 100, TRUE)
 	to_chat(user, span_warning("You short out the access controller."))
 
 /obj/machinery/power/shieldwallgen/proc/shock(mob/user, prb)
