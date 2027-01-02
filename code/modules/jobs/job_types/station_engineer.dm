@@ -9,7 +9,9 @@
 	selection_color = "#fff5cc"
 	exp_requirements = 120
 	exp_required_type = EXP_TYPE_CREW
-	exp_granted_type = EXP_TYPE_CREW
+	// Grant department tenure so engineers can qualify for Senior Engineer. Entry to the
+	// job is still CREW-gated; playing it builds Engineering time.
+	exp_granted_type = EXP_TYPE_ENGINEERING
 
 	outfit = /datum/outfit/job/engineer
 

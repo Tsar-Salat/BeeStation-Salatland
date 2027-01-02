@@ -11,7 +11,9 @@
 	minimal_player_age = 7
 	exp_requirements = 840
 	exp_required_type = EXP_TYPE_CREW
-	exp_granted_type = EXP_TYPE_CREW
+	// Grant department tenure so officers can qualify for Senior Officer (and Warden/HoS,
+	// which already gate on Security time).
+	exp_granted_type = EXP_TYPE_SECURITY
 
 	outfit = /datum/outfit/job/security_officer
 

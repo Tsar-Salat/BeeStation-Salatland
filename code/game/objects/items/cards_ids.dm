@@ -198,6 +198,14 @@
 	/// controls various things, disable to make it have no bank account, ineditable in id machines, etc
 	var/electric = TRUE  // removes account info from examine
 
+	/// The company that issued this ID - the "branch" identity, shown on the ID/manifest/records.
+	/// A /datum/employer typepath (resolved to a singleton at init). Confers NO access or authority;
+	/// it is identity + flavor only. When set, it supplies the honorific menu below, filtered by
+	/// allowed_ranks. Null => independent / no employer (Service, antags, etc).
+	var/datum/employer/employer
+	/// Which rungs of the employer's rank ladder this job may use, by rank name. Null => all rungs.
+	var/list/allowed_ranks
+
 	/// What honorifics, if any, will we set our wearer's name to when worn?
 	var/list/honorifics
 	/// What positions can our honorific take? To prevent names like "Peter Dr."
@@ -216,6 +224,8 @@
 	. = ..()
 	if(mapload && access_txt)
 		access = text2access(access_txt)
+
+	apply_employer()
 
 	RegisterSignal(src, COMSIG_ATOM_UPDATED_ICON, PROC_REF(update_in_wallet))
 
@@ -257,6 +267,19 @@
 	if(honorifics && honorific_position != HONORIFIC_POSITION_NONE && honorific_title)
 		return honorific_title
 	return registered_name
+
+/// Resolves this card's employer singleton and, unless the card already defines its own honorific
+/// menu, derives honorifics/honorific_positions from the employer's rank ladder (restricted to
+/// allowed_ranks). The employer is a displayed identity only - it grants no access or authority.
+/obj/item/card/id/proc/apply_employer()
+	var/datum/employer/company = get_employer(employer)
+	if(!company)
+		return
+	employer = company // cache the resolved singleton in place of the typepath
+	if(!length(honorifics))
+		honorifics = company.get_honorifics(allowed_ranks)
+	if(honorific_positions == NONE)
+		honorific_positions = company.get_honorific_positions(allowed_ranks)
 
 /obj/item/card/id/proc/set_hud_icon_on_spawn(jobname)
 	if(jobname)
@@ -507,6 +530,9 @@
 	. = ..()
 	if(!user.can_read(src))
 		return
+	var/datum/employer/company = get_employer(employer)
+	if(company)
+		. += "This card identifies its bearer as personnel of [span_info(company.name)]."
 	if(!electric)  // forces off bank info for paper slip
 		return .
 	if(registered_account)
@@ -576,11 +602,11 @@
 		if(assignment)
 			assignment_string = intern_alt_name || "Intern [assignment]"
 		else
-			assignment_string = " (Intern)"
+			assignment_string = "Intern"
 	else
-		assignment_string = " ([assignment])"
+		assignment_string = assignment
 
-	name = "[name_string] ([assignment_string])"
+	name = assignment_string ? "[name_string] ([assignment_string])" : name_string
 
 	if(ishuman(loc))
 		var/mob/living/carbon/human/human = loc
@@ -803,9 +829,17 @@ do { \
 /obj/item/card/id/syndicate/anyone
 	anyone = TRUE
 
+/// Overt nuclear-operative card. A distinct subtype so the plain agent card (used by undercover
+/// traitors) stays untagged - only openly-Syndicate operatives get the employer + honorific.
+/obj/item/card/id/syndicate/nuke_op
+	employer = /datum/employer/syndicate
+	allowed_ranks = list("Operative")
+
 /obj/item/card/id/syndicate/nuke_leader
 	name = "lead agent card"
 	access = list(ACCESS_MAINT_TUNNELS, ACCESS_SYNDICATE, ACCESS_SYNDICATE_LEADER)
+	employer = /datum/employer/syndicate
+	allowed_ranks = list("Team Leader")
 
 /obj/item/card/id/syndicate/ratvar
 	name = "servant ID card"
@@ -821,6 +855,8 @@ do { \
 	assignment = "Syndicate Officer"
 	access = list(ACCESS_SYNDICATE)
 	hud_state = JOB_HUD_SYNDICATE
+	employer = /datum/employer/syndicate
+	allowed_ranks = list("Agent")
 
 /obj/item/card/id/syndicate/debug
 	name = "\improper Debug ID"
@@ -847,8 +883,8 @@ do { \
 	assignment = JOB_NAME_CAPTAIN
 	investigate_flags = ADMIN_INVESTIGATE_TARGET
 	hud_state = JOB_HUD_ACTINGCAPTAIN
-	honorifics = list("Captain", "Cpt.")
-	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
+	employer = /datum/employer/nanotrasen
+	allowed_ranks = list("Captain")
 
 /obj/item/card/id/captains_spare/Initialize(mapload)
 	var/datum/job/captain/J = new/datum/job/captain
@@ -860,20 +896,30 @@ do { \
 	desc = "A shimmering Central Command ID card. Simply seeing this is illegal for the majority of the crew."
 	icon_state = "centcom"
 	registered_name = JOB_CENTCOM_CENTRAL_COMMAND
-	assignment = "General"
+	assignment = JOB_CENTCOM_OFFICIAL
 	hud_state = JOB_HUD_CENTCOM
-	honorifics = list("Intern")
-	honorific_positions = HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_NONE
+	// Base CentCom card = the Official sent to inspect the station (CentCom-only access). The
+	// /admiral and /intern subtypes below override the rank for those roles, which share this card.
+	employer = /datum/employer/centcom
+	allowed_ranks = list("Official")
 
 /obj/item/card/id/centcom/Initialize(mapload)
 	access = SSid_access.get_region_access_list(list(REGION_CENTCOM))
 	. = ..()
 
+/obj/item/card/id/centcom/admiral
+	assignment = JOB_CENTCOM_ADMIRAL
+	allowed_ranks = list("Admiral")
+
+/obj/item/card/id/centcom/intern
+	assignment = "CentCom Intern"
+	allowed_ranks = list("Intern")
+
 /obj/item/card/id/centcom/commander
 	registered_name = JOB_CENTCOM_COMMANDER
 	assignment = JOB_CENTCOM_COMMANDER
-	honorifics = list("Commander", "CMDR.")
-	honorific_positions = HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_NONE
+	// All-station + CentCom access (full oversight) - the operational commander.
+	allowed_ranks = list("Colonel")
 
 /obj/item/card/id/centcom/commander/Initialize(mapload)
 	access = SSid_access.get_region_access_list(list(REGION_ALL_STATION, REGION_CENTCOM))
@@ -882,8 +928,8 @@ do { \
 /obj/item/card/id/centcom/deathsquad
 	registered_name = JOB_CENTCOM_COMMANDER
 	assignment = JOB_ERT_DEATHSQUAD
-	honorifics = list("Commando")
-	honorific_positions = HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_NONE
+	// Max access black-ops kill team. "Commando", not "Operative" - that's the Syndicate's word.
+	allowed_ranks = list("Commando")
 
 /obj/item/card/id/centcom/deathsquad/Initialize(mapload)
 	access = SSid_access.get_region_access_list(list(REGION_ALL_STATION)) + get_centcom_access(JOB_ERT_DEATHSQUAD)
@@ -896,6 +942,9 @@ do { \
 	registered_name = JOB_ERT_COMMANDER
 	assignment = JOB_ERT_COMMANDER
 	hud_state = JOB_HUD_CENTCOM
+	// Base ERT card = the team commander; subtypes below inherit this employer.
+	employer = /datum/employer/centcom
+	allowed_ranks = list("Major")
 
 /obj/item/card/id/ert/Initialize(mapload)
 	access = SSid_access.get_region_access_list(list(REGION_ALL_STATION))+get_ert_access("commander")-ACCESS_CHANGE_IDS
@@ -905,8 +954,7 @@ do { \
 	registered_name = JOB_ERT_OFFICER
 	assignment = JOB_ERT_OFFICER
 	icon_state = "ert"
-	honorifics = list("Officer")
-	honorific_positions = HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_NONE
+	allowed_ranks = list("Sergeant")
 
 /obj/item/card/id/ert/Security/Initialize(mapload)
 	access = SSid_access.get_region_access_list(list(REGION_ALL_STATION))+get_ert_access("sec")-ACCESS_CHANGE_IDS
@@ -916,8 +964,7 @@ do { \
 	registered_name = JOB_ERT_ENGINEER
 	assignment = JOB_ERT_ENGINEER
 	icon_state = "ert"
-	honorifics = list("Engineer")
-	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
+	allowed_ranks = list("Sapper")
 
 /obj/item/card/id/ert/Engineer/Initialize(mapload)
 	access = SSid_access.get_region_access_list(list(REGION_ALL_STATION))+get_ert_access("eng")-ACCESS_CHANGE_IDS
@@ -927,8 +974,7 @@ do { \
 	registered_name = JOB_ERT_MEDICAL_DOCTOR
 	assignment = JOB_ERT_MEDICAL_DOCTOR
 	icon_state = "ert"
-	honorifics = list("Doctor", "Dr.")
-	honorific_positions = HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_NONE
+	allowed_ranks = list("Corpsman")
 
 /obj/item/card/id/ert/Medical/Initialize(mapload)
 	access = SSid_access.get_region_access_list(list(REGION_ALL_STATION)) +get_ert_access("med")-ACCESS_CHANGE_IDS
@@ -960,6 +1006,7 @@ do { \
 	registered_name = "Weed Whacker"
 	assignment = "Weed Whacker"
 	icon_state = "ert"
+	allowed_ranks = list() // utility ERT - CentCom-tagged but no field rank (overrides the base's Major)
 
 /obj/item/card/id/ert/kudzu/Initialize(mapload)
 	access = SSid_access.get_region_access_list(list(REGION_ALL_STATION))
@@ -969,12 +1016,16 @@ do { \
 	registered_name = "CentCom Attorney"
 	assignment = "CentCom Attorney"
 	icon_state = "centcom"
+	// CentCom's own counsel - keeps its ", Esq." (inline, so the base's Major is not derived).
+	honorifics = list(", Esq.")
+	honorific_positions = HONORIFIC_POSITION_LAST_FULL | HONORIFIC_POSITION_NONE
 
 /// Trim for Bounty Hunters hired by centcom.
 /obj/item/card/id/ert/bounty
 	registered_name = "Bounty Hunter"
 	assignment = "Bounty Hunter"
 	icon_state = "ert"
+	allowed_ranks = list() // hired contractor - CentCom-tagged but no field rank (overrides the base's Major)
 
 /obj/item/card/id/ert/bounty/Initialize(mapload)
 	. = ..()
@@ -1243,6 +1294,8 @@ do { \
 	assignment = JOB_NAME_CAPTAIN
 	hud_state = JOB_HUD_CAPTAIN
 	intern_alt_name = "Captain-in-Training"
+	employer = /datum/employer/nanotrasen
+	allowed_ranks = list("Commander", "Captain")
 
 /obj/item/card/id/job/rawcommand
 	name = "Job card (Com) - Custom"
@@ -1263,6 +1316,9 @@ do { \
 	assignment = JOB_NAME_HEADOFPERSONNEL
 	hud_state = JOB_HUD_HEADOFPERSONNEL
 	intern_alt_name = "Head of Personnel-in-Training"
+	// The Captain's right hand / executive officer: a Nanotrasen command commission.
+	employer = /datum/employer/nanotrasen
+	allowed_ranks = list("Lieutenant Commander", "Commander")
 
 /obj/item/card/id/job/botanist
 	name = "Job card (Serv) - Botanist"
@@ -1339,6 +1395,10 @@ do { \
 	icon_state = "lawyer"
 	assignment = JOB_NAME_LAWYER
 	hud_state = JOB_HUD_LAWYER
+	// Nanotrasen's legal/compliance arm - the lore's "lawyers to keep the station in check".
+	// The inline ", Esq." is kept (apply_employer only derives a menu when the card has none),
+	// so they read as NT personnel but carry their own professional honorific.
+	employer = /datum/employer/nanotrasen
 	honorifics = list(", Esq.")
 	honorific_positions = HONORIFIC_POSITION_LAST_FULL | HONORIFIC_POSITION_NONE
 
@@ -1354,22 +1414,33 @@ do { \
 	assignment = JOB_NAME_QUARTERMASTER
 	hud_state = JOB_HUD_QUARTERMASTER
 	intern_alt_name = "Quartermaster-in-Training"
-	honorifics = list("Manager")
-	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
+	employer = /datum/employer/auri_freight
+	allowed_ranks = list("Loadmaster", "Superintendent")
 
 /obj/item/card/id/job/shaft_miner
 	name = "Job card (Cargo) - Shaft Miner"
 	icon_state = "miner"
 	assignment = JOB_NAME_SHAFTMINER
 	hud_state = JOB_HUD_SHAFTMINER
+	employer = /datum/employer/auri_freight
+	allowed_ranks = list("Prospector")
+
+/obj/item/card/id/job/senior_technician
+	name = "Job card (Cargo) - Senior Tech"
+	icon_state = "cargo"
+	assignment = JOB_NAME_SENIORTECHNICIAN
+	hud_state = JOB_HUD_CARGOTECHNICIAN
+	// Senior rung of the Auri Freight ladder defaults first in the honorific menu.
+	employer = /datum/employer/auri_freight
+	allowed_ranks = list("Loadmaster", "Logistician")
 
 /obj/item/card/id/job/cargo_technician
 	name = "Job card (Cargo) - Cargo Tech"
 	icon_state = "cargo"
 	assignment = JOB_NAME_CARGOTECHNICIAN
 	hud_state = JOB_HUD_CARGOTECHNICIAN
-	honorifics = list("Courier")
-	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
+	employer = /datum/employer/auri_freight
+	allowed_ranks = list("Courier", "Logistician")
 
 /obj/item/card/id/job/rawcargo
 	name = "Job card (Cargo) - Custom"
@@ -1383,24 +1454,45 @@ do { \
 	assignment = JOB_NAME_CHIEFENGINEER
 	hud_state = JOB_HUD_CHIEFENGINEER
 	intern_alt_name = "Chief Engineer-in-Training"
-	honorifics = list("Chief")
-	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_NONE
+	employer = /datum/employer/emberline
+	allowed_ranks = list("Foreman", "Chief Engineer")
+
+/obj/item/card/id/job/senior_engineer
+	name = "Job card (Eng) - Senior Engi"
+	icon_state = "engi"
+	assignment = JOB_NAME_SENIORENGINEER
+	hud_state = JOB_HUD_STATIONENGINEER
+	// Senior rung of the Emberline ladder defaults first in the honorific menu.
+	employer = /datum/employer/emberline
+	allowed_ranks = list("Senior Engineer", "Foreman")
 
 /obj/item/card/id/job/station_engineer
 	name = "Job card (Eng) - Station Engi"
 	icon_state = "engi"
 	assignment = JOB_NAME_STATIONENGINEER
 	hud_state = JOB_HUD_STATIONENGINEER
-	honorifics = list("Engineer")
-	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
+	employer = /datum/employer/emberline
+	allowed_ranks = list("Engineer", "Senior Engineer")
+
+/obj/item/card/id/job/senior_engineer
+	name = "Job card (Eng) - Senior Engi"
+	icon_state = "engi"
+	assignment = JOB_NAME_SENIORENGINEER
+	hud_state = JOB_HUD_STATIONENGINEER
+	employer = /datum/employer/emberline
+	// The position is "Senior Engineer"; the holder may present under either Emberline rung -
+	// "Senior Engineer" (experience) or "Foreman" (the appointed-boss word). Job and honorific
+	// are separate axes: see code/datums/employers.dm.
+	allowed_ranks = list("Senior Engineer", "Foreman")
 
 /obj/item/card/id/job/atmospheric_technician
 	name = "Job card (Eng) - Atmos"
 	icon_state = "atmos"
 	assignment = JOB_NAME_ATMOSPHERICTECHNICIAN
 	hud_state = JOB_HUD_ATMOSPHERICTECHNICIAN
-	honorifics = list("Technician")
-	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
+	// Atmospherics is a specialty; let them rank alongside station engineers, not strictly under.
+	employer = /datum/employer/emberline
+	allowed_ranks = list("Technician", "Engineer")
 
 /obj/item/card/id/job/rawengineering
 	name = "Job card (Eng) - Custom"
@@ -1414,50 +1506,65 @@ do { \
 	assignment = JOB_NAME_CHIEFMEDICALOFFICER
 	hud_state = JOB_HUD_CHIEFMEDICALOFFICER
 	intern_alt_name = "Chief Medical Officer-in-Training"
-	honorifics = list(", PhD.", ", MD.")
-	honorific_positions = HONORIFIC_POSITION_LAST_FULL | HONORIFIC_POSITION_NONE
+	employer = /datum/employer/acrux
+	allowed_ranks = list("Consultant")
+
+/obj/item/card/id/job/senior_physician
+	name = "Job card (Med) - Senior Phys"
+	icon_state = "med"
+	assignment = JOB_NAME_SENIORPHYSICIAN
+	hud_state = JOB_HUD_MEDICALDOCTOR
+	// Senior rung of the Acrux ladder defaults first in the honorific menu.
+	employer = /datum/employer/acrux
+	allowed_ranks = list("Physician", "Consultant")
 
 /obj/item/card/id/job/medical_doctor
 	name = "Job card (Med) - Medical Doctor"
 	icon_state = "med"
 	assignment = JOB_NAME_MEDICALDOCTOR
 	hud_state = JOB_HUD_MEDICALDOCTOR
-	honorifics = list("Doctor", "Dr.")
-	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
+	employer = /datum/employer/acrux
+	allowed_ranks = list("Doctor", "Physician")
 
 /obj/item/card/id/job/paramedic
 	name = "Job card (Med) - Paramedic"
 	icon_state = "paramed"
 	assignment = JOB_NAME_PARAMEDIC
 	hud_state = JOB_HUD_PARAMEDIC
-	honorifics = list("EMT")
-	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
+	employer = /datum/employer/acrux
+	allowed_ranks = list("Medical Technician")
 
 /obj/item/card/id/job/virologist
 	name = "Job card (Med) - Virologist"
 	icon_state = "viro"
 	assignment = JOB_NAME_VIROLOGIST
 	hud_state = JOB_HUD_VIROLOGIST
+	employer = /datum/employer/acrux
+	allowed_ranks = list("Doctor")
 
 /obj/item/card/id/job/chemist
 	name = "Job card (Med) - Chemist"
 	icon_state = "chemist"
 	assignment = JOB_NAME_CHEMIST
 	hud_state = JOB_HUD_CHEMIST
+	employer = /datum/employer/acrux
+	allowed_ranks = list("Doctor")
 
 /obj/item/card/id/job/geneticist
 	name = "Job card (Med) - Geneticist"
 	icon_state = "gene"
 	assignment = JOB_NAME_GENETICIST
 	hud_state = JOB_HUD_GENETICIST
+	employer = /datum/employer/acrux
+	allowed_ranks = list("Doctor")
 
 /obj/item/card/id/job/psychiatrist
 	name = "Job card (Med) - Psychiatrist"
 	icon_state = "med"
 	assignment = JOB_NAME_PSYCHIATRIST
 	hud_state = JOB_HUD_PSYCHIATRIST
-	honorifics = list(", PhD.")
-	honorific_positions = HONORIFIC_POSITION_LAST_FULL | HONORIFIC_POSITION_NONE
+	employer = /datum/employer/acrux
+	allowed_ranks = list("Consultant")
 
 /obj/item/card/id/job/rawmedical
 	name = "Job card (Med) - Custom"
@@ -1472,28 +1579,43 @@ do { \
 	assignment = JOB_NAME_RESEARCHDIRECTOR
 	hud_state = JOB_HUD_RESEARCHDIRECTOR
 	intern_alt_name = "Research Director-in-Training"
-	honorifics = list("Director", "Dir.")
-	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
+	// Science head - a senior civilian scientist, not a command officer.
+	employer = /datum/employer/nanotrasen
+	allowed_ranks = list("Senior Researcher", "Research Director")
+
+/obj/item/card/id/job/senior_researcher
+	name = "Job card (RND) - Senior Rsch"
+	icon_state = "sci"
+	assignment = JOB_NAME_SENIORRESEARCHER
+	hud_state = JOB_HUD_SCIENTIST
+	// Senior rung of the Nanotrasen research ladder defaults first in the honorific menu.
+	employer = /datum/employer/nanotrasen
+	allowed_ranks = list("Senior Researcher", "Researcher")
 
 /obj/item/card/id/job/scientist
 	name = "Job card (RND) - Scientist"
 	icon_state = "sci"
 	assignment = JOB_NAME_SCIENTIST
 	hud_state = JOB_HUD_SCIENTIST
-	honorifics = list("Researcher")
-	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
+	employer = /datum/employer/nanotrasen
+	allowed_ranks = list("Researcher", "Senior Researcher")
 
 /obj/item/card/id/job/roboticist
 	name = "Job card (RND) - Roboticist"
 	icon_state = "roboticist"
 	assignment = JOB_NAME_ROBOTICIST
 	hud_state = JOB_HUD_ROBOTICIST
+	// A robotics specialist ranks with scientists, not below them.
+	employer = /datum/employer/nanotrasen
+	allowed_ranks = list("Researcher", "Senior Researcher")
 
 /obj/item/card/id/job/exploration_crew
 	name = "Job card (RND) - Explo Crew"
 	icon_state = "exploration"
 	assignment = JOB_NAME_EXPLORATIONCREW
 	hud_state = JOB_HUD_EXPLORATIONCREW
+	employer = /datum/employer/nanotrasen
+	allowed_ranks = list("Researcher", "Explorer")
 
 /obj/item/card/id/job/rawscience
 	name = "Job card (RND) - Custom"
@@ -1507,40 +1629,50 @@ do { \
 	assignment = JOB_NAME_HEADOFSECURITY
 	hud_state = JOB_HUD_HEADOFSECURITY
 	intern_alt_name = "Head of Security-in-Training"
-	honorifics = list("Chief Officer", "Chief", "Officer")
-	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
+	employer = /datum/employer/auri
+	allowed_ranks = list("Lieutenant", "Chief Officer")
 
 /obj/item/card/id/job/warden
 	name = "Job card (Sec) - Warden"
 	icon_state = "warden"
 	assignment = JOB_NAME_WARDEN
 	hud_state = JOB_HUD_WARDEN
-	honorifics = list("Officer", "Watchman", "Lieutenant", "Lt.")
-	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
+	employer = /datum/employer/auri
+	allowed_ranks = list("Officer", "Sergeant", "Lieutenant")
+
+/obj/item/card/id/job/senior_officer
+	name = "Job card (Sec) - Senior Officer"
+	icon_state = "sec"
+	assignment = JOB_NAME_SENIOROFFICER
+	hud_state = JOB_HUD_SECURITYOFFICER
+	// Senior NCO rung of the Auri ladder - Sergeant, which line officers cannot use.
+	employer = /datum/employer/auri
+	allowed_ranks = list("Sergeant", "Corporal")
 
 /obj/item/card/id/job/security_officer
 	name = "Job card (Sec) - Security Officer"
 	icon_state = "sec"
 	assignment = JOB_NAME_SECURITYOFFICER
 	hud_state = JOB_HUD_SECURITYOFFICER
-	honorifics = list("Officer")
-	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
+	employer = /datum/employer/auri
+	allowed_ranks = list("Officer", "Corporal")
 
 /obj/item/card/id/job/detective
 	name = "Job card (Sec) - Detective"
 	icon_state = "detective"
 	assignment = JOB_NAME_DETECTIVE
 	hud_state = JOB_HUD_DETECTIVE
-	honorifics = list("Detective", "Investigator")
-	honorific_positions = HONORIFIC_POSITION_FIRST | HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_FIRST_FULL | HONORIFIC_POSITION_NONE
+	employer = /datum/employer/auri
+	allowed_ranks = list("Detective")
 
 /obj/item/card/id/job/brig_physician
 	name = "Job card (Sec) - Brig Phys"
 	icon_state = "brigphys"
 	assignment = JOB_NAME_BRIGPHYSICIAN
 	hud_state = JOB_HUD_BRIGPHYSICIAN
-	honorifics = list("Doctor", "Dr.")
-	honorific_positions = HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_NONE
+	// Cross-cutting case: an Acrux medic embedded in an Auri-run department.
+	employer = /datum/employer/acrux
+	allowed_ranks = list("Doctor")
 
 /obj/item/card/id/job/deputy
 	name = "Job card (Sec) - Deputy"

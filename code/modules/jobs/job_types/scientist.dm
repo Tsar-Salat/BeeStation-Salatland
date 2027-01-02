@@ -9,7 +9,8 @@
 	selection_color = "#ffeeff"
 	exp_requirements = 120
 	exp_required_type = EXP_TYPE_CREW
-	exp_granted_type = EXP_TYPE_CREW
+	// Grant department tenure so scientists can qualify for Senior Researcher.
+	exp_granted_type = EXP_TYPE_SCIENCE
 
 	outfit = /datum/outfit/job/scientist
 

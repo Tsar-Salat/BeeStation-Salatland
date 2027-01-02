@@ -8,7 +8,9 @@
 	faction = FACTION_STATION
 	dynamic_spawn_group = JOB_SPAWN_GROUP_DEPARTMENT
 	selection_color = "#dcba97"
-	exp_granted_type = EXP_TYPE_CREW
+	// Grant department tenure so cargo techs can qualify for Senior Technician. Nothing else
+	// granted Supply time before this.
+	exp_granted_type = EXP_TYPE_SUPPLY
 
 	outfit = /datum/outfit/job/cargo_technician
 

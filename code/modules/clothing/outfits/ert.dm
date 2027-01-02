@@ -424,7 +424,7 @@
 	back = /obj/item/storage/backpack/satchel
 	l_pocket = /obj/item/ammo_box/a762
 	r_pocket = /obj/item/ammo_box/a762
-	id = /obj/item/card/id/centcom
+	id = /obj/item/card/id/centcom/intern
 	backpack_contents = list(/obj/item/storage/box/survival = 1)
 
 /datum/outfit/centcom/centcom_intern/post_equip(mob/living/carbon/human/H, visuals_only = FALSE)

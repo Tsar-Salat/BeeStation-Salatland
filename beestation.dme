@@ -670,6 +670,7 @@
 #include "code\datums\dog_fashion.dm"
 #include "code\datums\ductnet.dm"
 #include "code\datums\emotes.dm"
+#include "code\datums\employers.dm"
 #include "code\datums\ert.dm"
 #include "code\datums\forced_movement.dm"
 #include "code\datums\holocall.dm"
@@ -3358,6 +3359,14 @@
 #include "code\modules\jobs\job_types\roboticist.dm"
 #include "code\modules\jobs\job_types\scientist.dm"
 #include "code\modules\jobs\job_types\security_officer.dm"
+#include "code\modules\jobs\job_types\senior_engineer.dm"
+// TODO(seconds): re-enable each include as its job file is written. Senior Engineer is the built
+// exemplar; the other four are scaffolded (defines + honorific ladders) but have no job datum yet,
+// so their includes are commented to keep the tree compiling.
+//#include "code\modules\jobs\job_types\senior_officer.dm"
+//#include "code\modules\jobs\job_types\senior_physician.dm"
+//#include "code\modules\jobs\job_types\senior_researcher.dm"
+//#include "code\modules\jobs\job_types\senior_technician.dm"
 #include "code\modules\jobs\job_types\shaft_miner.dm"
 #include "code\modules\jobs\job_types\station_engineer.dm"
 #include "code\modules\jobs\job_types\unassigned.dm"
